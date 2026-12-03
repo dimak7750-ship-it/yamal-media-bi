@@ -73,10 +73,12 @@
     };
   }
 
-  function computeSocialMonth(monthsData) {
+  function computeSocialMonth(monthsData, monthKey) {
     const list = (monthsData && monthsData.months) || [];
-    const m = list[list.length - 1] || null;
-    const pm = list.length >= 2 ? list[list.length - 2] : null;
+    let mi = monthKey ? list.findIndex(x => x.month === monthKey) : -1;
+    if (mi < 0) mi = list.length - 1;
+    const m = list[mi] || null;
+    const pm = mi >= 1 ? list[mi - 1] : null;
     const pairs = [];
     for (const ed of (monthsData && monthsData.editorials) || []) {
       for (const p of ed.platforms || []) pairs.push([ed.name, p]);
@@ -100,8 +102,8 @@
       color: PLAT_COLORS[p]
     })).sort((a, b) => b.views - a.views);
 
-    // Monthly series per platform (July - Nov 2026)
-    const series = list.map(mo => {
+    // Monthly series per platform up to selected month
+    const series = list.slice(0, mi + 1).map(mo => {
       const row = { label: (mo.label || '').split(' ')[0].slice(0, 3), fullLabel: mo.label, byPlat: {} };
       for (const p of PLAT_ORDER) row.byPlat[p] = 0;
       for (const [ed, p] of pairs) {
@@ -123,10 +125,12 @@
     };
   }
 
-  function computeSocialWeek(weeksData) {
+  function computeSocialWeek(weeksData, weekEnd) {
     const list = (weeksData && weeksData.weeks) || [];
-    const w = list[list.length - 1] || null;
-    const pw = list.length >= 2 ? list[list.length - 2] : null;
+    let wi = weekEnd ? list.findIndex(x => x.end === weekEnd) : -1;
+    if (wi < 0) wi = list.length - 1;
+    const w = list[wi] || null;
+    const pw = wi >= 1 ? list[wi - 1] : null;
 
     function sumWeek(wk, key) {
       if (!wk || !wk.items) return null;
@@ -160,8 +164,8 @@
       color: PLAT_COLORS[p]
     })).sort((a, b) => b.views - a.views);
 
-    // Last 8 weeks per platform
-    const tail = list.slice(-8);
+    // Up to 8 weeks ending at selected week
+    const tail = list.slice(Math.max(0, wi - 7), wi + 1);
     const series = tail.map(wk => {
       const row = { label: (wk.sheet || '').slice(0, 5), fullLabel: wk.sheet, byPlat: {} };
       for (const p of PLAT_ORDER) row.byPlat[p] = 0;
@@ -200,13 +204,53 @@
     return { pct: (curSum / prevSum - 1) * 100, partial: matched < items.length };
   }
 
-  function computeWebsites(webData, mode) {
+  function computeWebsites(webData, mode, monthKey, weekEnd) {
     const periods = (webData && webData.periods) || {};
-    const src = mode === 'week' ? periods.week && periods.week.wordSlice : periods.month;
+    let src = null;
+    if (mode === 'week') {
+      const byW = (webData && webData.byWeek) || {};
+      const wkObj = byW[weekEnd] || (weekEnd === '2026-11-29' ? periods.week : null);
+      src = wkObj && wkObj.wordSlice;
+    } else {
+      const byM = (webData && webData.byMonth) || {};
+      src = byM[monthKey] || (monthKey === '2026-11' ? periods.month : null);
+    }
+
     const list = (src && src.summary15) || [];
+    if (!src || !list.length) {
+      return {
+        mode,
+        available: false,
+        list: [],
+        sliceLabel: mode === 'week' ? 'нет нед. отчёта' : 'нет мес. отчёта',
+        viewsSite: null,
+        viewsDeltaPct: null,
+        viewsDeltaPartial: false,
+        visitsTotal: null,
+        visitsTotalDeltaPct: null,
+        visitsSite: null,
+        visitsYnao: null,
+        quality: {
+          ynaoSharePct: null,
+          prevYnaoSharePct: null,
+          ynaoShareDeltaPp: null,
+          dzenDepPct: null,
+          prevDzenDepPct: null,
+          dzenDepDeltaPp: null,
+          engagedVisits: null,
+          prevEngagedVisits: null,
+          engagedDeltaPct: null,
+          engagedSharePct: null
+        }
+      };
+    }
 
     let viewsSite = 0, visitsTotal = 0, visitsSite = 0, visitsYnao = 0, engagedVisits = 0;
     let hasViews = false, hasVisitsTotal = false, hasVisitsSite = false, hasYnao = false, hasEngaged = false;
+
+    let ynaoCurN = 0, ynaoCurD = 0, ynaoPrevN = 0, ynaoPrevD = 0, ynaoPrevCnt = 0;
+    let dzCurTot = 0, dzCurSite = 0, dzPrevTot = 0, dzPrevSite = 0, dzPrevCnt = 0;
+    let engCurSum = 0, engPrevSum = 0, engPrevCnt = 0;
 
     for (const it of list) {
       if (isNum(it.viewsSite)) { viewsSite += it.viewsSite; hasViews = true; }
@@ -215,15 +259,61 @@
       if (isNum(it.visitsYnao)) { visitsYnao += it.visitsYnao; hasYnao = true; }
       const eng = it.quality && it.quality.engagedVisits;
       if (isNum(eng)) { engagedVisits += eng; hasEngaged = true; }
+
+      const pSite = isNum(it.visitsSite) && isNum(it.visitsSiteDeltaPct) && (1 + it.visitsSiteDeltaPct / 100) > 0
+        ? it.visitsSite / (1 + it.visitsSiteDeltaPct / 100) : null;
+      const pYnao = isNum(it.visitsYnao) && isNum(it.visitsYnaoDeltaPct) && (1 + it.visitsYnaoDeltaPct / 100) > 0
+        ? it.visitsYnao / (1 + it.visitsYnaoDeltaPct / 100) : null;
+      const pTot = isNum(it.visitsTotal) && isNum(it.visitsTotalDeltaPct) && (1 + it.visitsTotalDeltaPct / 100) > 0
+        ? it.visitsTotal / (1 + it.visitsTotalDeltaPct / 100) : null;
+      const pBounce = isNum(it.bouncePct) && isNum(it.bounceDeltaPp)
+        ? Math.max(0, Math.min(100, it.bouncePct - it.bounceDeltaPp)) : null;
+
+      if (isNum(it.visitsYnao) && isNum(it.visitsSite) && it.visitsSite > 0 && pYnao !== null && pSite !== null && pSite > 0) {
+        ynaoCurN += it.visitsYnao; ynaoCurD += it.visitsSite;
+        ynaoPrevN += pYnao; ynaoPrevD += pSite;
+        ynaoPrevCnt++;
+      }
+      if (isNum(it.visitsTotal) && isNum(it.visitsSite) && it.visitsTotal > 0 && pTot !== null && pSite !== null && pTot > 0) {
+        dzCurTot += it.visitsTotal; dzCurSite += it.visitsSite;
+        dzPrevTot += pTot; dzPrevSite += pSite;
+        dzPrevCnt++;
+      }
+      if (isNum(eng) && pSite !== null && pBounce !== null) {
+        engCurSum += eng;
+        engPrevSum += pSite * (1 - pBounce / 100);
+        engPrevCnt++;
+      }
     }
 
     const vDelta = weightedDelta(list, 'viewsSite', 'viewsSiteDeltaPct');
     const tDelta = weightedDelta(list, 'visitsTotal', 'visitsTotalDeltaPct');
 
+    const ynaoSharePct = (hasYnao && hasVisitsSite && visitsSite > 0) ? (visitsYnao / visitsSite) * 100 : null;
+    const prevYnaoSharePct = ynaoPrevCnt > 0 && ynaoPrevD > 0 ? (ynaoPrevN / ynaoPrevD) * 100 : null;
+    const ynaoShareDeltaPp = (ynaoPrevCnt > 0 && ynaoCurD > 0 && prevYnaoSharePct !== null)
+      ? ((ynaoCurN / ynaoCurD) * 100 - prevYnaoSharePct) : null;
+
+    const dzenDepPct = (hasVisitsTotal && hasVisitsSite && visitsTotal > 0) ? ((visitsTotal - visitsSite) / visitsTotal) * 100 : null;
+    const prevDzenDepPct = dzPrevCnt > 0 && dzPrevTot > 0 ? ((dzPrevTot - dzPrevSite) / dzPrevTot) * 100 : null;
+    const dzenDepDeltaPp = (dzPrevCnt > 0 && dzCurTot > 0 && prevDzenDepPct !== null)
+      ? (((dzCurTot - dzCurSite) / dzCurTot) * 100 - prevDzenDepPct) : null;
+
+    const engagedDeltaPct = (engPrevCnt > 0 && engPrevSum > 0) ? ((engCurSum / engPrevSum - 1) * 100) : null;
+
+    let sliceLabel = 'н/д';
+    if (mode === 'week') {
+      const baseLbl = String(src.label || '').replace(/\.20\d{2}$/, '') || '16–22.11';
+      sliceLabel = baseLbl + (src.laggingByWeek ? ' ✱' : '');
+    } else {
+      sliceLabel = String(src.sliceDate || '').replace(/\.20\d{2}$/, '') || '01–30.11';
+    }
+
     return {
       mode,
+      available: true,
       list,
-      sliceLabel: mode === 'week' ? '16–22.11 ✱' : '01–30.11',
+      sliceLabel,
       viewsSite: hasViews ? viewsSite : null,
       viewsDeltaPct: vDelta.pct,
       viewsDeltaPartial: vDelta.partial,
@@ -232,33 +322,116 @@
       visitsSite: hasVisitsSite ? visitsSite : null,
       visitsYnao: hasYnao ? visitsYnao : null,
       quality: {
-        ynaoSharePct: (hasYnao && hasVisitsSite && visitsSite > 0) ? (visitsYnao / visitsSite) * 100 : null,
-        dzenDepPct: (hasVisitsTotal && hasVisitsSite && visitsTotal > 0) ? ((visitsTotal - visitsSite) / visitsTotal) * 100 : null,
+        ynaoSharePct,
+        prevYnaoSharePct,
+        ynaoShareDeltaPp,
+        dzenDepPct,
+        prevDzenDepPct,
+        dzenDepDeltaPp,
         engagedVisits: hasEngaged ? engagedVisits : null,
+        prevEngagedVisits: engPrevCnt > 0 ? engPrevSum : null,
+        engagedDeltaPct,
         engagedSharePct: (hasEngaged && hasVisitsSite && visitsSite > 0) ? (engagedVisits / visitsSite) * 100 : null
       }
     };
   }
 
   /* ---------- Citation Aggregations ---------- */
-  function computeCitation(citData) {
-    const media = ((citData && citData.media) || []).slice().sort((a, b) =>
-      ((b.latest && isNum(b.latest.ic)) ? b.latest.ic : -1) - ((a.latest && isNum(a.latest.ic)) ? a.latest.ic : -1)
-    );
-    const weeks = (citData && citData.weeks) || [];
-    let totalArticles = 0, totalCitations = 0;
-    for (const m of media) {
-      if (m.latest && isNum(m.latest.articles)) totalArticles += m.latest.articles;
-      if (m.latest && isNum(m.latest.citations)) totalCitations += m.latest.citations;
-    }
-    return {
-      latestLabel: (citData && citData.latestWeek && citData.latestWeek.label) || '23–29.11.26',
-      media,
-      leader: media[0] || null,
-      weeks,
-      totalArticles,
-      totalCitations
+  function computeCitation(citData, mode, monthKey, weekEnd) {
+    const empty = {
+      available: false,
+      fullReport: false,
+      isMonth: mode !== 'week',
+      latestLabel: mode === 'week' ? 'нет нед. отчёта' : 'нет мес. отчёта',
+      media: [],
+      leader: null,
+      weeks: (citData && citData.weeks) || [],
+      totalArticles: null,
+      totalCitations: null
     };
+    if (!citData) return empty;
+
+    if (mode !== 'week') {
+      const byM = citData.byMonth || {};
+      const mObj = byM[monthKey] || (citData.periods && citData.periods.month && citData.periods.month.monthKey === monthKey ? citData.periods.month : null);
+      if (!mObj || !Array.isArray(mObj.media) || !mObj.media.length) return empty;
+      const media = mObj.media.slice().sort((a, b) =>
+        ((b.latest && isNum(b.latest.ic)) ? b.latest.ic : -1) - ((a.latest && isNum(a.latest.ic)) ? a.latest.ic : -1)
+      );
+      let totalArticles = 0, totalCitations = 0;
+      for (const m of media) {
+        if (m.latest && isNum(m.latest.articles)) totalArticles += m.latest.articles;
+        if (m.latest && isNum(m.latest.citations)) totalCitations += m.latest.citations;
+      }
+      return {
+        available: true,
+        fullReport: true,
+        isMonth: true,
+        latestLabel: mObj.label || monthKey,
+        media,
+        leader: media[0] || null,
+        weeks: citData.weeks || [],
+        totalArticles,
+        totalCitations
+      };
+    }
+
+    const byW = citData.byWeek || {};
+    const wkEntry = byW[weekEnd] || null;
+    const isLatestFull = (wkEntry && wkEntry.fullReport) ||
+      (!wkEntry && citData.latestWeek && citData.latestWeek.end === weekEnd);
+
+    if (isLatestFull) {
+      const media = (citData.media || []).slice().sort((a, b) =>
+        ((b.latest && isNum(b.latest.ic)) ? b.latest.ic : -1) - ((a.latest && isNum(a.latest.ic)) ? a.latest.ic : -1)
+      );
+      let totalArticles = 0, totalCitations = 0;
+      for (const m of media) {
+        if (m.latest && isNum(m.latest.articles)) totalArticles += m.latest.articles;
+        if (m.latest && isNum(m.latest.citations)) totalCitations += m.latest.citations;
+      }
+      return {
+        available: true,
+        fullReport: true,
+        isMonth: false,
+        latestLabel: (citData.latestWeek && citData.latestWeek.label) || '23–29.11.26',
+        media,
+        leader: media[0] || null,
+        weeks: citData.weeks || [],
+        totalArticles,
+        totalCitations
+      };
+    }
+
+    if (wkEntry && wkEntry.mediaIc) {
+      const media = (citData.media || []).map(m => {
+        const wIc = wkEntry.mediaIc[m.id] || {};
+        return {
+          ...m,
+          latest: {
+            articles: null,
+            citations: null,
+            ic: isNum(wIc.ic) ? wIc.ic : null,
+            prevIc: isNum(wIc.prevIc) ? wIc.prevIc : null,
+            icDeltaAbs: isNum(wIc.icDeltaAbs) ? wIc.icDeltaAbs : null,
+            icDeltaPct: isNum(wIc.icDeltaPct) ? wIc.icDeltaPct : null
+          }
+        };
+      }).sort((a, b) => ((b.latest && isNum(b.latest.ic)) ? b.latest.ic : -1) - ((a.latest && isNum(a.latest.ic)) ? a.latest.ic : -1));
+      return {
+        available: true,
+        fullReport: false,
+        isMonth: false,
+        latestLabel: wkEntry.label || 'н/д',
+        media,
+        leader: media[0] || null,
+        weeks: citData.weeks || [],
+        totalArticles: null,
+        totalCitations: null
+      };
+    }
+
+    return empty;
   }
 
   /* ---------- Donut SVG (4 Social Platforms) ---------- */
@@ -449,8 +622,14 @@
   /* ---------- Drill-Down Drawers (kept intact for deep-links) ---------- */
   function openSiteDrawer(siteId, state, data) {
     const f = YMApp.fmt;
-    const periods = data.websites && data.websites.periods;
-    const slice = state.mode === 'week' ? periods && periods.week && periods.week.wordSlice : periods && periods.month;
+    const periods = (data && data.websites && data.websites.periods) || {};
+    const selM = YMApp.getSelectedMonth ? YMApp.getSelectedMonth() : '2026-11';
+    const selW = YMApp.getSelectedWeek ? YMApp.getSelectedWeek() : '2026-11-29';
+    const isWeek = state.mode === 'week';
+    const srcObj = isWeek
+      ? ((data.websites && data.websites.byWeek && data.websites.byWeek[selW]) || (selW === '2026-11-29' ? periods.week : null))
+      : ((data.websites && data.websites.byMonth && data.websites.byMonth[selM]) || (selM === '2026-11' ? periods.month : null));
+    const slice = isWeek ? (srcObj && srcObj.wordSlice) : srcObj;
     const list = (slice && slice.summary15) || [];
     const item = list.find(x => x.id === siteId);
     if (!item) return;
@@ -472,9 +651,9 @@
       '<div class="ov-quality">' +
         '<div class="ov-q-head"><span>Качество веб-трафика</span><span>' + (item.group === 'regional' ? 'Окружное СМИ' : 'Муниципальное СМИ') + '</span></div>' +
         '<div class="ov-q-grid">' +
-          '<div class="ov-q-item" data-tip="Визиты из ЯНАО ÷ Визиты сайта × 100%"><div class="ov-q-lbl">Доля ЯНАО</div><div class="ov-q-val">' + f.pct(q.ynaoSharePct, 1) + '</div><div class="ov-q-sub">' + f.exactNum(item.visitsYnao) + ' виз.</div></div>' +
-          '<div class="ov-q-item" data-tip="(Визиты сайт+Дзен − Визиты сайта) ÷ Визиты сайт+Дзен × 100%"><div class="ov-q-lbl">Завис. от Дзена</div><div class="ov-q-val">' + f.pct(q.dzenDependencyPct, 1) + '</div><div class="ov-q-sub">Глубина: ' + f.dec(item.depth, 2) + '</div></div>' +
-          '<div class="ov-q-item" data-tip="Визиты сайта × (1 − Отказы)"><div class="ov-q-lbl">Вовлеч. визиты</div><div class="ov-q-val">' + f.exactNum(q.engagedVisits) + '</div><div class="ov-q-sub">Отказы: ' + f.pct(item.bouncePct, 2) + '</div></div>' +
+          '<div class="ov-q-item" data-tip="Визиты из ЯНАО ÷ Визиты сайта × 100%"><div class="ov-q-lbl">Доля ЯНАО <span class="' + f.deltaCls(q.ynaoShareDeltaPp, 1) + '">' + f.deltaPp(q.ynaoShareDeltaPp, 1) + '</span></div><div class="ov-q-val">' + f.pct(q.ynaoSharePct, 1) + '</div><div class="ov-q-sub">пред. ' + f.pct(q.prevYnaoSharePct, 1) + ' · ' + f.exactNum(item.visitsYnao) + ' виз.</div></div>' +
+          '<div class="ov-q-item" data-tip="(Визиты сайт+Дзен − Визиты сайта) ÷ Визиты сайт+Дзен × 100%"><div class="ov-q-lbl">Завис. от Дзена <span class="' + f.deltaCls(q.dzenDependencyDeltaPp, 1) + '">' + f.deltaPp(q.dzenDependencyDeltaPp, 1) + '</span></div><div class="ov-q-val">' + f.pct(q.dzenDependencyPct, 1) + '</div><div class="ov-q-sub">пред. ' + f.pct(q.prevDzenDependencyPct, 1) + ' · гл. ' + f.dec(item.depth, 2) + '</div></div>' +
+          '<div class="ov-q-item" data-tip="Визиты сайта × (1 − Отказы)"><div class="ov-q-lbl">Вовлеч. визиты <span class="' + f.deltaCls(q.engagedVisitsDeltaPct, 1) + '">' + f.deltaPct(q.engagedVisitsDeltaPct, 1) + '</span></div><div class="ov-q-val">' + f.exactNum(q.engagedVisits) + '</div><div class="ov-q-sub">пред. ' + f.exactNum(q.prevEngagedVisits) + ' · отк. ' + f.pct(item.bouncePct, 2) + '</div></div>' +
         '</div>' +
       '</div>' +
       '<div><strong>Основные источники трафика</strong></div>' +
@@ -484,7 +663,9 @@
         '<button type="button" class="btn-primary" id="dGoWebsites">Открыть во вкладке «Сайты» →</button>' +
       '</div>';
 
-    const subtitle = (state.mode === 'week' ? 'Срез 16–22.11.2026 (Word)' : 'Срез 01–30.11.2026 (Ноябрь 2026)');
+    const subtitle = isWeek
+      ? 'Срез ' + ((slice && slice.label) || '16–22.11.2026') + ' (Word)'
+      : 'Срез ' + ((slice && slice.sliceDate) || '01–30.11.2026') + ' (' + ((slice && slice.label) || 'Ноябрь 2026') + ')';
     YMApp.openDrawer(item.name, subtitle, body, { cardId: 'site:' + item.id });
     const cBtn = document.getElementById('dCloseBtn');
     const goBtn = document.getElementById('dGoWebsites');
@@ -543,15 +724,28 @@
     if (!containerEl) return;
     const f = YMApp.fmt;
     const isWeek = state.mode === 'week';
+    const selMonth = YMApp.getSelectedMonth ? YMApp.getSelectedMonth() : '2026-11';
+    const selWeek = YMApp.getSelectedWeek ? YMApp.getSelectedWeek() : '2026-11-29';
 
-    const soc = isWeek ? computeSocialWeek(data.weeks) : computeSocialMonth(data.months);
-    const web = computeWebsites(data.websites, state.mode);
-    const cit = computeCitation(data.citation);
+    const soc = isWeek ? computeSocialWeek(data.weeks, selWeek) : computeSocialMonth(data.months, selMonth);
+    const web = computeWebsites(data.websites, state.mode, selMonth, selWeek);
+    const cit = computeCitation(data.citation, state.mode, selMonth, selWeek);
+
+    if (!cit.available) {
+      if (midBarMode === 'citIc') midBarMode = 'webViews';
+      if (bottomMode === 'citTime') bottomMode = 'socialTime';
+    }
 
     /* Titlebar (Power BI top strip + brief assistant icon button on right) */
-    const subtitleHtml = isWeek
-      ? 'Неделя <b>' + f.esc(soc.periodLabel) + '</b> · Соцсети 90 пл. · Сайты ✱ 16–22.11 / Excel 23–29.11 · Цитируемость ✱ ' + f.esc(cit.latestLabel)
-      : 'Месяц <b>' + f.esc(soc.periodLabel) + '</b> · Соцсети 87 пл. · Сайты 15 СМИ · Цитируемость ✱ нед. срез ' + f.esc(cit.latestLabel);
+    const subtitleWeb = web.available
+      ? (isWeek ? ('Сайты ' + (web.sliceLabel.includes('✱') ? '✱ ' : '') + web.sliceLabel.replace(' ✱', '')) : ('Сайты ' + web.list.length + ' СМИ'))
+      : ('Сайты: ' + (isWeek ? 'нет нед. отчёта' : 'нет мес. отчёта'));
+    const subtitleCit = cit.available
+      ? ('Цитируемость ' + (cit.isMonth ? '' : '✱ ') + cit.latestLabel)
+      : ('Цитируемость: ' + (isWeek ? 'нет нед. отчёта' : 'нет мес. отчёта'));
+
+    const subtitleHtml = (isWeek ? ('Неделя <b>' + f.esc(soc.periodLabel) + '</b>') : ('Месяц <b>' + f.esc(soc.periodLabel) + '</b>')) +
+      ' · Соцсети ' + soc.pairCount + ' пл. · ' + f.esc(subtitleWeb) + ' · ' + f.esc(subtitleCit);
 
     const titlebarHtml =
       '<div class="ov-titlebar">' +
@@ -567,17 +761,86 @@
       ? 'Соцсети · просмотры за ' + soc.periodLabel + ': ' + f.exactNum(soc.views.cur) + ' (к пред. нед.: ' + f.exactNum(soc.views.prev) + ')'
       : 'Соцсети · просмотры за ' + soc.periodLabel + ': ' + f.exactNum(soc.views.cur) + ' · LFL (' + soc.views.bothCount + '/' + soc.views.maxCount + ' пар): ' + f.deltaPct(soc.views.pct, 1);
     const socSubsTip = 'Подписчики пабликов: ' + f.exactNum(soc.subs.cur) + ' · ' + (isWeek ? 'Публикации: ' + f.exactNum(soc.third.cur) : 'Охваты (ВК+ОК): ' + f.exactNum(soc.third.cur));
-    const webViewsTip = 'Просмотры 15 сайтов (без Дзена): ' + f.exactNum(web.viewsSite) + '<br>Визиты сайт+Дзен: ' + f.exactNum(web.visitsTotal) + '<br>Визиты сайта: ' + f.exactNum(web.visitsSite);
-    const webQualTip = 'Качество веб-трафика (15 СМИ):<br>Доля ЯНАО = ' + f.exactNum(web.visitsYnao) + ' ÷ ' + f.exactNum(web.visitsSite) + ' = ' + f.pct(web.quality.ynaoSharePct, 1) + '<br>Зависимость от Дзена: ' + f.pct(web.quality.dzenDepPct, 1) + '<br>Вовлечённые визиты: ' + f.exactNum(web.quality.engagedVisits);
-    const citLeader = cit.leader;
-    const citLatest = (citLeader && citLeader.latest) || {};
-    const citTip = cit.media.map(m => f.esc(m.name) + ': ИЦ ' + f.dec(m.latest && m.latest.ic, 3) + ' (' + f.deltaPct(m.latest && m.latest.icDeltaPct, 1) + ')').join('<br>');
 
-    const ymMedia = cit.media.find(x => x.id === 'ym') || cit.media[0];
-    const spMedia = cit.media.find(x => x.id === 'sp') || cit.media[1];
-    const kpdYm = ymMedia && ymMedia.latest && ymMedia.latest.articles > 0 ? (ymMedia.latest.ic / ymMedia.latest.articles) * 100 : null;
-    const kpdSp = spMedia && spMedia.latest && spMedia.latest.articles > 0 ? (spMedia.latest.ic / spMedia.latest.articles) * 100 : null;
-    const citCitesTip = 'Сумма по 3 окружным СМИ (' + f.esc(cit.latestLabel) + '): ' + f.exactNum(cit.totalCitations) + ' цитат на ' + f.exactNum(cit.totalArticles) + ' материалов<br>КПД (ИЦ на 100 материалов): СП ' + f.dec(kpdSp, 2) + ' · ЯМ ' + f.dec(kpdYm, 2) + '<br>Недельные ИЦ не суммируются';
+    const webViewsCardHtml = web.available
+      ? '<div class="ov-kpi-card" data-go="websites" data-tip="' + f.esc('Просмотры ' + web.list.length + ' сайтов (без Дзена): ' + f.exactNum(web.viewsSite) + '<br>Визиты сайт+Дзен: ' + f.exactNum(web.visitsTotal) + '<br>Визиты сайта: ' + f.exactNum(web.visitsSite)) + '">' +
+          '<div class="ov-kpi-card-top"><span>Сайты · Просмотры</span><span class="tr-pill' + (web.sliceLabel.includes('✱') ? ' is-flag' : '') + '">' + f.esc(web.sliceLabel) + '</span></div>' +
+          '<div class="ov-kpi-card-val">' + f.shortNum(web.viewsSite) + '</div>' +
+          '<div class="ov-kpi-card-foot is-web"><b class="' + f.deltaCls(web.viewsDeltaPct) + '">' + f.deltaPct(web.viewsDeltaPct, 1) + '</b><span>+Дзен: ' + f.shortNum(web.visitsTotal) + '</span></div>' +
+        '</div>'
+      : '<div class="ov-kpi-card" data-go="websites" data-tip="Отчёт по сайтам за выбранный период отсутствует">' +
+          '<div class="ov-kpi-card-top"><span>Сайты · Просмотры</span><span class="tr-pill">нет отчёта</span></div>' +
+          '<div class="ov-kpi-card-val"><span class="na">н/д</span></div>' +
+          '<div class="ov-kpi-card-foot is-web"><span>' + (isWeek ? 'Нед. отчёт не приложен' : 'Мес. отчёт не приложен') + '</span></div>' +
+        '</div>';
+
+    const webQualCardHtml = web.available
+      ? '<div class="ov-kpi-card" data-go="websites" data-tip="' + f.esc('Качество веб-трафика (' + web.list.length + ' СМИ):<br>Доля ЯНАО = ' + f.exactNum(web.visitsYnao) + ' ÷ ' + f.exactNum(web.visitsSite) + ' = ' + f.pct(web.quality.ynaoSharePct, 1) + ' (' + f.deltaPp(web.quality.ynaoShareDeltaPp, 1) + ', пред. ' + f.pct(web.quality.prevYnaoSharePct, 1) + ')<br>Зависимость от Дзена: ' + f.pct(web.quality.dzenDepPct, 1) + ' (' + f.deltaPp(web.quality.dzenDepDeltaPp, 1) + ')<br>Вовлечённые визиты: ' + f.exactNum(web.quality.engagedVisits) + ' (' + f.deltaPct(web.quality.engagedDeltaPct, 1) + ')') + '">' +
+          '<div class="ov-kpi-card-top"><span>Качество · Доля ЯНАО</span><span class="tr-pill">' + web.list.length + ' СМИ</span></div>' +
+          '<div class="ov-kpi-card-val">' + f.pct(web.quality.ynaoSharePct, 1) + '</div>' +
+          '<div class="ov-kpi-card-foot is-qual"><b class="' + f.deltaCls(web.quality.ynaoShareDeltaPp, 1) + '">' + f.deltaPp(web.quality.ynaoShareDeltaPp, 1) + '</b><span>Дзен ' + f.pct(web.quality.dzenDepPct, 1) + ' · Вовл. ' + f.shortNum(web.quality.engagedVisits) + '</span></div>' +
+        '</div>'
+      : '<div class="ov-kpi-card" data-go="websites" data-tip="Отчёт по сайтам за выбранный период отсутствует">' +
+          '<div class="ov-kpi-card-top"><span>Качество · Доля ЯНАО</span><span class="tr-pill">нет отчёта</span></div>' +
+          '<div class="ov-kpi-card-val"><span class="na">н/д</span></div>' +
+          '<div class="ov-kpi-card-foot is-qual"><span>Отчёт за период отсутствует</span></div>' +
+        '</div>';
+
+    let citLeaderCardHtml = '';
+    let citCitesCardHtml = '';
+    if (cit.available) {
+      const citLeader = cit.leader;
+      const citLatest = (citLeader && citLeader.latest) || {};
+      const citTip = cit.media.map(m => f.esc(m.name) + ': ИЦ ' + f.dec(m.latest && m.latest.ic, 3) + ' (' + f.deltaPct(m.latest && m.latest.icDeltaPct, 1) + ')').join('<br>');
+      const shortTags = { ym: 'ЯМ', sp: 'СП', ks: 'КС' };
+      const leaderTag = (citLeader && shortTags[citLeader.id]) || 'ЯМ';
+
+      citLeaderCardHtml =
+        '<div class="ov-kpi-card" data-go="citation" data-tip="' + f.esc(citTip) + '">' +
+          '<div class="ov-kpi-card-top"><span>Цитируемость · Лидер ИЦ</span><span class="flag">' + (cit.isMonth ? '' : '✱ ') + f.esc(cit.latestLabel.slice(0, 8)) + '</span></div>' +
+          '<div class="ov-kpi-card-val">' + f.dec(citLatest.ic, 2) + ' <small style="font-size:12px;font-weight:700;color:var(--muted)">' + f.esc(leaderTag) + '</small></div>' +
+          '<div class="ov-kpi-card-foot is-cit"><b class="' + f.deltaCls(citLatest.icDeltaPct) + '">' + f.deltaPct(citLatest.icDeltaPct, 1) + '</b><span>' +
+            cit.media.slice(1).map(m => (shortTags[m.id] || m.name) + ' ' + f.dec(m.latest && m.latest.ic, 2)).join(' · ') +
+          '</span></div>' +
+        '</div>';
+
+      if (cit.fullReport) {
+        const ymMedia = cit.media.find(x => x.id === 'ym') || cit.media[0];
+        const spMedia = cit.media.find(x => x.id === 'sp') || cit.media[1];
+        const kpdYm = ymMedia && ymMedia.latest && ymMedia.latest.articles > 0 ? (ymMedia.latest.ic / ymMedia.latest.articles) * 100 : null;
+        const kpdSp = spMedia && spMedia.latest && spMedia.latest.articles > 0 ? (spMedia.latest.ic / spMedia.latest.articles) * 100 : null;
+        const citCitesTip = 'Сумма по 3 окружным СМИ (' + f.esc(cit.latestLabel) + '): ' + f.exactNum(cit.totalCitations) + ' цитат на ' + f.exactNum(cit.totalArticles) + ' материалов<br>КПД (ИЦ на 100 материалов): СП ' + f.dec(kpdSp, 2) + ' · ЯМ ' + f.dec(kpdYm, 2) + '<br>Недельные ИЦ не суммируются';
+        citCitesCardHtml =
+          '<div class="ov-kpi-card" data-go="citation" data-tip="' + f.esc(citCitesTip) + '">' +
+            '<div class="ov-kpi-card-top"><span>Цитируемость · Цитаты</span><span class="tr-pill">' + f.exactNum(cit.totalArticles) + ' мат.</span></div>' +
+            '<div class="ov-kpi-card-val">' + f.exactNum(cit.totalCitations) + '</div>' +
+            '<div class="ov-kpi-card-foot is-cit"><span>КПД: СП ' + f.dec(kpdSp, 2) + ' · ЯМ ' + f.dec(kpdYm, 2) + ' ИЦ/100</span></div>' +
+          '</div>';
+      } else {
+        citCitesCardHtml =
+          '<div class="ov-kpi-card" data-go="citation" data-tip="По предыдущим неделям ноября в книге Медиалогии доступна только динамика ИЦ">' +
+            '<div class="ov-kpi-card-top"><span>Цитируемость · Цитаты</span><span class="tr-pill">Динамика ИЦ</span></div>' +
+            '<div class="ov-kpi-card-val"><span class="na">н/д</span></div>' +
+            '<div class="ov-kpi-card-foot is-cit"><span>Детализация в отчёте 23–29.11 →</span></div>' +
+          '</div>';
+      }
+    } else {
+      const noCitTip = isWeek
+        ? 'За выбранную неделю отчёт Медиалогии не приложен; доступно по 02–29.11.2026'
+        : 'Для режима «Месяц» используются только месячные отчёты. Месячный отчёт Медиалогии не приложен; недельные данные 02–29.11 см. в режиме «Неделя».';
+      citLeaderCardHtml =
+        '<div class="ov-kpi-card" data-go="citation" data-tip="' + f.esc(noCitTip) + '">' +
+          '<div class="ov-kpi-card-top"><span>Цитируемость · Лидер ИЦ</span><span class="tr-pill">' + (isWeek ? 'нет нед. отчёта' : 'нет мес. отчёта') + '</span></div>' +
+          '<div class="ov-kpi-card-val"><span class="na">н/д</span></div>' +
+          '<div class="ov-kpi-card-foot is-cit"><span>' + (isWeek ? 'Данные только за 02–29.11' : 'Только недельные отчёты →') + '</span></div>' +
+        '</div>';
+      citCitesCardHtml =
+        '<div class="ov-kpi-card" data-go="citation" data-tip="' + f.esc(noCitTip) + '">' +
+          '<div class="ov-kpi-card-top"><span>Цитируемость · Цитаты</span><span class="tr-pill">Медиалогия</span></div>' +
+          '<div class="ov-kpi-card-val"><span class="na">н/д</span></div>' +
+          '<div class="ov-kpi-card-foot is-cit"><span>' + (isWeek ? 'Отчёт за неделю отсутствует' : 'См. срез «Неделя» →') + '</span></div>' +
+        '</div>';
+    }
 
     const kpi6Html =
       '<div class="ov-kpi6">' +
@@ -585,7 +848,7 @@
           '<div class="ov-kpi-card" data-go="social" data-tip="' + f.esc(socViewsTip) + '">' +
             '<div class="ov-kpi-card-top"><span>Соцсети · Просмотры</span><span class="tr-pill">' + soc.pairCount + ' пл.</span></div>' +
             '<div class="ov-kpi-card-val">' + f.shortNum(soc.views.cur) + '</div>' +
-            '<div class="ov-kpi-card-foot is-soc"><b class="' + f.deltaCls(soc.views.pct) + '">' + f.deltaPct(soc.views.pct, 1) + (soc.views.partial ? ' ✱' : '') + '</b><span>' + (isWeek ? 'WoW к пред. нед.' : 'LFL к окт.') + '</span></div>' +
+            '<div class="ov-kpi-card-foot is-soc"><b class="' + f.deltaCls(soc.views.pct) + '">' + f.deltaPct(soc.views.pct, 1) + (soc.views.partial ? ' ✱' : '') + '</b><span>' + (isWeek ? 'WoW к пред. нед.' : ('LFL к ' + f.esc(soc.prevLabel.split(' ')[0].toLowerCase()))) + '</span></div>' +
           '</div>' +
           '<div class="ov-kpi-card" data-go="social" data-tip="' + f.esc(socSubsTip) + '">' +
             '<div class="ov-kpi-card-top"><span>Соцсети · Подписчики</span><span class="' + f.deltaCls(soc.subs.pct) + '">' + f.deltaPct(soc.subs.pct, 1) + '</span></div>' +
@@ -594,28 +857,12 @@
           '</div>' +
         '</div>' +
         '<div class="ov-kpi-col">' +
-          '<div class="ov-kpi-card" data-go="websites" data-tip="' + f.esc(webViewsTip) + '">' +
-            '<div class="ov-kpi-card-top"><span>Сайты · Просмотры</span><span class="tr-pill' + (isWeek ? ' is-flag' : '') + '">' + f.esc(web.sliceLabel) + '</span></div>' +
-            '<div class="ov-kpi-card-val">' + f.shortNum(web.viewsSite) + '</div>' +
-            '<div class="ov-kpi-card-foot is-web"><b class="' + f.deltaCls(web.viewsDeltaPct) + '">' + f.deltaPct(web.viewsDeltaPct, 1) + '</b><span>+Дзен: ' + f.shortNum(web.visitsTotal) + '</span></div>' +
-          '</div>' +
-          '<div class="ov-kpi-card" data-go="websites" data-tip="' + f.esc(webQualTip) + '">' +
-            '<div class="ov-kpi-card-top"><span>Качество · Доля ЯНАО</span><span class="tr-pill">15 СМИ</span></div>' +
-            '<div class="ov-kpi-card-val">' + f.pct(web.quality.ynaoSharePct, 1) + '</div>' +
-            '<div class="ov-kpi-card-foot is-qual"><span>Дзен ' + f.pct(web.quality.dzenDepPct, 1) + ' · Вовл. ' + f.shortNum(web.quality.engagedVisits) + '</span></div>' +
-          '</div>' +
+          webViewsCardHtml +
+          webQualCardHtml +
         '</div>' +
         '<div class="ov-kpi-col">' +
-          '<div class="ov-kpi-card" data-go="citation" data-tip="' + f.esc(citTip) + '">' +
-            '<div class="ov-kpi-card-top"><span>Цитируемость · Лидер ИЦ</span><span class="flag">✱ ' + f.esc(cit.latestLabel.slice(0, 8)) + '</span></div>' +
-            '<div class="ov-kpi-card-val">' + f.dec(citLatest.ic, 2) + ' <small style="font-size:12px;font-weight:700;color:var(--muted)">ЯМ</small></div>' +
-            '<div class="ov-kpi-card-foot is-cit"><b class="' + f.deltaCls(citLatest.icDeltaPct) + '">' + f.deltaPct(citLatest.icDeltaPct, 1) + '</b><span>СП ' + f.dec(cit.media[1] && cit.media[1].latest && cit.media[1].latest.ic, 2) + ' · КС ' + f.dec(cit.media[2] && cit.media[2].latest && cit.media[2].latest.ic, 2) + '</span></div>' +
-          '</div>' +
-          '<div class="ov-kpi-card" data-go="citation" data-tip="' + f.esc(citCitesTip) + '">' +
-            '<div class="ov-kpi-card-top"><span>Цитируемость · Цитаты</span><span class="tr-pill">' + f.exactNum(cit.totalArticles) + ' мат.</span></div>' +
-            '<div class="ov-kpi-card-val">' + f.exactNum(cit.totalCitations) + '</div>' +
-            '<div class="ov-kpi-card-foot is-cit"><span>КПД: СП ' + f.dec(kpdSp, 2) + ' · ЯМ ' + f.dec(kpdYm, 2) + ' ИЦ/100</span></div>' +
-          '</div>' +
+          citLeaderCardHtml +
+          citCitesCardHtml +
         '</div>' +
       '</div>';
 
@@ -643,8 +890,8 @@
     let barRows = [];
     let barTitle = 'Топ-5 сайтов: просмотры';
     let barGo = 'websites';
-    if (midBarMode === 'citIc') {
-      barTitle = 'Индекс ИЦ (3 СМИ ✱)';
+    if (midBarMode === 'citIc' && cit.available) {
+      barTitle = 'Индекс ИЦ (3 СМИ' + (cit.isMonth ? '' : ' ✱') + ')';
       barGo = 'citation';
       const maxIc = Math.max(1e-6, ...cit.media.map(m => (m.latest && isNum(m.latest.ic)) ? m.latest.ic : 0));
       const citCol = { ym: 'var(--accent)', sp: 'var(--s-max)', ks: 'var(--s-ok)' };
@@ -659,9 +906,13 @@
           valText: f.dec(val, 3),
           deltaText: f.deltaPct(m.latest && m.latest.icDeltaPct, 1),
           deltaCls: f.deltaCls(m.latest && m.latest.icDeltaPct, 1),
-          tip: f.esc(m.name) + ' · ИЦ ' + f.dec(val, 3) + ' (' + f.deltaPct(m.latest && m.latest.icDeltaPct, 1) + ' WoW) · Цитаты: ' + f.exactNum(m.latest && m.latest.citations)
+          tip: f.esc(m.name) + ' · ИЦ ' + f.dec(val, 3) + ' (' + f.deltaPct(m.latest && m.latest.icDeltaPct, 1) + ' WoW)' +
+            (isNum(m.latest && m.latest.citations) ? ' · Цитаты: ' + f.exactNum(m.latest.citations) : '')
         };
       });
+    } else if (!web.available) {
+      barTitle = 'Сайты (нет отчёта за период)';
+      barRows = [];
     } else if (midBarMode === 'ynaoShare' || midBarMode === 'dzenDep') {
       const isYnao = midBarMode === 'ynaoShare';
       barTitle = isYnao ? 'Топ-5 сайтов: доля ЯНАО' : 'Топ-5 сайтов: доля Дзена';
@@ -671,6 +922,7 @@
         .slice(0, 5);
       barRows = sorted.map(s => {
         const val = isYnao ? s.quality.ynaoSharePct : s.quality.dzenDependencyPct;
+        const dPp = isYnao ? s.quality.ynaoShareDeltaPp : s.quality.dzenDependencyDeltaPp;
         const color = isYnao ? 'var(--good)' : (val >= 75 ? 'var(--neg)' : 'var(--accent)');
         return {
           id: s.id,
@@ -679,8 +931,8 @@
           widthPct: Math.max(2, Math.min(100, val)),
           color,
           valText: f.pct(val, 1),
-          deltaText: isYnao ? f.shortNum(s.visitsYnao) + ' виз.' : ('отк. ' + f.pct(s.bouncePct, 1)),
-          deltaCls: 'flat',
+          deltaText: isNum(dPp) ? f.deltaPp(dPp, 1) : (isYnao ? f.shortNum(s.visitsYnao) + ' виз.' : ('отк. ' + f.pct(s.bouncePct, 1))),
+          deltaCls: isNum(dPp) ? f.deltaCls(dPp, 1) : 'flat',
           tip: f.esc(s.name) + ' · Доля ЯНАО: ' + f.pct(s.quality.ynaoSharePct, 1) + ' · Дзен: ' + f.pct(s.quality.dzenDependencyPct, 1) + ' · клик для карточки'
         };
       });
@@ -701,13 +953,15 @@
       }));
     }
 
-    const barsHtml = barRows.map(r =>
-      '<div class="ov-pro-row" data-' + (r.cardType === 'cit' ? 'cit-card' : 'site-card') + '="' + f.esc(r.id) + '" data-tip="' + f.esc(r.tip) + '">' +
-        '<div class="ov-pro-lbl"><span class="ov-dot" style="background:' + r.color + '"></span><span>' + f.esc(r.name) + '</span></div>' +
-        '<div class="ov-pro-track"><div class="ov-pro-fill" style="width:' + r.widthPct.toFixed(1) + '%;background:' + r.color + '"></div></div>' +
-        '<div class="ov-pro-num">' + r.valText + '<small class="' + r.deltaCls + '">' + r.deltaText + '</small></div>' +
-      '</div>'
-    ).join('');
+    const barsHtml = barRows.length
+      ? barRows.map(r =>
+          '<div class="ov-pro-row" data-' + (r.cardType === 'cit' ? 'cit-card' : 'site-card') + '="' + f.esc(r.id) + '" data-tip="' + f.esc(r.tip) + '">' +
+            '<div class="ov-pro-lbl"><span class="ov-dot" style="background:' + r.color + '"></span><span>' + f.esc(r.name) + '</span></div>' +
+            '<div class="ov-pro-track"><div class="ov-pro-fill" style="width:' + r.widthPct.toFixed(1) + '%;background:' + r.color + '"></div></div>' +
+            '<div class="ov-pro-num">' + r.valText + '<small class="' + r.deltaCls + '">' + r.deltaText + '</small></div>' +
+          '</div>'
+        ).join('')
+      : '<div class="na" style="padding:18px 8px;text-align:center">Отчёт по сайтам за выбранный период не приложен.</div>';
 
     const rightPanelHtml =
       '<section class="ov-panel">' +
@@ -718,7 +972,7 @@
               '<button type="button" data-midbar="webViews" aria-pressed="' + (midBarMode === 'webViews' ? 'true' : 'false') + '">Просмотры</button>' +
               '<button type="button" data-midbar="ynaoShare" aria-pressed="' + (midBarMode === 'ynaoShare' ? 'true' : 'false') + '">ЯНАО %</button>' +
               '<button type="button" data-midbar="dzenDep" aria-pressed="' + (midBarMode === 'dzenDep' ? 'true' : 'false') + '">Дзен %</button>' +
-              '<button type="button" data-midbar="citIc" aria-pressed="' + (midBarMode === 'citIc' ? 'true' : 'false') + '">ИЦ ✱</button>' +
+              (cit.available ? '<button type="button" data-midbar="citIc" aria-pressed="' + (midBarMode === 'citIc' ? 'true' : 'false') + '">ИЦ ✱</button>' : '') +
             '</div>' +
             '<button type="button" class="ov-link" data-go="' + barGo + '">В раздел →</button>' +
           '</div>' +
@@ -727,24 +981,24 @@
       '</section>';
 
     /* Row 3: Full-width Bottom Time-Series Chart */
-    const bottomChartHtml = bottomMode === 'citTime'
+    const bottomChartHtml = (bottomMode === 'citTime' && cit.available)
       ? buildCitationTimeSvg(cit)
       : buildSocialGroupedBarsSvg(soc);
 
-    const bottomLegend = bottomMode === 'citTime'
+    const bottomLegend = (bottomMode === 'citTime' && cit.available)
       ? 'Ед.: индекс цитируемости (Медиалогия) · ✱ недельные ИЦ не суммируются'
-      : 'Ед.: просмотры (шкала от 0) · ' + (isWeek ? 'последние 8 недель по площадкам' : 'Июль–Ноябрь 2026 по площадкам');
+      : 'Ед.: просмотры (шкала от 0) · ' + (isWeek ? ('до ' + soc.series.length + ' нед. по ' + soc.periodLabel) : ('динамика по ' + soc.periodLabel + ' (площадки)'));
 
     const bottomPanelHtml =
       '<section class="ov-panel">' +
         '<div class="ov-panel-head">' +
           '<div class="ov-panel-title">' +
-            '<h2>' + (bottomMode === 'citTime' ? 'Динамика цитируемости (4 недели ноября)' : 'Динамика соцсетей по площадкам и периодам') + '</h2>' +
-            '<span class="ov-panel-sub">' + (bottomMode === 'citTime' ? '3 окружных СМИ' : (isWeek ? '8 недель' : '5 месяцев')) + '</span>' +
+            '<h2>' + ((bottomMode === 'citTime' && cit.available) ? 'Динамика цитируемости (4 недели ноября)' : 'Динамика соцсетей по площадкам и периодам') + '</h2>' +
+            '<span class="ov-panel-sub">' + ((bottomMode === 'citTime' && cit.available) ? '3 окружных СМИ' : (soc.series.length + (isWeek ? ' нед.' : ' мес.'))) + '</span>' +
           '</div>' +
           '<div class="ov-seg" role="group" aria-label="Динамика">' +
             '<button type="button" data-bottom="socialTime" aria-pressed="' + (bottomMode === 'socialTime' ? 'true' : 'false') + '">Соцсети (столбцы)</button>' +
-            '<button type="button" data-bottom="citTime" aria-pressed="' + (bottomMode === 'citTime' ? 'true' : 'false') + '">Цитируемость (ИЦ)</button>' +
+            (cit.available ? '<button type="button" data-bottom="citTime" aria-pressed="' + (bottomMode === 'citTime' ? 'true' : 'false') + '">Цитируемость (ИЦ)</button>' : '') +
           '</div>' +
         '</div>' +
         bottomChartHtml +

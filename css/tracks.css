@@ -351,6 +351,15 @@
   gap: 4px;
 }
 
+.ws-kpi-lbl .up {
+  color: var(--good);
+  font-weight: 700;
+}
+.ws-kpi-lbl .down {
+  color: var(--bad);
+  font-weight: 700;
+}
+
 .ws-kpi-val {
   font-size: 19px;
   font-weight: 800;
@@ -537,6 +546,18 @@
   display: block;
   font-size: 11px;
   margin-top: 1px;
+  color: var(--muted);
+}
+.ws-sub-num.up {
+  color: var(--good);
+  font-weight: 700;
+}
+.ws-sub-num.down {
+  color: var(--bad);
+  font-weight: 700;
+}
+.ws-sub-num.flat,
+.ws-sub-num.na {
   color: var(--muted);
 }
 

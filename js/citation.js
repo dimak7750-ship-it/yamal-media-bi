@@ -396,6 +396,16 @@
     rootEl = containerEl.querySelector('.cit-root');
 
     rootEl.addEventListener('click', evt => {
+      const goWeekBtn = evt.target.closest('[data-cit-go-week]');
+      if (goWeekBtn) {
+        YMApp.setState({
+          mode: 'week',
+          patchParams: { w: goWeekBtn.dataset.citGoWeek, m: null, c: null, per: null },
+          card: null
+        });
+        return;
+      }
+
       const cardBtn = evt.target.closest('[data-cit-card]');
       if (cardBtn) {
         evt.stopPropagation();
@@ -472,11 +482,96 @@
     }
 
     const isWeek = state && state.mode === 'week';
+    const selMonth = YMApp.getSelectedMonth ? YMApp.getSelectedMonth() : '2026-11';
+    const selWeek = YMApp.getSelectedWeek ? YMApp.getSelectedWeek() : '2026-11-29';
     const weeks = cit.weeks || [];
-    const latestWeekLbl = (cit.latestWeek && cit.latestWeek.label) || 'н/д';
-    const prevWeekLbl = weeks.length >= 2 && weeks[weeks.length - 2] ? weeks[weeks.length - 2].label : 'пред. нед.';
+    const latestWeekEnd = (cit.latestWeek && cit.latestWeek.end) || '2026-11-29';
+    const latestWeekLbl = (cit.latestWeek && cit.latestWeek.label) || '23.11-29.11.26';
+    const latestWeekShort = latestWeekLbl.replace(/\.26$/, '');
+    const perimeterText = cit.perimeter || '3 окружных СМИ (Ямал-Медиа, Север-Пресс, Красный Север)';
 
-    const sortedMedia = cit.media.slice().sort((a, b) => {
+    let activeSourceMedia = null;
+    let partialWeekOnly = false;
+    let activePeriodLbl = latestWeekLbl;
+    let prevPeriodLbl = weeks.length >= 2 && weeks[weeks.length - 2] ? weeks[weeks.length - 2].label : 'пред. нед.';
+
+    if (!isWeek) {
+      const monthLbl = YMApp.getSelectedMonthLabel ? YMApp.getSelectedMonthLabel() : selMonth;
+      const mObj = (cit.byMonth && cit.byMonth[selMonth]) ||
+        (cit.periods && cit.periods.month && cit.periods.month.monthKey === selMonth ? cit.periods.month : null);
+      if (!mObj || !Array.isArray(mObj.media) || !mObj.media.length) {
+        rootEl.innerHTML =
+          '<div class="tr-ctx">' +
+            '<div class="tr-ctx-badges">' +
+              '<strong>Месяц · ' + f.esc(monthLbl) + '</strong>' +
+              '<span class="tr-pill">' + f.esc(perimeterText) + '</span>' +
+              '<span class="tr-pill">Источник: Медиалогия · без ФИО авторов</span>' +
+            '</div>' +
+            '<div class="tr-ctx-right">Месячный отчёт не приложен</div>' +
+          '</div>' +
+          '<section class="tr-panel">' +
+            '<div class="tr-panel-head"><div class="tr-panel-title"><h2>За ' + f.esc(monthLbl) + ' месячный отчёт по цитируемости не приложен</h2></div></div>' +
+            '<p style="margin:0;color:var(--ink-2);line-height:1.5;max-width:780px">' +
+              'Для месячного среза используются только месячные отчёты направлений. ' +
+              'По цитируемости СМИ загружен недельный отчёт Медиалогии (' + f.esc(latestWeekLbl) + ') — он доступен в режиме «Неделя». ' +
+              'При добавлении месячного файла в <code>inputs/month/citation/</code> показатели месяца появятся автоматически.' +
+            '</p>' +
+            '<div>' +
+              '<button type="button" class="btn-primary" data-cit-go-week="' + f.esc(latestWeekEnd) + '">Переключить на недельный срез (' + f.esc(latestWeekShort) + ') →</button>' +
+            '</div>' +
+          '</section>';
+        return;
+      }
+      activeSourceMedia = mObj.media;
+      activePeriodLbl = mObj.label || monthLbl;
+    } else {
+      const wkEntry = (cit.byWeek && cit.byWeek[selWeek]) || null;
+      const isFull = (wkEntry && wkEntry.fullReport) || (!wkEntry && latestWeekEnd === selWeek);
+      if (isFull) {
+        activeSourceMedia = cit.media;
+        activePeriodLbl = latestWeekLbl;
+      } else if (wkEntry && wkEntry.mediaIc) {
+        partialWeekOnly = true;
+        activePeriodLbl = wkEntry.label || selWeek;
+        const idx = weeks.findIndex(w => w.end === selWeek);
+        prevPeriodLbl = idx > 0 && weeks[idx - 1] ? weeks[idx - 1].label : 'нет базы';
+        activeSourceMedia = cit.media.map(m => {
+          const wIc = wkEntry.mediaIc[m.id] || {};
+          return {
+            ...m,
+            latest: {
+              articles: null,
+              citations: null,
+              ic: isNum(wIc.ic) ? wIc.ic : null,
+              prevIc: isNum(wIc.prevIc) ? wIc.prevIc : null,
+              icDeltaAbs: isNum(wIc.icDeltaAbs) ? wIc.icDeltaAbs : null,
+              icDeltaPct: isNum(wIc.icDeltaPct) ? wIc.icDeltaPct : null
+            },
+            topByIc: [],
+            topByCitations: [],
+            topCitingMedia: []
+          };
+        });
+      } else {
+        const weekLbl = YMApp.getSelectedWeekLabel ? YMApp.getSelectedWeekLabel() : selWeek;
+        rootEl.innerHTML =
+          '<div class="tr-ctx">' +
+            '<div class="tr-ctx-badges">' +
+              '<strong>Неделя · ' + f.esc(weekLbl) + '</strong>' +
+              '<span class="tr-pill">' + f.esc(perimeterText) + '</span>' +
+            '</div>' +
+            '<div class="tr-ctx-right">Отчёт за выбранную неделю не приложен</div>' +
+          '</div>' +
+          '<section class="tr-panel">' +
+            '<div class="tr-panel-head"><div class="tr-panel-title"><h2>За неделю ' + f.esc(weekLbl) + ' отчёт Медиалогии не приложен</h2></div></div>' +
+            '<p style="margin:0;color:var(--ink-2);line-height:1.5">Доступны недельные данные Медиалогии за ноябрь 2026 (полный отчёт — за ' + f.esc(latestWeekLbl) + ').</p>' +
+            '<div><button type="button" class="btn-primary" data-cit-go-week="' + f.esc(latestWeekEnd) + '">Перейти к неделе ' + f.esc(latestWeekShort) + ' →</button></div>' +
+          '</section>';
+        return;
+      }
+    }
+
+    const sortedMedia = activeSourceMedia.slice().sort((a, b) => {
       const av = a.latest && isNum(a.latest.ic) ? a.latest.ic : -1;
       const bv = b.latest && isNum(b.latest.ic) ? b.latest.ic : -1;
       return bv - av;
@@ -496,10 +591,9 @@
     }
 
     /* ---------- Calm Single Context Strip (NO yellow banners) ---------- */
-    const perimeterText = cit.perimeter || '3 окружных СМИ (Ямал-Медиа, Север-Пресс, Красный Север)';
     const sliceHint = !isWeek
-      ? (cit.monthlyDisclaimer || 'недельный срез Медиалогии, 02–29.11')
-      : ('неделя ' + latestWeekLbl + ' к ' + prevWeekLbl);
+      ? ('месячный отчёт · ' + activePeriodLbl)
+      : ('неделя ' + activePeriodLbl + (prevPeriodLbl ? ' к ' + prevPeriodLbl : ''));
 
     const ctxHtml =
       '<div class="tr-ctx">' +
@@ -518,16 +612,16 @@
           const lt = m.latest || {};
           const st = MEDIA_STYLE[m.id] || { color: 'var(--accent)' };
           const isAct = m.id === activeMedia.id;
-          const weight = lt.citations > 0 ? lt.ic / lt.citations : null;
-          const kpd = lt.articles > 0 ? (lt.ic / lt.articles) * 100 : null;
+          const weight = (lt.citations > 0 && isNum(lt.ic)) ? lt.ic / lt.citations : null;
+          const kpd = (lt.articles > 0 && isNum(lt.ic)) ? (lt.ic / lt.articles) * 100 : null;
           return '<div class="cit-media-card' + (isAct ? ' is-active' : '') + '" data-cit-media="' + f.esc(m.id) + '">' +
             '<div class="cit-card-top">' +
               '<div class="cit-card-name"><span class="ov-dot" style="background:' + st.color + '"></span><span>' + f.esc(m.name) + '</span>' + (isAct ? '<span class="tr-pill is-accent">Выбрано</span>' : '') + '</div>' +
-              '<button type="button" class="ov-link" data-cit-card="' + f.esc(m.id) + '" aria-label="Карточка: ' + f.esc(m.name) + '">Карточка →</button>' +
+              (partialWeekOnly ? '' : '<button type="button" class="ov-link" data-cit-card="' + f.esc(m.id) + '" aria-label="Карточка: ' + f.esc(m.name) + '">Карточка →</button>') +
             '</div>' +
             '<div class="cit-ic-row">' +
               '<span class="cit-ic-val">' + f.dec(lt.ic, 3) + '</span>' +
-              '<span class="ov-kpi-delta ' + f.deltaCls(lt.icDeltaPct, 1) + '">' + f.deltaPct(lt.icDeltaPct, 1) + ' WoW</span>' +
+              '<span class="ov-kpi-delta ' + f.deltaCls(lt.icDeltaPct, 1) + '">' + (isNum(lt.icDeltaPct) ? (f.deltaPct(lt.icDeltaPct, 1) + (isWeek ? ' WoW' : '')) : 'н/д') + '</span>' +
             '</div>' +
             '<div class="cit-ic-sub">Вес цитаты: <b>' + f.dec(weight, 4) + '</b> · КПД: <b>' + f.dec(kpd, 2) + '</b> ИЦ/100 мат.</div>' +
             '<div class="cit-meta-row">' +
@@ -539,7 +633,7 @@
       '</div>';
 
     /* ---------- Middle Grid: Comparison Bars + Pro 4-Week SVG Chart ---------- */
-    const cmpKey = (cmpMetric === 'citations' || cmpMetric === 'articles') ? cmpMetric : 'ic';
+    const cmpKey = (!partialWeekOnly && (cmpMetric === 'citations' || cmpMetric === 'articles')) ? cmpMetric : 'ic';
     const cmpList = sortedMedia.slice().sort((a, b) => {
       const av = a.latest && isNum(a.latest[cmpKey]) ? a.latest[cmpKey] : -1;
       const bv = b.latest && isNum(b.latest[cmpKey]) ? b.latest[cmpKey] : -1;
@@ -556,9 +650,9 @@
       const extra = cmpKey === 'ic'
         ? ' <small class="' + f.deltaCls(lt.icDeltaPct, 1) + '">' + f.deltaPct(lt.icDeltaPct, 1) + '</small>'
         : '';
-      const tip = f.esc(m.name) + ' · клик для карточки<br>ИЦ: ' + f.dec(lt.ic, 3) + ' (' + f.deltaPct(lt.icDeltaPct, 1) + ')<br>Цитаты: ' + f.exactNum(lt.citations) + ' · Материалы: ' + f.exactNum(lt.articles);
+      const tip = f.esc(m.name) + (partialWeekOnly ? '' : ' · клик для карточки') + '<br>ИЦ: ' + f.dec(lt.ic, 3) + ' (' + f.deltaPct(lt.icDeltaPct, 1) + ')<br>Цитаты: ' + f.exactNum(lt.citations) + ' · Материалы: ' + f.exactNum(lt.articles);
 
-      return '<div class="tr-bar-row is-click" data-cit-card="' + f.esc(m.id) + '" data-tip="' + f.esc(tip) + '">' +
+      return '<div class="tr-bar-row' + (partialWeekOnly ? '' : ' is-click') + '" ' + (partialWeekOnly ? '' : ('data-cit-card="' + f.esc(m.id) + '" ')) + 'data-tip="' + f.esc(tip) + '">' +
         '<div class="tr-bar-lbl"><span class="ov-dot" style="background:' + st.color + '"></span>' + f.esc(m.name) + '</div>' +
         '<div class="tr-bar-track"><div class="tr-bar-fill" style="width:' + w.toFixed(2) + '%;background:' + st.color + '"></div></div>' +
         '<div class="tr-bar-val">' + valTxt + extra + '</div>' +
@@ -570,23 +664,38 @@
         '<section class="tr-panel">' +
           '<div class="tr-panel-head">' +
             '<div class="tr-panel-title"><h2>Сравнение 3 СМИ (от 0)</h2></div>' +
-            '<div class="tr-seg" role="group" aria-label="Метрика сравнения">' +
-              '<button type="button" data-cit-cmp="ic" aria-pressed="' + (cmpKey === 'ic' ? 'true' : 'false') + '">ИЦ</button>' +
-              '<button type="button" data-cit-cmp="citations" aria-pressed="' + (cmpKey === 'citations' ? 'true' : 'false') + '">Цитаты</button>' +
-              '<button type="button" data-cit-cmp="articles" aria-pressed="' + (cmpKey === 'articles' ? 'true' : 'false') + '">Материалы</button>' +
-            '</div>' +
+            (partialWeekOnly
+              ? '<span class="tr-pill">ИЦ недели</span>'
+              : '<div class="tr-seg" role="group" aria-label="Метрика сравнения">' +
+                  '<button type="button" data-cit-cmp="ic" aria-pressed="' + (cmpKey === 'ic' ? 'true' : 'false') + '">ИЦ</button>' +
+                  '<button type="button" data-cit-cmp="citations" aria-pressed="' + (cmpKey === 'citations' ? 'true' : 'false') + '">Цитаты</button>' +
+                  '<button type="button" data-cit-cmp="articles" aria-pressed="' + (cmpKey === 'articles' ? 'true' : 'false') + '">Материалы</button>' +
+                '</div>') +
           '</div>' +
           '<div class="ov-bars">' + cmpBarsHtml + '</div>' +
-          '<div class="tr-panel-sub">Неделя ' + f.esc(latestWeekLbl) + ' · клик по строке открывает карточку СМИ</div>' +
+          '<div class="tr-panel-sub">Неделя ' + f.esc(activePeriodLbl) + (partialWeekOnly ? ' · по листу «Динамика»' : ' · клик по строке открывает карточку СМИ') + '</div>' +
         '</section>' +
         '<section class="tr-panel">' +
           '<div class="tr-panel-head">' +
             '<div class="tr-panel-title"><h2>Динамика ИЦ за 4 недели ноября</h2></div>' +
             '<span class="tr-panel-sub">шкала от 0 · недельные ИЦ не суммируются</span>' +
           '</div>' +
-          buildIcChartSafe(sortedMedia, weeks, { compact: false }) +
+          buildIcChartSafe(cit.media.slice().sort((a, b) => ((b.latest && isNum(b.latest.ic)) ? b.latest.ic : -1) - ((a.latest && isNum(a.latest.ic)) ? a.latest.ic : -1)), weeks, { compact: false }) +
         '</section>' +
       '</div>';
+
+    if (partialWeekOnly) {
+      rootEl.innerHTML =
+        ctxHtml +
+        cardsHtml +
+        midHtml +
+        '<section class="tr-panel">' +
+          '<div class="tr-panel-head"><div class="tr-panel-title"><h2>Детализация по материалам и цитирующим СМИ</h2></div></div>' +
+          '<p style="margin:0;color:var(--ink-2);line-height:1.5">Для недели <b>' + f.esc(activePeriodLbl) + '</b> в исходной книге Медиалогии представлены только значения ИЦ; топы материалов и список цитирующих СМИ доступны за отчётную неделю <b>' + f.esc(latestWeekLbl) + '</b>.</p>' +
+          '<div><button type="button" class="btn-primary" data-cit-go-week="' + f.esc(latestWeekEnd) + '">Перейти к полному отчёту (' + f.esc(latestWeekShort) + ') →</button></div>' +
+        '</section>';
+      return;
+    }
 
     /* ---------- Compact Unified Detail Panel ---------- */
     const renderTopTable = rows => {

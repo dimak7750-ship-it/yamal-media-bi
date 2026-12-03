@@ -7,10 +7,16 @@
   const INT_FMT = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
   const THEMES = ['auto', 'light', 'dark'];
   const THEME_LABELS = { auto: '◐ Авто', light: '☀ Светлая', dark: '☾ Тёмная' };
+  const MONTH_NAMES_NOM = [
+    '', 'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+    'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+  ];
 
   const tabs = Object.create(null);
   let mountedTab = null;
   let bootstrapped = false;
+  let selectedMonth = null;
+  let selectedWeek = null;
 
   const state = {
     tab: 'overview',
@@ -327,6 +333,92 @@
     applyTheme();
   }
 
+  function formatMonthKeyLabel(mk) {
+    if (!mk || !/^\d{4}-\d{2}$/.test(mk)) return mk || 'н/д';
+    const [y, m] = mk.split('-').map(Number);
+    return (MONTH_NAMES_NOM[m] || mk) + ' ' + y;
+  }
+
+  function formatIsoRange(startIso, endIso, fallbackLbl) {
+    if (startIso && endIso && /^\d{4}-\d{2}-\d{2}$/.test(startIso) && /^\d{4}-\d{2}-\d{2}$/.test(endIso)) {
+      const [sy, sm, sd] = startIso.split('-');
+      const [ey, em, ed] = endIso.split('-');
+      return sd + '.' + sm + '–' + ed + '.' + em + '.' + ey;
+    }
+    if (endIso && /^\d{4}-\d{2}-\d{2}$/.test(endIso)) {
+      const [ey, em, ed] = endIso.split('-');
+      return fallbackLbl ? (fallbackLbl + ' (' + ey + ')') : (ed + '.' + em + '.' + ey);
+    }
+    return fallbackLbl || 'н/д';
+  }
+
+  function getMonthOptions() {
+    const map = Object.create(null);
+    const socMonths = (data.months && data.months.months) || [];
+    for (const m of socMonths) {
+      if (m && m.month) map[m.month] = m.label || formatMonthKeyLabel(m.month);
+    }
+    const webByM = (data.websites && data.websites.byMonth) || {};
+    for (const mk of Object.keys(webByM)) {
+      if (!map[mk]) map[mk] = (webByM[mk] && webByM[mk].label) || formatMonthKeyLabel(mk);
+    }
+    const citByM = (data.citation && data.citation.byMonth) || {};
+    for (const mk of Object.keys(citByM)) {
+      if (!map[mk]) map[mk] = (citByM[mk] && citByM[mk].label) || formatMonthKeyLabel(mk);
+    }
+    return Object.keys(map).sort().reverse().map(key => ({ key, label: map[key] }));
+  }
+
+  function getWeekOptions() {
+    const map = Object.create(null);
+    const socWeeks = (data.weeks && data.weeks.weeks) || [];
+    for (const w of socWeeks) {
+      if (w && w.end) {
+        map[w.end] = formatIsoRange(w.start, w.end, w.sheet);
+      }
+    }
+    const webByW = (data.websites && data.websites.byWeek) || {};
+    for (const wk of Object.keys(webByW)) {
+      if (!map[wk]) {
+        const ws = webByW[wk] && webByW[wk].wordSlice;
+        const es = webByW[wk] && webByW[wk].excelSlice;
+        map[wk] = (es && es.label) || (ws && ws.label) || formatIsoRange(null, wk);
+      }
+    }
+    const citByW = (data.citation && data.citation.byWeek) || {};
+    for (const wk of Object.keys(citByW)) {
+      if (!map[wk]) {
+        const cw = citByW[wk];
+        map[wk] = formatIsoRange(cw && cw.start, wk, cw && cw.label);
+      }
+    }
+    return Object.keys(map).sort().reverse().map(key => ({ key, label: map[key] }));
+  }
+
+  function getSelectedMonth() {
+    const opts = getMonthOptions();
+    if (selectedMonth && opts.some(o => o.key === selectedMonth)) return selectedMonth;
+    return opts.length ? opts[0].key : '2026-11';
+  }
+
+  function getSelectedWeek() {
+    const opts = getWeekOptions();
+    if (selectedWeek && opts.some(o => o.key === selectedWeek)) return selectedWeek;
+    return opts.length ? opts[0].key : '2026-11-29';
+  }
+
+  function getSelectedMonthLabel() {
+    const mk = getSelectedMonth();
+    const opt = getMonthOptions().find(o => o.key === mk);
+    return opt ? opt.label : formatMonthKeyLabel(mk);
+  }
+
+  function getSelectedWeekLabel() {
+    const wk = getSelectedWeek();
+    const opt = getWeekOptions().find(o => o.key === wk);
+    return opt ? opt.label : formatIsoRange(null, wk);
+  }
+
   /* ---------- Render & Tab Dispatch ---------- */
   function syncHeader() {
     const nav = document.getElementById('mainNav');
@@ -342,6 +434,20 @@
         const active = btn.dataset.mode === state.mode;
         btn.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
+    }
+    const sel = document.getElementById('globalPeriodSelect');
+    if (sel && bootstrapped) {
+      const isWeek = state.mode === 'week';
+      const opts = isWeek ? getWeekOptions() : getMonthOptions();
+      const curVal = isWeek ? getSelectedWeek() : getSelectedMonth();
+      const optsHtml = opts.map(o => '<option value="' + esc(o.key) + '">' + esc(o.label) + '</option>').join('');
+      if (sel.innerHTML !== optsHtml) {
+        sel.innerHTML = optsHtml;
+      }
+      if (opts.some(o => o.key === curVal)) {
+        sel.value = curVal;
+      }
+      sel.disabled = !opts.length;
     }
   }
 
@@ -424,6 +530,15 @@
       closeDrawer(true);
     }
 
+    const pM = state.params.get('m');
+    if (state.mode === 'month' && pM && /^\d{4}-\d{2}$/.test(pM)) {
+      selectedMonth = pM;
+    }
+    const pW = state.params.get('w');
+    if (state.mode === 'week' && pW && /^\d{4}-\d{2}-\d{2}$/.test(pW)) {
+      selectedWeek = pW;
+    }
+
     writeHash();
     renderActiveTab();
   }
@@ -456,7 +571,38 @@
         if (!btn) return;
         const nextMode = btn.dataset.mode;
         if (nextMode && nextMode !== state.mode) {
-          setState({ mode: nextMode, card: null });
+          if (nextMode === 'month') {
+            setState({
+              mode: 'month',
+              patchParams: { w: null, c: null, per: null, m: getSelectedMonth() },
+              card: null
+            });
+          } else {
+            const curM = state.params.get('m') || '';
+            setState({
+              mode: 'week',
+              patchParams: {
+                w: getSelectedWeek(),
+                m: /^\d{4}-\d{2}$/.test(curM) ? null : (curM || null)
+              },
+              card: null
+            });
+          }
+        }
+      });
+    }
+
+    const periodSel = document.getElementById('globalPeriodSelect');
+    if (periodSel) {
+      periodSel.addEventListener('change', () => {
+        const val = periodSel.value;
+        if (!val) return;
+        if (state.mode === 'month') {
+          selectedMonth = val;
+          setState({ patchParams: { m: val, w: null, c: null, per: null }, card: null });
+        } else {
+          selectedWeek = val;
+          setState({ patchParams: { w: val, c: null }, card: null });
         }
       });
     }
@@ -498,6 +644,10 @@
       state.mode = parsed.mode;
       state.card = parsed.card;
       state.params = parsed.params;
+      const hm = state.params.get('m');
+      if (state.mode === 'month' && hm && /^\d{4}-\d{2}$/.test(hm)) selectedMonth = hm;
+      const hw = state.params.get('w');
+      if (state.mode === 'week' && hw && /^\d{4}-\d{2}-\d{2}$/.test(hw)) selectedWeek = hw;
       if (tabChanged) mountedTab = null;
       renderActiveTab();
     });
@@ -531,6 +681,20 @@
       data.citation = results[2];
       data.websites = results[3];
       bootstrapped = true;
+      const hashM = state.params.get('m');
+      if (state.mode === 'month' && hashM && /^\d{4}-\d{2}$/.test(hashM)) {
+        selectedMonth = hashM;
+      } else {
+        const mOpts = getMonthOptions();
+        selectedMonth = mOpts.length ? mOpts[0].key : '2026-11';
+      }
+      const hashW = state.params.get('w');
+      if (state.mode === 'week' && hashW && /^\d{4}-\d{2}-\d{2}$/.test(hashW)) {
+        selectedWeek = hashW;
+      } else {
+        const wOpts = getWeekOptions();
+        selectedWeek = wOpts.length ? wOpts[0].key : '2026-11-29';
+      }
       writeHash();
       renderActiveTab();
     } catch (err) {
@@ -554,6 +718,12 @@
     openDrawer,
     closeDrawer,
     normalizeName,
+    getSelectedMonth,
+    getSelectedWeek,
+    getSelectedMonthLabel,
+    getSelectedWeekLabel,
+    getMonthOptions,
+    getWeekOptions,
     fmt,
     showTip,
     hideTip,

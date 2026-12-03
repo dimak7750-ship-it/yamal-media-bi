@@ -269,6 +269,25 @@ header.top {
   white-space: nowrap;
 }
 .hbtn:hover { background: rgba(255, 255, 255, .16); }
+.period-sel {
+  height: 31px;
+  border: 1px solid rgba(255, 255, 255, .22);
+  background: rgba(255, 255, 255, .1);
+  color: #ffffff;
+  padding: 3px 9px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  max-width: 170px;
+  font-variant-numeric: tabular-nums;
+}
+.period-sel:hover { background: rgba(255, 255, 255, .18); }
+.period-sel:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.period-sel option {
+  background: var(--surface);
+  color: var(--ink);
+}
 
 /* ---------- Layout & Common Cards ---------- */
 .wrap {
@@ -1308,7 +1327,8 @@ header.top {
   }
   .nav-tabs::-webkit-scrollbar { display: none; }
   .nav-tabs button { flex: 0 0 auto; min-height: 34px; padding: 5px 8px; font-size: 12px; }
-  .hact { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+  .hact { width: 100%; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+  .period-sel { max-width: 145px; font-size: 12px; padding: 3px 6px; }
   .mode-seg button { padding: 5px 8px; font-size: 12px; }
   .wrap { padding: 10px 12px 18px; }
   .ov-titlebar { flex-wrap: wrap; }

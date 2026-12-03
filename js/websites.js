@@ -37,16 +37,97 @@
     return (r > 0 ? '+' : f.MINUS) + f.exactNum(Math.abs(r));
   }
 
-  function fmtDeltaClsNeutral(v, digits) {
-    if (!isNum(v)) return 'na';
-    const d = digits == null ? 2 : digits;
-    const eps = 0.5 * Math.pow(10, -d);
-    if (Object.is(v, -0) || Math.abs(v) < eps) return 'flat';
-    return 'flat';
-  }
-
   function fmtCellOrNa(v, formatter) {
     return isNum(v) ? formatter(v) : '<span class="na">н/д</span>';
+  }
+
+  function resolveWebsiteSlices(state, data) {
+    const web = (data && data.websites) || {};
+    const periods = web.periods || {};
+    const isWeek = state && state.mode === 'week';
+    if (isWeek) {
+      const selW = YMApp.getSelectedWeek ? YMApp.getSelectedWeek() : '2026-11-29';
+      const byW = web.byWeek || {};
+      const wkObj = byW[selW] || (selW === '2026-11-29' ? periods.week : null);
+      return {
+        isWeek: true,
+        periodKey: selW,
+        wordSlice: wkObj ? wkObj.wordSlice : null,
+        excelSlice: wkObj ? wkObj.excelSlice : null,
+        monthObj: null
+      };
+    }
+    const selM = YMApp.getSelectedMonth ? YMApp.getSelectedMonth() : '2026-11';
+    const byM = web.byMonth || {};
+    const mObj = byM[selM] || (selM === '2026-11' ? periods.month : null);
+    return {
+      isWeek: false,
+      periodKey: selM,
+      wordSlice: mObj,
+      excelSlice: mObj,
+      monthObj: mObj
+    };
+  }
+
+  function computeItemQualityWithPrev(it) {
+    const q = (it && it.quality) || {};
+    const vt = it && it.visitsTotal;
+    const vs = it && it.visitsSite;
+    const vy = it && it.visitsYnao;
+    const bp = it && it.bouncePct;
+    const vtd = it && it.visitsTotalDeltaPct;
+    const vsd = it && it.visitsSiteDeltaPct;
+    const vyd = it && it.visitsYnaoDeltaPct;
+    const bpd = it && it.bounceDeltaPp;
+
+    const pVs = isNum(vs) && isNum(vsd) && (1 + vsd / 100) > 0 ? vs / (1 + vsd / 100) : null;
+    const pVt = isNum(vt) && isNum(vtd) && (1 + vtd / 100) > 0 ? vt / (1 + vtd / 100) : null;
+    const pVy = isNum(vy) && isNum(vyd) && (1 + vyd / 100) > 0 ? vy / (1 + vyd / 100) : null;
+    const pBp = isNum(bp) && isNum(bpd) ? Math.max(0, Math.min(100, bp - bpd)) : null;
+
+    const ynaoSharePct = isNum(q.ynaoSharePct) ? q.ynaoSharePct : (isNum(vy) && isNum(vs) && vs > 0 && vy <= vs ? vy / vs * 100 : null);
+    const prevYnaoSharePct = isNum(q.prevYnaoSharePct)
+      ? q.prevYnaoSharePct
+      : (pVy !== null && pVs !== null && pVs > 0 && pVy <= pVs ? pVy / pVs * 100 : null);
+    const ynaoShareDeltaPp = isNum(q.ynaoShareDeltaPp)
+      ? q.ynaoShareDeltaPp
+      : (ynaoSharePct !== null && prevYnaoSharePct !== null ? ynaoSharePct - prevYnaoSharePct : null);
+
+    const dzenDependencyPct = isNum(q.dzenDependencyPct)
+      ? q.dzenDependencyPct
+      : (isNum(vt) && isNum(vs) && vt > 0 && vt >= vs ? (vt - vs) / vt * 100 : null);
+    const prevDzenDependencyPct = isNum(q.prevDzenDependencyPct)
+      ? q.prevDzenDependencyPct
+      : (pVt !== null && pVs !== null && pVt > 0 && pVt >= pVs ? (pVt - pVs) / pVt * 100 : null);
+    const dzenDepDeltaPp = isNum(q.dzenDependencyDeltaPp)
+      ? q.dzenDependencyDeltaPp
+      : (dzenDependencyPct !== null && prevDzenDependencyPct !== null ? dzenDependencyPct - prevDzenDependencyPct : null);
+
+    const engagedVisits = isNum(q.engagedVisits)
+      ? q.engagedVisits
+      : (isNum(vs) && isNum(bp) && bp >= 0 && bp <= 100 ? Math.round(vs * (1 - bp / 100)) : null);
+    const prevEngagedVisits = isNum(q.prevEngagedVisits)
+      ? q.prevEngagedVisits
+      : (pVs !== null && pBp !== null ? Math.round(pVs * (1 - pBp / 100)) : null);
+    const engagedDeltaPct = isNum(q.engagedVisitsDeltaPct)
+      ? q.engagedVisitsDeltaPct
+      : (engagedVisits !== null && prevEngagedVisits !== null && prevEngagedVisits > 0 ? (engagedVisits / prevEngagedVisits - 1) * 100 : null);
+
+    return {
+      ynaoSharePct,
+      prevYnaoSharePct,
+      ynaoShareDeltaPp,
+      dzenDependencyPct,
+      prevDzenDependencyPct,
+      dzenDepDeltaPp,
+      engagedVisits,
+      prevEngagedVisits,
+      engagedDeltaPct,
+      pVs,
+      pVt,
+      pVy,
+      pBp
+    };
   }
 
   function sumMetric(items, getter) {
@@ -85,39 +166,101 @@
   function computeQualityAggregate(items) {
     let ynaoNum = 0;
     let ynaoDen = 0;
+    let ynaoPrevNum = 0;
+    let ynaoPrevDen = 0;
+    let ynaoCurMatched = 0;
+    let ynaoDenMatched = 0;
+    let ynaoPrevMatched = 0;
+
     let dzenTot = 0;
     let dzenSite = 0;
+    let dzenPrevTot = 0;
+    let dzenPrevSite = 0;
+    let dzenCurMatched = 0;
+    let dzenCurSiteMatched = 0;
+    let dzenPrevMatched = 0;
+
     let engNum = 0;
     let engDen = 0;
+    let engCurMatched = 0;
+    let engCurDenMatched = 0;
+    let engPrevNum = 0;
+    let engPrevMatched = 0;
+
     let hasYnao = false;
     let hasDzen = false;
     let hasEng = false;
 
     for (const it of items) {
+      const qd = computeItemQualityWithPrev(it);
       if (isNum(it.visitsYnao) && isNum(it.visitsSite) && it.visitsSite > 0) {
         ynaoNum += it.visitsYnao;
         ynaoDen += it.visitsSite;
         hasYnao = true;
+        if (qd.pVy !== null && qd.pVs !== null && qd.pVs > 0) {
+          ynaoCurMatched += it.visitsYnao;
+          ynaoDenMatched += it.visitsSite;
+          ynaoPrevNum += qd.pVy;
+          ynaoPrevDen += qd.pVs;
+          ynaoPrevMatched++;
+        }
       }
       if (isNum(it.visitsTotal) && isNum(it.visitsSite) && it.visitsTotal > 0) {
         dzenTot += it.visitsTotal;
         dzenSite += it.visitsSite;
         hasDzen = true;
+        if (qd.pVt !== null && qd.pVs !== null && qd.pVt > 0) {
+          dzenCurMatched += it.visitsTotal;
+          dzenCurSiteMatched += it.visitsSite;
+          dzenPrevTot += qd.pVt;
+          dzenPrevSite += qd.pVs;
+          dzenPrevMatched++;
+        }
       }
-      const eng = it.quality && it.quality.engagedVisits;
+      const eng = qd.engagedVisits;
       if (isNum(eng) && isNum(it.visitsSite) && it.visitsSite > 0) {
         engNum += eng;
         engDen += it.visitsSite;
         hasEng = true;
+        if (qd.pVs !== null && qd.pBp !== null) {
+          engCurMatched += eng;
+          engCurDenMatched += qd.pVs;
+          engPrevNum += qd.pVs * (1 - qd.pBp / 100);
+          engPrevMatched++;
+        }
       }
     }
 
+    const ynaoSharePct = hasYnao && ynaoDen > 0 ? (ynaoNum / ynaoDen) * 100 : null;
+    const prevYnaoSharePct = ynaoPrevMatched > 0 && ynaoPrevDen > 0 ? (ynaoPrevNum / ynaoPrevDen) * 100 : null;
+    const ynaoShareDeltaPp = (ynaoPrevMatched > 0 && ynaoDenMatched > 0 && prevYnaoSharePct !== null)
+      ? ((ynaoCurMatched / ynaoDenMatched) * 100 - prevYnaoSharePct)
+      : null;
+
+    const dzenDependencyPct = hasDzen && dzenTot > 0 ? ((dzenTot - dzenSite) / dzenTot) * 100 : null;
+    const prevDzenDependencyPct = dzenPrevMatched > 0 && dzenPrevTot > 0 ? ((dzenPrevTot - dzenPrevSite) / dzenPrevTot) * 100 : null;
+    const dzenDepDeltaPp = (dzenPrevMatched > 0 && dzenCurMatched > 0 && prevDzenDependencyPct !== null)
+      ? (((dzenCurMatched - dzenCurSiteMatched) / dzenCurMatched) * 100 - prevDzenDependencyPct)
+      : null;
+
+    const engagedVisits = hasEng ? engNum : null;
+    const prevEngagedVisits = engPrevMatched > 0 && engCurDenMatched > 0 ? Math.round(engPrevNum) : null;
+    const engagedDeltaPct = (engPrevMatched > 0 && engPrevNum > 0)
+      ? ((engCurMatched / engPrevNum - 1) * 100)
+      : null;
+
     return {
-      ynaoSharePct: hasYnao && ynaoDen > 0 ? (ynaoNum / ynaoDen) * 100 : null,
+      ynaoSharePct,
+      prevYnaoSharePct,
+      ynaoShareDeltaPp,
       ynaoVisits: hasYnao ? ynaoNum : null,
-      dzenDependencyPct: hasDzen && dzenTot > 0 ? ((dzenTot - dzenSite) / dzenTot) * 100 : null,
+      dzenDependencyPct,
+      prevDzenDependencyPct,
+      dzenDepDeltaPp,
       dzenVisitsDiff: hasDzen ? (dzenTot - dzenSite) : null,
-      engagedVisits: hasEng ? engNum : null,
+      engagedVisits,
+      prevEngagedVisits,
+      engagedDeltaPct,
       engagedSharePct: hasEng && engDen > 0 ? (engNum / engDen) * 100 : null
     };
   }
@@ -207,9 +350,10 @@
   /* ---------- Drill-Down Drawer ---------- */
   function openSiteDrawer(siteId, state, data) {
     const f = YMApp.fmt;
-    const periods = (data && data.websites && data.websites.periods) || {};
-    const isWeek = state && state.mode === 'week';
-    const wordSlice = isWeek ? (periods.week && periods.week.wordSlice) : periods.month;
+    const resolved = resolveWebsiteSlices(state, data);
+    const isWeek = resolved.isWeek;
+    const wordSlice = resolved.wordSlice;
+    const excelSlice = resolved.excelSlice;
     const list = (wordSlice && wordSlice.summary15) || [];
     const item = list.find(x => x.id === siteId);
     if (!item) {
@@ -217,8 +361,7 @@
       return;
     }
 
-    const q = item.quality || {};
-    const excelSlice = isWeek ? (periods.week && periods.week.excelSlice) : periods.month;
+    const q = computeItemQualityWithPrev(item);
     const cList = (excelSlice && excelSlice.content4) || [];
     const cItem = cList.find(x => x.id === item.id) || null;
     const blackout = isWeek && excelSlice && excelSlice.blackout ? excelSlice.blackout : null;
@@ -243,8 +386,8 @@
         '</div>'
       : '';
 
-    const kssNoteHtml = (!isWeek && item.id === 'ks' && periods.month && periods.month.kssWordVsExcelNote)
-      ? '<div class="tr-banner" style="font-size:11.5px">' + f.esc(periods.month.kssWordVsExcelNote) + '</div>'
+    const kssNoteHtml = (!isWeek && item.id === 'ks' && resolved.monthObj && resolved.monthObj.kssWordVsExcelNote)
+      ? '<div class="tr-banner" style="font-size:11.5px">' + f.esc(resolved.monthObj.kssWordVsExcelNote) + '</div>'
       : '';
 
     const threshNoteHtml = item.thresholdNote
@@ -278,16 +421,16 @@
       '</div>' +
       '<div class="d-grid">' +
         '<div class="d-stat"><div class="lbl">Визиты из ЯНАО</div><div class="val">' + f.exactNum(item.visitsYnao) + '</div><div class="' + f.deltaCls(item.visitsYnaoDeltaPct, 1) + '">' + f.deltaPct(item.visitsYnaoDeltaPct, 1) + '</div></div>' +
-        '<div class="d-stat"><div class="lbl">Глубина / Отказы</div><div class="val">' + f.dec(item.depth, 2) + ' / ' + f.pct(item.bouncePct, 2) + '</div><div class="flat">' + f.deltaPct(item.depthDeltaPct, 1) + ' · ' + f.deltaPp(item.bounceDeltaPp, 2) + '</div></div>' +
+        '<div class="d-stat"><div class="lbl">Глубина / Отказы</div><div class="val">' + f.dec(item.depth, 2) + ' / ' + f.pct(item.bouncePct, 2) + '</div><div><span class="' + f.deltaCls(item.depthDeltaPct, 1) + '">' + f.deltaPct(item.depthDeltaPct, 1) + '</span> · <span class="' + f.deltaCls(item.bounceDeltaPp, 2) + '">' + f.deltaPp(item.bounceDeltaPp, 2) + '</span></div></div>' +
         '<div class="d-stat"><div class="lbl">Материалы / хор. чит.</div><div class="val">' + f.exactNum(item.materialsTotal) + ' / ' + f.exactNum(item.wellReadCount) + '</div><div class="na">' + (item.wellReadThreshold ? f.esc(item.wellReadThreshold) : 'порог: н/д') + '</div></div>' +
       '</div>' +
       threshNoteHtml +
       '<div class="ov-quality">' +
         '<div class="ov-q-head"><span>Качество веб-трафика</span><span>' + (item.group === 'regional' ? 'Окружное СМИ' : 'Муниципальное СМИ') + '</span></div>' +
         '<div class="ov-q-grid">' +
-          '<div class="ov-q-item" data-tip="Визиты из ЯНАО ÷ Визиты сайта × 100%"><div class="ov-q-lbl">Доля ЯНАО</div><div class="ov-q-val">' + f.pct(q.ynaoSharePct, 1) + '</div><div class="ov-q-sub">' + f.exactNum(item.visitsYnao) + ' виз.</div></div>' +
-          '<div class="ov-q-item" data-tip="(Визиты сайт+Дзен − Визиты сайта) ÷ Визиты сайт+Дзен × 100%"><div class="ov-q-lbl">Завис. от Дзена</div><div class="ov-q-val">' + f.pct(q.dzenDependencyPct, 1) + '</div><div class="ov-q-sub">Глубина: ' + f.dec(item.depth, 2) + '</div></div>' +
-          '<div class="ov-q-item" data-tip="Визиты сайта × (1 − Отказы / 100%)"><div class="ov-q-lbl">Вовлеч. визиты</div><div class="ov-q-val">' + f.exactNum(q.engagedVisits) + '</div><div class="ov-q-sub">Отказы: ' + f.pct(item.bouncePct, 2) + '</div></div>' +
+          '<div class="ov-q-item" data-tip="Визиты из ЯНАО ÷ Визиты сайта × 100%"><div class="ov-q-lbl">Доля ЯНАО <span class="' + f.deltaCls(q.ynaoShareDeltaPp, 1) + '">' + f.deltaPp(q.ynaoShareDeltaPp, 1) + '</span></div><div class="ov-q-val">' + f.pct(q.ynaoSharePct, 1) + '</div><div class="ov-q-sub">пред. ' + f.pct(q.prevYnaoSharePct, 1) + ' · ' + f.exactNum(item.visitsYnao) + ' виз.</div></div>' +
+          '<div class="ov-q-item" data-tip="(Визиты сайт+Дзен − Визиты сайта) ÷ Визиты сайт+Дзен × 100%"><div class="ov-q-lbl">Завис. от Дзена <span class="' + f.deltaCls(q.dzenDepDeltaPp, 1) + '">' + f.deltaPp(q.dzenDepDeltaPp, 1) + '</span></div><div class="ov-q-val">' + f.pct(q.dzenDependencyPct, 1) + '</div><div class="ov-q-sub">пред. ' + f.pct(q.prevDzenDependencyPct, 1) + ' · гл. ' + f.dec(item.depth, 2) + '</div></div>' +
+          '<div class="ov-q-item" data-tip="Визиты сайта × (1 − Отказы)"><div class="ov-q-lbl">Вовлеч. визиты <span class="' + f.deltaCls(q.engagedDeltaPct, 1) + '">' + f.deltaPct(q.engagedDeltaPct, 1) + '</span></div><div class="ov-q-val">' + f.exactNum(q.engagedVisits) + '</div><div class="ov-q-sub">пред. ' + f.exactNum(q.prevEngagedVisits) + ' · отк. ' + f.pct(item.bouncePct, 2) + '</div></div>' +
         '</div>' +
       '</div>' +
       (topArticleHtml ? '<div><strong>Топ-материал (Word)</strong></div><div class="d-list">' + topArticleHtml + '</div>' : '') +
@@ -330,6 +473,17 @@
     }, true);
 
     rootEl.addEventListener('click', evt => {
+      const goPerBtn = evt.target.closest('[data-ws-go-period]');
+      if (goPerBtn) {
+        const key = goPerBtn.dataset.wsGoPeriod;
+        if (lastState && lastState.mode === 'week') {
+          YMApp.setState({ patchParams: { w: key, c: null }, card: null });
+        } else {
+          YMApp.setState({ patchParams: { m: key, w: null, c: null, per: null }, card: null });
+        }
+        return;
+      }
+
       const scopeBtn = evt.target.closest('[data-ws-scope]');
       if (scopeBtn) {
         YMApp.setState({ patchParams: { scope: scopeBtn.dataset.wsScope } });
@@ -371,19 +525,46 @@
     lastState = state;
     lastData = data;
     const f = YMApp.fmt;
-    const periods = data && data.websites && data.websites.periods;
+    const webRoot = (data && data.websites) || {};
+    const periods = webRoot.periods;
     if (!periods) {
       rootEl.innerHTML = '<div class="card stub-panel"><h2>Нет данных по сайтам</h2></div>';
       return;
     }
 
-    const isWeek = state.mode === 'week';
+    const resolved = resolveWebsiteSlices(state, data);
+    const isWeek = resolved.isWeek;
     const { scope, qsort, tsort, tdir, cm } = getParams(state);
 
-    const wordSlice = isWeek ? (periods.week && periods.week.wordSlice) : periods.month;
-    const excelSlice = isWeek ? (periods.week && periods.week.excelSlice) : periods.month;
+    const wordSlice = resolved.wordSlice;
+    const excelSlice = resolved.excelSlice;
     const allSummary = (wordSlice && wordSlice.summary15) || [];
     const content4 = (excelSlice && excelSlice.content4) || [];
+
+    if (!allSummary.length) {
+      const curLbl = isWeek
+        ? (YMApp.getSelectedWeekLabel ? YMApp.getSelectedWeekLabel() : resolved.periodKey)
+        : (YMApp.getSelectedMonthLabel ? YMApp.getSelectedMonthLabel() : resolved.periodKey);
+      const availKeys = isWeek
+        ? Object.keys(webRoot.byWeek || {}).sort()
+        : Object.keys(webRoot.byMonth || {}).sort();
+      const targetKey = availKeys.length ? availKeys[availKeys.length - 1] : (isWeek ? '2026-11-29' : '2026-11');
+      const targetLbl = isWeek ? '23.11–29.11.2026' : ((webRoot.byMonth && webRoot.byMonth[targetKey] && webRoot.byMonth[targetKey].label) || 'Ноябрь 2026');
+      rootEl.innerHTML =
+        '<div class="tr-ctx">' +
+          '<div class="tr-ctx-badges">' +
+            '<strong>' + (isWeek ? 'Неделя' : 'Месяц') + ' · ' + f.esc(curLbl) + '</strong>' +
+            '<span class="tr-pill">Отчёт по сайтам не приложен</span>' +
+          '</div>' +
+          '<div class="tr-ctx-right">Источники: Word (15 СМИ) · Excel (4 окр. СМИ)</div>' +
+        '</div>' +
+        '<section class="tr-panel">' +
+          '<div class="tr-panel-head"><div class="tr-panel-title"><h2>Отчёт по сайтам за ' + f.esc(curLbl) + ' не приложен</h2></div></div>' +
+          '<p style="margin:0;color:var(--ink-2);line-height:1.5">Для режима «' + (isWeek ? 'Неделя' : 'Месяц') + '» используются строго ' + (isWeek ? 'недельные' : 'месячные') + ' выгрузки сайтов. Переключите период на доступный отчёт или добавьте файлы в <code>inputs/' + (isWeek ? 'week' : 'month') + '/websites/</code>.</p>' +
+          '<div><button type="button" class="btn-primary" data-ws-go-period="' + f.esc(targetKey) + '">Перейти к отчёту ' + f.esc(targetLbl) + ' →</button></div>' +
+        '</section>';
+      return;
+    }
 
     const regionalCount = allSummary.filter(x => x.group === 'regional').length;
     const municipalCount = allSummary.filter(x => x.group === 'municipal').length;
@@ -394,8 +575,8 @@
     /* ---------- Calm Single Context Strip (no yellow banners) ---------- */
     let topBannerHtml = '';
     if (!isWeek) {
-      const mNoteText = periods.month && periods.month.kssWordVsExcelNote
-        ? ' · ✱ ' + periods.month.kssWordVsExcelNote
+      const mNoteText = resolved.monthObj && resolved.monthObj.kssWordVsExcelNote
+        ? ' · ✱ ' + resolved.monthObj.kssWordVsExcelNote
         : '';
       topBannerHtml =
         '<div class="tr-ctx">' +
@@ -411,14 +592,16 @@
         '<div class="tr-ctx">' +
           '<div class="tr-ctx-badges">' +
             '<strong>Неделя · Раздельные срезы без подгонки дат</strong>' +
-            '<span class="tr-pill is-flag">✱ Срез Word: ' + f.esc((wordSlice && wordSlice.label) || '16–22.11.2026') + ' (15 СМИ)</span>' +
-            '<span class="tr-pill is-flag">✱ Срез Excel: ' + f.esc((excelSlice && excelSlice.label) || '23–29.11.2026') + ' (4 окр. СМИ)</span>' +
+            '<span class="tr-pill' + (wordSlice && wordSlice.laggingByWeek ? ' is-flag' : ' is-accent') + '">' + (wordSlice && wordSlice.laggingByWeek ? '✱ ' : '') + 'Срез Word: ' + f.esc((wordSlice && wordSlice.label) || '16–22.11.2026') + ' (' + allSummary.length + ' СМИ)</span>' +
+            (excelSlice
+              ? '<span class="tr-pill is-flag">✱ Срез Excel: ' + f.esc(excelSlice.label || '23–29.11.2026') + ' (' + content4.length + ' окр. СМИ)</span>'
+              : '<span class="tr-pill">Excel за выбранную неделю не приложен</span>') +
           '</div>' +
-          '<div class="tr-ctx-right">' + f.esc((wordSlice && wordSlice.sourceWord) || '') + ' · ' + f.esc((excelSlice && excelSlice.sourceExcel) || '') + '</div>' +
+          '<div class="tr-ctx-right">' + f.esc((wordSlice && wordSlice.sourceWord) || '') + (excelSlice && excelSlice.sourceExcel ? ' · ' + f.esc(excelSlice.sourceExcel) : '') + '</div>' +
         '</div>';
     }
 
-    /* ---------- Block A: 6-Card Executive KPI Ribbon (includes 3 Quality metrics) ---------- */
+    /* ---------- Block A: 6-Card Executive KPI Ribbon (includes 3 Quality metrics with deltas) ---------- */
     const aggViews = sumMetric(filteredSummary, 'viewsSite');
     const aggVisitsTotal = sumMetric(filteredSummary, 'visitsTotal');
     const aggVisitsSite = sumMetric(filteredSummary, 'visitsSite');
@@ -430,8 +613,8 @@
     const qAgg = computeQualityAggregate(filteredSummary);
 
     const blockABadge = isWeek
-      ? '<span class="tr-pill is-flag">Word: ' + f.esc((wordSlice && wordSlice.label) || '16–22.11.2026') + ' ✱</span>'
-      : '<span class="tr-pill">' + f.esc((wordSlice && wordSlice.sliceDate) || '01–30.11.2026') + ' · Word (15 СМИ)</span>';
+      ? '<span class="tr-pill' + (wordSlice && wordSlice.laggingByWeek ? ' is-flag' : '') + '">Word: ' + f.esc((wordSlice && wordSlice.label) || '16–22.11.2026') + (wordSlice && wordSlice.laggingByWeek ? ' ✱' : '') + '</span>'
+      : '<span class="tr-pill">' + f.esc((wordSlice && wordSlice.sliceDate) || '01–30.11.2026') + ' · Word (' + allSummary.length + ' СМИ)</span>';
 
     const kpiHtml =
       '<div class="ws-kpi-grid">' +
@@ -450,20 +633,20 @@
           '<div class="ws-kpi-val">' + f.shortNum(aggVisitsSite.sum) + '</div>' +
           '<div class="ws-kpi-sub">без Дзена (' + f.exactNum(aggVisitsSite.sum) + ')</div>' +
         '</div>' +
-        '<div class="ws-kpi-card" data-tip="Доля ЯНАО (%) = Визиты из ЯНАО ÷ Визиты сайта × 100%">' +
-          '<div class="ws-kpi-lbl"><span>Доля ЯНАО</span><span class="tr-pill">качество</span></div>' +
+        '<div class="ws-kpi-card" data-tip="' + f.esc('Доля ЯНАО (%) = Визиты из ЯНАО ÷ Визиты сайта × 100%\nПред. период: ' + f.pct(qAgg.prevYnaoSharePct, 2) + ' (' + f.deltaPp(qAgg.ynaoShareDeltaPp, 2) + ')') + '">' +
+          '<div class="ws-kpi-lbl"><span>Доля ЯНАО</span><span class="' + f.deltaCls(qAgg.ynaoShareDeltaPp, 1) + '">' + f.deltaPp(qAgg.ynaoShareDeltaPp, 1) + '</span></div>' +
           '<div class="ws-kpi-val">' + f.pct(qAgg.ynaoSharePct, 1) + '</div>' +
-          '<div class="ws-kpi-sub">' + f.exactNum(aggVisitsYnao.sum) + ' виз. из ЯНАО</div>' +
+          '<div class="ws-kpi-sub">пред. ' + f.pct(qAgg.prevYnaoSharePct, 1) + ' · ' + f.exactNum(aggVisitsYnao.sum) + ' виз.</div>' +
         '</div>' +
-        '<div class="ws-kpi-card" data-tip="Зависимость от Дзена (%) = (Сайт+Дзен − Сайт) ÷ (Сайт+Дзен) × 100%">' +
-          '<div class="ws-kpi-lbl"><span>Зависимость Дзена</span><span class="tr-pill">≥75% риск</span></div>' +
+        '<div class="ws-kpi-card" data-tip="' + f.esc('Зависимость от Дзена (%) = (Сайт+Дзен − Сайт) ÷ (Сайт+Дзен) × 100%; риск >=75%\nПред. период: ' + f.pct(qAgg.prevDzenDependencyPct, 2) + ' (' + f.deltaPp(qAgg.dzenDepDeltaPp, 2) + ')') + '">' +
+          '<div class="ws-kpi-lbl"><span>Зависимость Дзена</span><span class="' + f.deltaCls(qAgg.dzenDepDeltaPp, 1) + '">' + f.deltaPp(qAgg.dzenDepDeltaPp, 1) + '</span></div>' +
           '<div class="ws-kpi-val">' + f.pct(qAgg.dzenDependencyPct, 1) + '</div>' +
-          '<div class="ws-kpi-sub">' + f.shortNum(qAgg.dzenVisitsDiff) + ' виз. в Дзене</div>' +
+          '<div class="ws-kpi-sub">пред. ' + f.pct(qAgg.prevDzenDependencyPct, 1) + ' · ' + f.shortNum(qAgg.dzenVisitsDiff) + ' в Дзене</div>' +
         '</div>' +
-        '<div class="ws-kpi-card" data-tip="Вовлечённые визиты = Визиты сайта × (1 − Отказы)">' +
-          '<div class="ws-kpi-lbl"><span>Вовлечённые визиты</span><span class="tr-pill">' + f.pct(qAgg.engagedSharePct, 1) + '</span></div>' +
+        '<div class="ws-kpi-card" data-tip="' + f.esc('Вовлечённые визиты = Визиты сайта × (1 − Отказы)\nПред. период: ' + f.exactNum(qAgg.prevEngagedVisits) + ' (' + f.deltaPct(qAgg.engagedDeltaPct, 1) + ')') + '">' +
+          '<div class="ws-kpi-lbl"><span>Вовлечённые визиты</span><span class="' + f.deltaCls(qAgg.engagedDeltaPct, 1) + '">' + f.deltaPct(qAgg.engagedDeltaPct, 1) + '</span></div>' +
           '<div class="ws-kpi-val">' + f.shortNum(qAgg.engagedVisits) + '</div>' +
-          '<div class="ws-kpi-sub">без мгновенных отказов</div>' +
+          '<div class="ws-kpi-sub">пред. ' + f.shortNum(qAgg.prevEngagedVisits) + ' · без отк. ' + f.pct(qAgg.engagedSharePct, 1) + '</div>' +
         '</div>' +
       '</div>';
 
@@ -472,18 +655,21 @@
       ynaoSharePct: {
         title: 'Доля ЯНАО (%)',
         aggStr: f.pct(qAgg.ynaoSharePct, 1),
+        deltaHtml: '<span class="' + f.deltaCls(qAgg.ynaoShareDeltaPp, 1) + '">' + f.deltaPp(qAgg.ynaoShareDeltaPp, 1) + '</span> <small style="color:var(--muted)">(пред. ' + f.pct(qAgg.prevYnaoSharePct, 1) + ')</small>',
         formula: 'Визиты из ЯНАО ÷ Визиты сайта × 100%',
         tip: 'Доля ЯНАО (%) = Визиты из ЯНАО ÷ Визиты сайта × 100%. Показывает, какая часть аудитории сайта находится в округе (агрегат по сумме числителей и знаменателей).'
       },
       dzenDependencyPct: {
         title: 'Зависимость от Дзена (%)',
         aggStr: f.pct(qAgg.dzenDependencyPct, 1),
+        deltaHtml: '<span class="' + f.deltaCls(qAgg.dzenDepDeltaPp, 1) + '">' + f.deltaPp(qAgg.dzenDepDeltaPp, 1) + '</span> <small style="color:var(--muted)">(пред. ' + f.pct(qAgg.prevDzenDependencyPct, 1) + ')</small>',
         formula: '(Визиты сайт+Дзен − Визиты сайта) ÷ Визиты сайт+Дзен × 100%',
         tip: 'Зависимость от Дзена (%) = (Визиты сайт+Дзен − Визиты сайта) ÷ Визиты сайт+Дзен × 100%. Значение >= 75% сигнализирует о высокой концентрации трафика на платформе Дзен.'
       },
       engagedVisits: {
         title: 'Вовлечённые визиты (без отказов)',
         aggStr: f.exactNum(qAgg.engagedVisits),
+        deltaHtml: '<span class="' + f.deltaCls(qAgg.engagedDeltaPct, 1) + '">' + f.deltaPct(qAgg.engagedDeltaPct, 1) + '</span> <small style="color:var(--muted)">(пред. ' + f.exactNum(qAgg.prevEngagedVisits) + ')</small>',
         formula: 'Визиты сайта × (1 − Отказы / 100%)',
         tip: 'Вовлечённые визиты (без отказов) = Визиты сайта × (1 − Отказы). Оценивает число визитов без мгновенного ухода; интерпретируется вместе с процентом отказов и глубиной.'
       }
@@ -587,7 +773,7 @@
               const active = qsort === key;
               return '<button type="button" class="ws-q-tab" data-ws-qsort="' + key + '" aria-pressed="' + (active ? 'true' : 'false') + '" data-tip="' + f.esc(meta.tip) + '">' +
                 '<div class="ws-q-tab-top"><span>' + f.esc(meta.title) + '</span>' + (active ? '<span class="tr-pill is-accent">Сортировка</span>' : '') + '</div>' +
-                '<div class="ws-q-tab-val">' + meta.aggStr + '</div>' +
+                '<div class="ws-q-tab-val">' + meta.aggStr + ' <small style="font-size:12px;font-weight:700">' + meta.deltaHtml + '</small></div>' +
                 '<small class="ws-formula">Формула: ' + f.esc(meta.formula) + '</small>' +
               '</button>';
             }).join('') +
@@ -614,7 +800,7 @@
     ];
 
     const renderTableRows = items => items.map(it => {
-      const q = it.quality || {};
+      const q = computeItemQualityWithPrev(it);
       const dzenVal = q.dzenDependencyPct;
       const dzenRisk = isNum(dzenVal) && dzenVal >= 75;
       const grpBadge = it.group === 'regional' ? 'Окр.' : 'Муниц.';
@@ -628,13 +814,13 @@
         '<td class="num">' + fmtCellOrNa(it.visitsTotal, v => f.exactNum(v)) + '<span class="ws-sub-num ' + f.deltaCls(it.visitsTotalDeltaPct, 1) + '">' + f.deltaPct(it.visitsTotalDeltaPct, 1) + '</span></td>' +
         '<td class="num">' + fmtCellOrNa(it.visitsSite, v => f.exactNum(v)) + '<span class="ws-sub-num ' + f.deltaCls(it.visitsSiteDeltaPct, 1) + '">' + f.deltaPct(it.visitsSiteDeltaPct, 1) + '</span></td>' +
         '<td class="num">' + fmtCellOrNa(it.visitsYnao, v => f.exactNum(v)) + '<span class="ws-sub-num ' + f.deltaCls(it.visitsYnaoDeltaPct, 1) + '">' + f.deltaPct(it.visitsYnaoDeltaPct, 1) + '</span></td>' +
-        '<td class="num">' + fmtCellOrNa(q.ynaoSharePct, v => f.pct(v, 1)) + '</td>' +
-        '<td class="num' + (dzenRisk ? ' ws-risk' : '') + '">' + fmtCellOrNa(dzenVal, v => f.pct(v, 1)) + '</td>' +
-        '<td class="num">' + fmtCellOrNa(q.engagedVisits, v => f.exactNum(v)) + '</td>' +
+        '<td class="num">' + fmtCellOrNa(q.ynaoSharePct, v => f.pct(v, 1)) + '<span class="ws-sub-num ' + f.deltaCls(q.ynaoShareDeltaPp, 1) + '">' + f.deltaPp(q.ynaoShareDeltaPp, 1) + '</span></td>' +
+        '<td class="num' + (dzenRisk ? ' ws-risk' : '') + '">' + fmtCellOrNa(dzenVal, v => f.pct(v, 1)) + '<span class="ws-sub-num ' + f.deltaCls(q.dzenDepDeltaPp, 1) + '">' + f.deltaPp(q.dzenDepDeltaPp, 1) + '</span></td>' +
+        '<td class="num">' + fmtCellOrNa(q.engagedVisits, v => f.exactNum(v)) + '<span class="ws-sub-num ' + f.deltaCls(q.engagedDeltaPct, 1) + '">' + f.deltaPct(q.engagedDeltaPct, 1) + '</span></td>' +
         '<td class="num">' + fmtCellOrNa(it.depth, v => f.dec(v, 2)) + '<span class="ws-sub-num ' + f.deltaCls(it.depthDeltaPct, 1) + '">' + f.deltaPct(it.depthDeltaPct, 1) + '</span></td>' +
-        '<td class="num">' + fmtCellOrNa(it.bouncePct, v => f.pct(v, 2)) + '<span class="ws-sub-num ' + fmtDeltaClsNeutral(it.bounceDeltaPp, 2) + '">' + f.deltaPp(it.bounceDeltaPp, 2) + '</span></td>' +
-        '<td class="num">' + fmtCellOrNa(it.materialsTotal, v => f.exactNum(v)) + '<span class="ws-sub-num">' + (isNum(it.materialsDeltaAbs) ? fmtSignedInt(it.materialsDeltaAbs) : '<span class="na">н/д</span>') + '</span></td>' +
-        '<td class="num">' + fmtCellOrNa(it.wellReadCount, v => f.exactNum(v)) + threshBadge + '<span class="ws-sub-num">' + (it.wellReadThreshold ? f.esc(it.wellReadThreshold) : '<span class="na">н/д</span>') + (isNum(it.wellReadDeltaAbs) ? ' (' + fmtSignedInt(it.wellReadDeltaAbs) + ')' : '') + '</span></td>' +
+        '<td class="num">' + fmtCellOrNa(it.bouncePct, v => f.pct(v, 2)) + '<span class="ws-sub-num ' + f.deltaCls(it.bounceDeltaPp, 2) + '">' + f.deltaPp(it.bounceDeltaPp, 2) + '</span></td>' +
+        '<td class="num">' + fmtCellOrNa(it.materialsTotal, v => f.exactNum(v)) + '<span class="ws-sub-num ' + f.deltaCls(it.materialsDeltaAbs, 0) + '">' + (isNum(it.materialsDeltaAbs) ? fmtSignedInt(it.materialsDeltaAbs) : '<span class="na">н/д</span>') + '</span></td>' +
+        '<td class="num">' + fmtCellOrNa(it.wellReadCount, v => f.exactNum(v)) + threshBadge + '<span class="ws-sub-num">' + (it.wellReadThreshold ? f.esc(it.wellReadThreshold) : '<span class="na">н/д</span>') + (isNum(it.wellReadDeltaAbs) ? ' (<span class="' + f.deltaCls(it.wellReadDeltaAbs, 0) + '">' + fmtSignedInt(it.wellReadDeltaAbs) + '</span>)' : '') + '</span></td>' +
       '</tr>';
     }).join('');
 
@@ -785,8 +971,8 @@
           }).join('')
         : '<div class="ws-info-note">Топ тем отсутствует в выгрузке.</div>';
 
-      const kssReminder = (!isWeek && activeCm.id === 'ks' && periods.month && periods.month.kssWordVsExcelNote)
-        ? '<div class="tr-banner" style="font-size:12px">' + f.esc(periods.month.kssWordVsExcelNote) + '</div>'
+      const kssReminder = (!isWeek && activeCm.id === 'ks' && resolved.monthObj && resolved.monthObj.kssWordVsExcelNote)
+        ? '<div class="tr-banner" style="font-size:12px">' + f.esc(resolved.monthObj.kssWordVsExcelNote) + '</div>'
         : '';
 
       cmBreakdownHtml =
@@ -817,21 +1003,22 @@
         '</div>';
     }
 
-    const blockBHtml =
-      '<details class="bi-acc" data-acc="content"' + (openAcc.content ? ' open' : '') + '>' +
-        '<summary>' +
-          '<div class="bi-acc-left">' +
-            '<span class="bi-acc-caret">▶</span>' +
-            '<span class="bi-acc-title">Контент-аналитика и Метрика (4 окружных СМИ · Excel: форматы, Регион/Федералка, темы)</span>' +
-            blockBBadge +
+    const blockBHtml = content4.length
+      ? '<details class="bi-acc" data-acc="content"' + (openAcc.content ? ' open' : '') + '>' +
+          '<summary>' +
+            '<div class="bi-acc-left">' +
+              '<span class="bi-acc-caret">▶</span>' +
+              '<span class="bi-acc-title">Контент-аналитика и Метрика (' + content4.length + ' окружных СМИ · Excel: форматы, Регион/Федералка, темы)</span>' +
+              blockBBadge +
+            '</div>' +
+            '<span class="bi-acc-right">клик — развернуть</span>' +
+          '</summary>' +
+          '<div class="bi-acc-body">' +
+            '<div class="ws-cm-grid">' + cmCardsHtml + '</div>' +
+            cmBreakdownHtml +
           '</div>' +
-          '<span class="bi-acc-right">клик — развернуть</span>' +
-        '</summary>' +
-        '<div class="bi-acc-body">' +
-          '<div class="ws-cm-grid">' + cmCardsHtml + '</div>' +
-          cmBreakdownHtml +
-        '</div>' +
-      '</details>';
+        '</details>'
+      : '';
 
     /* ---------- Block C (Week Mode Only): ЧП-блэкаут Салехарда ---------- */
     let blockCHtml = '';

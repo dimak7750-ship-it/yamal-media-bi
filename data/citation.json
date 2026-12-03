@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T15:08:33+03:00",
+  "generatedAt": "2026-12-03T18:38:05+03:00",
   "sourceFile": "Цитируемость_23.11-29.11.26.xlsx",
   "perimeter": "3 окружных СМИ (Ямал-Медиа, Север-Пресс, Красный Север)",
   "perimeterIncomplete": true,
@@ -1036,5 +1036,100 @@
         }
       ]
     }
-  ]
+  ],
+  "periods": {
+    "month": null,
+    "week": {
+      "end": "2026-11-29",
+      "label": "23.11-29.11.26",
+      "sourceFile": "Цитируемость_23.11-29.11.26.xlsx"
+    }
+  },
+  "byMonth": {},
+  "byWeek": {
+    "2026-11-08": {
+      "label": "02.11-08.11.26",
+      "start": "2026-11-02",
+      "end": "2026-11-08",
+      "fullReport": false,
+      "mediaIc": {
+        "ym": {
+          "ic": 9.545,
+          "prevIc": null,
+          "icDeltaAbs": null,
+          "icDeltaPct": null
+        },
+        "sp": {
+          "ic": 7.399,
+          "prevIc": null,
+          "icDeltaAbs": null,
+          "icDeltaPct": null
+        },
+        "ks": {
+          "ic": 0.241,
+          "prevIc": null,
+          "icDeltaAbs": null,
+          "icDeltaPct": null
+        }
+      }
+    },
+    "2026-11-15": {
+      "label": "09.11-15.11.26",
+      "start": "2026-11-09",
+      "end": "2026-11-15",
+      "fullReport": false,
+      "mediaIc": {
+        "ym": {
+          "ic": 10.292,
+          "prevIc": 9.545,
+          "icDeltaAbs": 0.747,
+          "icDeltaPct": 7.826087
+        },
+        "sp": {
+          "ic": 10.299,
+          "prevIc": 7.399,
+          "icDeltaAbs": 2.9,
+          "icDeltaPct": 39.194486
+        },
+        "ks": {
+          "ic": 0.493,
+          "prevIc": 0.241,
+          "icDeltaAbs": 0.252,
+          "icDeltaPct": 104.564315
+        }
+      }
+    },
+    "2026-11-22": {
+      "label": "16.11-22.11.26",
+      "start": "2026-11-16",
+      "end": "2026-11-22",
+      "fullReport": false,
+      "mediaIc": {
+        "ym": {
+          "ic": 10.994,
+          "prevIc": 10.292,
+          "icDeltaAbs": 0.702,
+          "icDeltaPct": 6.820832
+        },
+        "sp": {
+          "ic": 10.754,
+          "prevIc": 10.299,
+          "icDeltaAbs": 0.455,
+          "icDeltaPct": 4.417905
+        },
+        "ks": {
+          "ic": 0.177,
+          "prevIc": 0.493,
+          "icDeltaAbs": -0.316,
+          "icDeltaPct": -64.097363
+        }
+      }
+    },
+    "2026-11-29": {
+      "label": "23.11-29.11.26",
+      "start": "2026-11-23",
+      "end": "2026-11-29",
+      "fullReport": true
+    }
+  }
 }

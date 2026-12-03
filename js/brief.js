@@ -20,8 +20,39 @@
     return typeof v === 'number' && isFinite(v);
   }
 
-  function findWeeklyFallStreaks(weeksData) {
-    const wList = (weeksData && weeksData.weeks) || [];
+  function findMonthlyFallStreaks(monthsData, upToIdx) {
+    const mList = ((monthsData && monthsData.months) || []).slice(0, upToIdx >= 0 ? upToIdx + 1 : undefined);
+    if (mList.length < 3) return [];
+    const pairs = [];
+    for (const ed of (monthsData && monthsData.editorials) || []) {
+      for (const p of ed.platforms || []) pairs.push([ed.name, p]);
+    }
+    const out = [];
+    for (const [ed, plat] of pairs) {
+      let streak = 0;
+      for (let i = mList.length - 1; i >= 1; i--) {
+        const a = mList[i].cells && mList[i].cells[ed + '|' + plat];
+        const b = mList[i - 1].cells && mList[i - 1].cells[ed + '|' + plat];
+        if (a && isNum(a.views) && b && isNum(b.views) && a.views < b.views) streak++;
+        else break;
+      }
+      const lastCell = mList[mList.length - 1].cells && mList[mList.length - 1].cells[ed + '|' + plat];
+      if (streak >= 3) {
+        out.push({
+          editorial: ed,
+          platform: plat,
+          streak,
+          unit: 'мес.',
+          latestViews: lastCell && isNum(lastCell.views) ? lastCell.views : 0
+        });
+      }
+    }
+    out.sort((a, b) => (b.streak - a.streak) || (b.latestViews - a.latestViews));
+    return out;
+  }
+
+  function findWeeklyFallStreaks(weeksData, upToIdx) {
+    const wList = ((weeksData && weeksData.weeks) || []).slice(0, upToIdx >= 0 ? upToIdx + 1 : undefined);
     if (wList.length < 4) return [];
     const map = Object.create(null);
     for (let wi = 0; wi < wList.length; wi++) {
@@ -43,7 +74,7 @@
         else break;
       }
       if (streak >= 4) {
-        out.push({ editorial: obj.editorial, platform: obj.platform, streak, latestViews: obj.latestViews });
+        out.push({ editorial: obj.editorial, platform: obj.platform, streak, unit: 'нед.', latestViews: obj.latestViews });
       }
     }
     out.sort((a, b) => (b.streak - a.streak) || (b.latestViews - a.latestViews));
@@ -52,11 +83,15 @@
 
   function socialMetrics(state, data) {
     const isWeek = state && state.mode === 'week';
+    const selMonth = YMApp.getSelectedMonth ? YMApp.getSelectedMonth() : '2026-11';
+    const selWeek = YMApp.getSelectedWeek ? YMApp.getSelectedWeek() : '2026-11-29';
     if (!isWeek) {
       const mData = data.months || {};
       const list = mData.months || [];
-      const m = list[list.length - 1] || null;
-      const pm = list.length >= 2 ? list[list.length - 2] : null;
+      let mi = list.findIndex(x => x.month === selMonth);
+      if (mi < 0) mi = list.length - 1;
+      const m = list[mi] || null;
+      const pm = mi >= 1 ? list[mi - 1] : null;
       const pairs = [];
       for (const ed of mData.editorials || []) {
         for (const p of ed.platforms || []) pairs.push([ed.name, p]);
@@ -118,13 +153,15 @@
         subs: sumKey(m, pairs, 'subs'),
         reach: sumKey(m, pairs, 'reach'),
         pubs: sumKey(m, pairs, 'pubs'),
-        streaks: findWeeklyFallStreaks(data.weeks)
+        streaks: findMonthlyFallStreaks(data.months, mi)
       };
     }
 
     const wList = (data.weeks && data.weeks.weeks) || [];
-    const w = wList[wList.length - 1] || null;
-    const pw = wList.length >= 2 ? wList[wList.length - 2] : null;
+    let wi = wList.findIndex(x => x.end === selWeek);
+    if (wi < 0) wi = wList.length - 1;
+    const w = wList[wi] || null;
+    const pw = wi >= 1 ? wList[wi - 1] : null;
     const sumW = (wk, k) => {
       if (!wk || !wk.items) return null;
       let s = 0, c = 0;
@@ -169,16 +206,54 @@
       subs: sumW(w, 'subs'),
       reach: null,
       pubs: sumW(w, 'pubs'),
-      streaks: findWeeklyFallStreaks(data.weeks)
+      streaks: findWeeklyFallStreaks(data.weeks, wi)
     };
   }
 
   function websitesMetrics(state, data) {
     const isWeek = state && state.mode === 'week';
-    const periods = (data.websites && data.websites.periods) || {};
-    const slice = isWeek ? (periods.week && periods.week.wordSlice) : periods.month;
-    const excelSlice = isWeek ? (periods.week && periods.week.excelSlice) : periods.month;
+    const selMonth = YMApp.getSelectedMonth ? YMApp.getSelectedMonth() : '2026-11';
+    const selWeek = YMApp.getSelectedWeek ? YMApp.getSelectedWeek() : '2026-11-29';
+    const webRoot = data.websites || {};
+    const periods = webRoot.periods || {};
+    let slice = null;
+    let excelSlice = null;
+    if (isWeek) {
+      const wkObj = (webRoot.byWeek && webRoot.byWeek[selWeek]) || (selWeek === '2026-11-29' ? periods.week : null);
+      slice = wkObj && wkObj.wordSlice;
+      excelSlice = wkObj && wkObj.excelSlice;
+    } else {
+      slice = (webRoot.byMonth && webRoot.byMonth[selMonth]) || (selMonth === '2026-11' ? periods.month : null);
+      excelSlice = slice;
+    }
     const list = (slice && slice.summary15) || [];
+    if (!slice || !list.length) {
+      return {
+        available: false,
+        isWeek,
+        sliceLabel: isWeek ? 'нед. отчёт не приложен' : 'мес. отчёт не приложен',
+        excelLabel: '',
+        count: 0,
+        viewsSite: null,
+        visitsTotal: null,
+        visitsSite: null,
+        visitsYnao: null,
+        engaged: null,
+        ynaoPct: null,
+        dzenPct: null,
+        engPct: null,
+        dzenRisks: [],
+        highBounce: [],
+        lowBounce: null,
+        topSite: null,
+        topYnao: null,
+        regional: [],
+        content4: [],
+        fastestUra: null,
+        slowestUra: null
+      };
+    }
+
     let viewsSite = 0, visitsTotal = 0, visitsSite = 0, visitsYnao = 0, engaged = 0;
     for (const it of list) {
       if (isNum(it.viewsSite)) viewsSite += it.viewsSite;
@@ -224,9 +299,10 @@
 
     const content4 = (excelSlice && excelSlice.content4) || [];
     return {
+      available: true,
       isWeek,
-      sliceLabel: isWeek ? ((slice && slice.label) || '16–22.11.2026') + ' ✱' : ((slice && slice.label) || 'Ноябрь 2026'),
-      excelLabel: excelSlice && excelSlice.label ? excelSlice.label : '23–29.11.2026',
+      sliceLabel: isWeek ? ((slice && slice.label) || '16–22.11.2026') + (slice.laggingByWeek ? ' ✱' : '') : ((slice && slice.label) || 'Ноябрь 2026'),
+      excelLabel: excelSlice && excelSlice.label ? excelSlice.label : '',
       count: list.length,
       viewsSite,
       visitsTotal,
@@ -248,15 +324,13 @@
     };
   }
 
-  function citationMetrics(data) {
+  function citationMetrics(state, data) {
+    const isWeek = state && state.mode === 'week';
+    const selMonth = YMApp.getSelectedMonth ? YMApp.getSelectedMonth() : '2026-11';
+    const selWeek = YMApp.getSelectedWeek ? YMApp.getSelectedWeek() : '2026-11-29';
     const cit = data.citation || {};
-    const media = (cit.media || []).slice().sort((a, b) => ((b.latest && b.latest.ic) || 0) - ((a.latest && a.latest.ic) || 0));
-    const ym = media.find(x => x.id === 'ym') || media[0];
-    const sp = media.find(x => x.id === 'sp') || media[1];
-    const ks = media.find(x => x.id === 'ks') || media[2];
-
     const eff = m => {
-      if (!m || !m.latest) return { weight: null, kpd: null };
+      if (!m || !m.latest || !isNum(m.latest.ic)) return { weight: null, kpd: null };
       const lt = m.latest;
       return {
         weight: lt.citations > 0 ? lt.ic / lt.citations : null,
@@ -264,23 +338,85 @@
       };
     };
 
-    const topMatYm = ym && ym.topByIc && ym.topByIc[0] ? ym.topByIc[0] : null;
-    const topMatSp = sp && sp.topByIc && sp.topByIc[0] ? sp.topByIc[0] : null;
-    const minKs = ks && Array.isArray(ks.icSeries) && ks.latest
-      ? ks.latest.ic <= Math.min(...ks.icSeries.filter(isNum))
-      : false;
+    if (!isWeek) {
+      const mObj = (cit.byMonth && cit.byMonth[selMonth]) ||
+        (cit.periods && cit.periods.month && cit.periods.month.monthKey === selMonth ? cit.periods.month : null);
+      if (!mObj || !Array.isArray(mObj.media) || !mObj.media.length) {
+        return { available: false, fullReport: false, isMonth: true, weekLabel: 'нет мес. отчёта', media: [] };
+      }
+      const media = mObj.media.slice().sort((a, b) => ((b.latest && b.latest.ic) || 0) - ((a.latest && a.latest.ic) || 0));
+      const ym = media.find(x => x.id === 'ym') || media[0];
+      const sp = media.find(x => x.id === 'sp') || media[1];
+      const ks = media.find(x => x.id === 'ks') || media[2];
+      return {
+        available: true,
+        fullReport: true,
+        isMonth: true,
+        weekLabel: mObj.label || selMonth,
+        media,
+        ym, sp, ks,
+        effYm: eff(ym), effSp: eff(sp), effKs: eff(ks),
+        topMatYm: ym && ym.topByIc && ym.topByIc[0] ? ym.topByIc[0] : null,
+        topMatSp: sp && sp.topByIc && sp.topByIc[0] ? sp.topByIc[0] : null,
+        minKs: false
+      };
+    }
 
-    return {
-      weekLabel: (cit.latestWeek && cit.latestWeek.label) || '23–29.11.26',
-      media,
-      ym, sp, ks,
-      effYm: eff(ym),
-      effSp: eff(sp),
-      effKs: eff(ks),
-      topMatYm,
-      topMatSp,
-      minKs
-    };
+    const byW = cit.byWeek || {};
+    const wkEntry = byW[selWeek] || null;
+    const isFull = (wkEntry && wkEntry.fullReport) || (!wkEntry && cit.latestWeek && cit.latestWeek.end === selWeek);
+
+    if (isFull) {
+      const media = (cit.media || []).slice().sort((a, b) => ((b.latest && b.latest.ic) || 0) - ((a.latest && a.latest.ic) || 0));
+      const ym = media.find(x => x.id === 'ym') || media[0];
+      const sp = media.find(x => x.id === 'sp') || media[1];
+      const ks = media.find(x => x.id === 'ks') || media[2];
+      const minKs = ks && Array.isArray(ks.icSeries) && ks.latest
+        ? ks.latest.ic <= Math.min(...ks.icSeries.filter(isNum))
+        : false;
+      return {
+        available: true,
+        fullReport: true,
+        isMonth: false,
+        weekLabel: (cit.latestWeek && cit.latestWeek.label) || '23–29.11.26',
+        media, ym, sp, ks,
+        effYm: eff(ym), effSp: eff(sp), effKs: eff(ks),
+        topMatYm: ym && ym.topByIc && ym.topByIc[0] ? ym.topByIc[0] : null,
+        topMatSp: sp && sp.topByIc && sp.topByIc[0] ? sp.topByIc[0] : null,
+        minKs
+      };
+    }
+
+    if (wkEntry && wkEntry.mediaIc) {
+      const media = (cit.media || []).map(m => {
+        const wIc = wkEntry.mediaIc[m.id] || {};
+        return {
+          ...m,
+          latest: {
+            articles: null,
+            citations: null,
+            ic: isNum(wIc.ic) ? wIc.ic : null,
+            prevIc: isNum(wIc.prevIc) ? wIc.prevIc : null,
+            icDeltaAbs: isNum(wIc.icDeltaAbs) ? wIc.icDeltaAbs : null,
+            icDeltaPct: isNum(wIc.icDeltaPct) ? wIc.icDeltaPct : null
+          }
+        };
+      }).sort((a, b) => ((b.latest && b.latest.ic) || 0) - ((a.latest && a.latest.ic) || 0));
+      const ym = media.find(x => x.id === 'ym') || media[0];
+      const sp = media.find(x => x.id === 'sp') || media[1];
+      const ks = media.find(x => x.id === 'ks') || media[2];
+      return {
+        available: true,
+        fullReport: false,
+        isMonth: false,
+        weekLabel: wkEntry.label || selWeek,
+        media, ym, sp, ks,
+        effYm: eff(ym), effSp: eff(sp), effKs: eff(ks),
+        topMatYm: null, topMatSp: null, minKs: false
+      };
+    }
+
+    return { available: false, fullReport: false, isMonth: false, weekLabel: 'нет нед. отчёта', media: [] };
   }
 
   function buildDetailSections(tab, soc, web, cit) {
@@ -292,44 +428,56 @@
         '<p>Распределение по сетям: ' + soc.platList.map(p => '<b>' + f.esc(p.name) + '</b> — ' + f.shortNum(p.views) + ' (' + f.pct(p.share, 1) + ')').join('; ') + '.</p>' +
         '<p>Топ-3 редакции по просмотрам: ' + soc.topEds.slice(0, 3).map((e, i) => (i + 1) + '. <b>' + f.esc(e.name) + '</b> (' + f.shortNum(e.views) + ')').join(', ') + '.</p>' +
         (soc.streaks.length
-          ? '<p>Серии снижения (≥4 недель подряд): ' + soc.streaks.slice(0, 3).map(s => '<b>' + f.esc(s.editorial) + ' (' + f.esc(s.platform) + ')</b> — ' + s.streak + ' нед.').join('; ') + '.</p>'
+          ? '<p>Серии снижения (≥' + (soc.isWeek ? '4 нед.' : '3 мес.') + ' подряд): ' + soc.streaks.slice(0, 3).map(s => '<b>' + f.esc(s.editorial) + ' (' + f.esc(s.platform) + ')</b> — ' + s.streak + ' ' + f.esc(s.unit || 'периодов')).join('; ') + '.</p>'
           : '') +
       '</div>';
 
-    const secWeb =
-      '<div class="brief-detail-sec">' +
-        '<h4>2. Сайты и качество веб-трафика (' + web.count + ' СМИ)</h4>' +
-        '<p>Срез ' + f.esc(web.sliceLabel) + ': <b>' + f.exactNum(web.viewsSite) + '</b> просмотров сайтов, <b>' + f.exactNum(web.visitsSite) + '</b> визитов на сайты и <b>' + f.exactNum(web.visitsTotal) + '</b> визитов с учётом Дзена.</p>' +
-        '<p>Производные метрики качества: <b>Доля ЯНАО ' + f.pct(web.ynaoPct, 1) + '</b> (' + f.exactNum(web.visitsYnao) + ' виз.), <b>Зависимость от Дзена ' + f.pct(web.dzenPct, 1) + '</b>, <b>Вовлечённые визиты ' + f.exactNum(web.engaged) + '</b> (' + f.pct(web.engPct, 1) + ' без мгновенных отказов).</p>' +
-        '<p>Флагманы: ' + web.regional.map(r => '<b>' + f.esc(r.name) + '</b> (' + f.shortNum(r.viewsSite) + ' просм., ЯНАО ' + f.pct(r.quality && r.quality.ynaoSharePct, 1) + ', отк. ' + f.pct(r.bouncePct, 1) + ')').join('; ') + '.</p>' +
-        (web.dzenRisks.length
-          ? '<p>Критическая зависимость от ленты Дзен (≥75%): ' + web.dzenRisks.map(x => '<b>' + f.esc(x.name) + '</b> (' + f.pct(x.quality.dzenDependencyPct, 1) + ')').join(', ') + '.</p>'
-          : '') +
-        (web.fastestUra && web.slowestUra
-          ? '<p>Оперативность в блэкаут Салехарда (Excel ' + f.esc(web.excelLabel) + ' ✱): быстрее всех к «Ура.ру» отработал <b>' + f.esc(web.fastestUra.name) + '</b> (медиана ' + f.dec(web.fastestUra.med, 0) + ' мин), медленнее — <b>' + f.esc(web.slowestUra.name) + '</b> (' + f.dec(web.slowestUra.med, 0) + ' мин).</p>'
-          : '') +
-      '</div>';
+    const secWeb = web.available
+      ? '<div class="brief-detail-sec">' +
+          '<h4>2. Сайты и качество веб-трафика (' + web.count + ' СМИ)</h4>' +
+          '<p>Срез ' + f.esc(web.sliceLabel) + ': <b>' + f.exactNum(web.viewsSite) + '</b> просмотров сайтов, <b>' + f.exactNum(web.visitsSite) + '</b> визитов на сайты и <b>' + f.exactNum(web.visitsTotal) + '</b> визитов с учётом Дзена.</p>' +
+          '<p>Производные метрики качества: <b>Доля ЯНАО ' + f.pct(web.ynaoPct, 1) + '</b> (' + f.exactNum(web.visitsYnao) + ' виз.), <b>Зависимость от Дзена ' + f.pct(web.dzenPct, 1) + '</b>, <b>Вовлечённые визиты ' + f.exactNum(web.engaged) + '</b> (' + f.pct(web.engPct, 1) + ' без мгновенных отказов).</p>' +
+          '<p>Флагманы: ' + web.regional.map(r => '<b>' + f.esc(r.name) + '</b> (' + f.shortNum(r.viewsSite) + ' просм., ЯНАО ' + f.pct(r.quality && r.quality.ynaoSharePct, 1) + ', отк. ' + f.pct(r.bouncePct, 1) + ')').join('; ') + '.</p>' +
+          (web.dzenRisks.length
+            ? '<p>Критическая зависимость от ленты Дзен (≥75%): ' + web.dzenRisks.map(x => '<b>' + f.esc(x.name) + '</b> (' + f.pct(x.quality.dzenDependencyPct, 1) + ')').join(', ') + '.</p>'
+            : '') +
+          (web.fastestUra && web.slowestUra
+            ? '<p>Оперативность в блэкаут Салехарда (Excel ' + f.esc(web.excelLabel) + ' ✱): быстрее всех к «Ура.ру» отработал <b>' + f.esc(web.fastestUra.name) + '</b> (медиана ' + f.dec(web.fastestUra.med, 0) + ' мин), медленнее — <b>' + f.esc(web.slowestUra.name) + '</b> (' + f.dec(web.slowestUra.med, 0) + ' мин).</p>'
+            : '') +
+        '</div>'
+      : '<div class="brief-detail-sec">' +
+          '<h4>2. Сайты и качество веб-трафика</h4>' +
+          '<p>За выбранный период (' + f.esc(soc.period) + ') отчёт по сайтам не приложен.</p>' +
+        '</div>';
 
-    const secCit =
-      '<div class="brief-detail-sec">' +
-        '<h4>3. Цитируемость СМИ (Медиалогия · ✱ ' + f.esc(cit.weekLabel) + ')</h4>' +
-        '<p>Срез 3 окружных СМИ (недельные ИЦ не суммируются): ' +
-          (cit.ym ? '<b>Ямал-Медиа</b> ИЦ ' + f.dec(cit.ym.latest.ic, 3) + ' (' + f.deltaPct(cit.ym.latest.icDeltaPct, 1) + ', ' + f.exactNum(cit.ym.latest.citations) + ' цит. / ' + f.exactNum(cit.ym.latest.articles) + ' мат.); ' : '') +
-          (cit.sp ? '<b>Север-Пресс</b> ИЦ ' + f.dec(cit.sp.latest.ic, 3) + ' (' + f.deltaPct(cit.sp.latest.icDeltaPct, 1) + ', ' + f.exactNum(cit.sp.latest.citations) + ' цит. / ' + f.exactNum(cit.sp.latest.articles) + ' мат.); ' : '') +
-          (cit.ks ? '<b>Красный Север</b> ИЦ ' + f.dec(cit.ks.latest.ic, 3) + ' (' + f.deltaPct(cit.ks.latest.icDeltaPct, 1) + ', ' + f.exactNum(cit.ks.latest.citations) + ' цит. / ' + f.exactNum(cit.ks.latest.articles) + ' мат.).' : '') +
-        '</p>' +
-        '<p>Удельная эффективность: у <b>Север-Пресса</b> выше и вес 1 цитаты (<b>' + f.dec(cit.effSp.weight, 4) + '</b> против <b>' + f.dec(cit.effYm.weight, 4) + '</b> у ЯМ и <b>' + f.dec(cit.effKs.weight, 4) + '</b> у КС), и КПД на 100 публикаций (<b>' + f.dec(cit.effSp.kpd, 2) + '</b> против <b>' + f.dec(cit.effYm.kpd, 2) + '</b> у ЯМ и <b>' + f.dec(cit.effKs.kpd, 2) + '</b> у КС).</p>' +
-        (cit.topMatSp || cit.topMatYm
-          ? '<p>Лучшие материалы недели по ИЦ: ' +
-              (cit.topMatSp ? 'СП — «' + f.esc(cit.topMatSp.title) + '» (ИЦ ' + f.dec(cit.topMatSp.ic, 3) + ')' : '') +
-              (cit.topMatYm ? '; ЯМ — «' + f.esc(cit.topMatYm.title) + '» (ИЦ ' + f.dec(cit.topMatYm.ic, 3) + ')' : '') + '.</p>'
-          : '') +
-      '</div>';
+    const secCit = cit.available
+      ? '<div class="brief-detail-sec">' +
+          '<h4>3. Цитируемость СМИ (Медиалогия · ' + (cit.isMonth ? '' : '✱ ') + f.esc(cit.weekLabel) + ')</h4>' +
+          '<p>Срез 3 окружных СМИ (недельные ИЦ не суммируются): ' +
+            (cit.ym ? '<b>Ямал-Медиа</b> ИЦ ' + f.dec(cit.ym.latest.ic, 3) + ' (' + f.deltaPct(cit.ym.latest.icDeltaPct, 1) + (cit.fullReport ? ', ' + f.exactNum(cit.ym.latest.citations) + ' цит. / ' + f.exactNum(cit.ym.latest.articles) + ' мат.' : '') + '); ' : '') +
+            (cit.sp ? '<b>Север-Пресс</b> ИЦ ' + f.dec(cit.sp.latest.ic, 3) + ' (' + f.deltaPct(cit.sp.latest.icDeltaPct, 1) + (cit.fullReport ? ', ' + f.exactNum(cit.sp.latest.citations) + ' цит. / ' + f.exactNum(cit.sp.latest.articles) + ' мат.' : '') + '); ' : '') +
+            (cit.ks ? '<b>Красный Север</b> ИЦ ' + f.dec(cit.ks.latest.ic, 3) + ' (' + f.deltaPct(cit.ks.latest.icDeltaPct, 1) + (cit.fullReport ? ', ' + f.exactNum(cit.ks.latest.citations) + ' цит. / ' + f.exactNum(cit.ks.latest.articles) + ' мат.' : '') + ').' : '') +
+          '</p>' +
+          (cit.fullReport
+            ? '<p>Удельная эффективность: у <b>Север-Пресса</b> выше и вес 1 цитаты (<b>' + f.dec(cit.effSp.weight, 4) + '</b> против <b>' + f.dec(cit.effYm.weight, 4) + '</b> у ЯМ и <b>' + f.dec(cit.effKs.weight, 4) + '</b> у КС), и КПД на 100 публикаций (<b>' + f.dec(cit.effSp.kpd, 2) + '</b> против <b>' + f.dec(cit.effYm.kpd, 2) + '</b> у ЯМ и <b>' + f.dec(cit.effKs.kpd, 2) + '</b> у КС).</p>'
+            : '') +
+          (cit.topMatSp || cit.topMatYm
+            ? '<p>Лучшие материалы недели по ИЦ: ' +
+                (cit.topMatSp ? 'СП — «' + f.esc(cit.topMatSp.title) + '» (ИЦ ' + f.dec(cit.topMatSp.ic, 3) + ')' : '') +
+                (cit.topMatYm ? '; ЯМ — «' + f.esc(cit.topMatYm.title) + '» (ИЦ ' + f.dec(cit.topMatYm.ic, 3) + ')' : '') + '.</p>'
+            : '') +
+        '</div>'
+      : '<div class="brief-detail-sec">' +
+          '<h4>3. Цитируемость СМИ (Медиалогия)</h4>' +
+          '<p>' + (cit.isMonth ? 'За выбранный месяц месячный отчёт по цитируемости не приложен (доступны недельные отчёты в режиме «Неделя»).' : 'За выбранную неделю отчёт Медиалогии не приложен.') + '</p>' +
+        '</div>';
 
     const secGov =
       '<div class="brief-detail-sec">' +
         '<h4>4. Управленческие акценты и ограничения</h4>' +
-        '<p>Разнородные метрики (просмотры соцсетей, визиты сайтов, ИЦ Медиалогии) показаны раздельно и не суммируются. Главный дисбаланс холдинга: миллионные общие визиты сайтов КС и Муравленко почти не дают аудитории из ЯНАО и держатся на Дзене/внешнем трафике, тогда как соцсети обеспечивают стабильный окружной охват.</p>' +
+        '<p>Разнородные метрики (просмотры соцсетей, визиты сайтов, ИЦ Медиалогии) показаны раздельно и не суммируются, а месячные и недельные отчёты не смешиваются.' +
+          (web.available ? ' Дисбаланс по сайтам: высокие общие визиты (КС, Муравленко) формируются в основном вне ЯНАО и через Дзен, тогда как соцсети удерживают стабильный окружной охват.' : '') +
+        '</p>' +
       '</div>';
 
     if (tab === 'social') return secSocial + secGov;
@@ -345,21 +493,21 @@
 
     const soc = socialMetrics(state, data);
     const web = websitesMetrics(state, data);
-    const cit = citationMetrics(data);
+    const cit = citationMetrics(state, data);
 
     const risks = [];
     if (soc.streaks.length) {
       const s0 = soc.streaks[0];
-      risks.push('Соцсети: ' + s0.editorial + ' (' + s0.platform + ') снижается ' + s0.streak + ' нед. подряд.');
+      risks.push('Соцсети: ' + s0.editorial + ' (' + s0.platform + ') снижается ' + s0.streak + ' ' + (s0.unit || 'периодов') + ' подряд.');
     }
-    if (web.dzenRisks.length) {
+    if (web.available && web.dzenRisks.length) {
       risks.push('Сайты: высокая зависимость от Дзена у ' + web.dzenRisks.map(x => x.name + ' (' + f.pct(x.quality.dzenDependencyPct, 1) + ')').join(', ') + '.');
     }
-    if (web.highBounce.length) {
+    if (web.available && web.highBounce.length) {
       const hb = web.highBounce[0];
       risks.push('Сайты: аномальные отказы на ' + hb.name + ' — ' + f.pct(hb.bouncePct, 1) + (web.lowBounce ? ' (у ' + web.lowBounce.name + ' ' + f.pct(web.lowBounce.bouncePct, 2) + ')' : '') + '.');
     }
-    if (cit.minKs && cit.ks && cit.ks.latest) {
+    if (cit.available && cit.minKs && cit.ks && cit.ks.latest) {
       risks.push('Цитируемость: Красный Север на минимуме ноября — ИЦ ' + f.dec(cit.ks.latest.ic, 3) + ' (' + f.deltaPct(cit.ks.latest.icDeltaPct, 1) + ' WoW).');
     }
 
@@ -383,6 +531,15 @@
     }
 
     if (tab === 'websites') {
+      if (!web.available) {
+        return {
+          title: 'Сводка: Сайты',
+          periodBadge: web.sliceLabel,
+          bullets: ['За выбранный период отчёт по сайтам не приложен.'],
+          risks: [],
+          detailedHtml
+        };
+      }
       return {
         title: 'Сводка: Сайты',
         periodBadge: web.sliceLabel,
@@ -397,12 +554,21 @@
     }
 
     if (tab === 'citation') {
+      if (!cit.available) {
+        return {
+          title: 'Сводка: Цитируемость',
+          periodBadge: cit.isMonth ? 'нет мес. отчёта' : 'нет нед. отчёта',
+          bullets: [cit.isMonth ? 'За выбранный месяц месячный отчёт по цитируемости не приложен.' : 'За выбранную неделю отчёт Медиалогии не приложен.'],
+          risks: [],
+          detailedHtml
+        };
+      }
       return {
         title: 'Сводка: Цитируемость',
-        periodBadge: '✱ ' + cit.weekLabel,
+        periodBadge: (cit.isMonth ? '' : '✱ ') + cit.weekLabel,
         bullets: [
-          'Лидер — <b>' + f.esc(cit.ym ? cit.ym.name : 'Ямал-Медиа') + '</b> с ИЦ <b>' + f.dec(cit.ym ? cit.ym.latest.ic : null, 2) + '</b> (<span class="' + f.deltaCls(cit.ym ? cit.ym.latest.icDeltaPct : null) + '">' + f.deltaPct(cit.ym ? cit.ym.latest.icDeltaPct : null, 1) + '</span> WoW).',
-          'Выше КПД у <b>Север-Пресса</b>: <b>' + f.dec(cit.effSp.kpd, 2) + '</b> ИЦ/100 мат. (у ЯМ ' + f.dec(cit.effYm.kpd, 2) + ').',
+          'Лидер — <b>' + f.esc(cit.ym ? cit.ym.name : 'Ямал-Медиа') + '</b> с ИЦ <b>' + f.dec(cit.ym ? cit.ym.latest.ic : null, 2) + '</b> (<span class="' + f.deltaCls(cit.ym ? cit.ym.latest.icDeltaPct : null) + '">' + f.deltaPct(cit.ym ? cit.ym.latest.icDeltaPct : null, 1) + '</span>' + (isWeek ? ' WoW' : '') + ').',
+          (cit.fullReport ? 'Выше КПД у <b>Север-Пресса</b>: <b>' + f.dec(cit.effSp.kpd, 2) + '</b> ИЦ/100 мат. (у ЯМ ' + f.dec(cit.effYm.kpd, 2) + ').' : 'Срез по листу «Динамика» (без детализации цитат и материалов).'),
           (cit.topMatYm ? 'Топ ЯМ: «' + f.esc(cit.topMatYm.title) + '» (ИЦ ' + f.dec(cit.topMatYm.ic, 3) + ').' : '')
         ].filter(Boolean),
         risks: risks.filter(r => r.startsWith('Цитируемость')),
@@ -410,13 +576,21 @@
       };
     }
 
+    const webBullet = web.available
+      ? ('<b>Сайты (' + web.count + ' СМИ' + (web.isWeek && web.sliceLabel.includes('✱') ? ' ✱' : '') + '):</b> ' + f.shortNum(web.viewsSite) + ' просм., но доля ЯНАО <b>' + f.pct(web.ynaoPct, 1) + '</b> при Дзене <b>' + f.pct(web.dzenPct, 1) + '</b>.')
+      : ('<b>Сайты:</b> за ' + f.esc(soc.period) + ' отчёт не приложен.');
+
+    const citBullet = cit.available
+      ? ('<b>Цитируемость (' + (cit.isMonth ? '' : '✱ ') + f.esc(cit.weekLabel) + '):</b> ЯМ <b>' + f.dec(cit.ym ? cit.ym.latest.ic : null, 2) + '</b> (' + f.deltaPct(cit.ym ? cit.ym.latest.icDeltaPct : null, 1) + '), СП <b>' + f.dec(cit.sp ? cit.sp.latest.ic : null, 2) + '</b>, КС <b>' + f.dec(cit.ks ? cit.ks.latest.ic : null, 2) + '</b>.')
+      : ('<b>Цитируемость:</b> ' + (cit.isMonth ? 'месячный отчёт не приложен (недельные данные — в режиме «Неделя»).' : 'за выбранную неделю отчёт не приложен.'));
+
     return {
       title: 'Сводка по холдингу',
       periodBadge: isWeek ? ('Неделя · ' + soc.period) : ('Месяц · ' + soc.period),
       bullets: [
         '<b>Соцсети (' + soc.pairCount + ' пл.):</b> ' + f.shortNum(soc.views) + ' просм. (<span class="' + f.deltaCls(soc.viewsPct) + '">' + f.deltaPct(soc.viewsPct, 1) + '</span>), лидер ' + f.esc(soc.topPlat) + ' (' + f.pct(soc.topPlatShare, 1) + ').',
-        '<b>Сайты (' + web.count + ' СМИ' + (web.isWeek ? ' ✱' : '') + '):</b> ' + f.shortNum(web.viewsSite) + ' просм., но доля ЯНАО <b>' + f.pct(web.ynaoPct, 1) + '</b> при Дзене <b>' + f.pct(web.dzenPct, 1) + '</b>.',
-        '<b>Цитируемость (✱ ' + f.esc(cit.weekLabel) + '):</b> ЯМ <b>' + f.dec(cit.ym ? cit.ym.latest.ic : null, 2) + '</b> (' + f.deltaPct(cit.ym ? cit.ym.latest.icDeltaPct : null, 1) + '), СП <b>' + f.dec(cit.sp ? cit.sp.latest.ic : null, 2) + '</b>, КС <b>' + f.dec(cit.ks ? cit.ks.latest.ic : null, 2) + '</b>.'
+        webBullet,
+        citBullet
       ],
       risks: risks.slice(0, 3),
       detailedHtml
