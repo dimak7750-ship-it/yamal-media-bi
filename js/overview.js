@@ -629,6 +629,119 @@
     '</svg>';
   }
 
+  /* ---------- Bottom Chart 3: Monthly Citation Grouped Columns (scale from 0, null != 0) ---------- */
+  function buildCitationMonthlyBarsSvg(monthsData, citData, selMonth) {
+    const f = YMApp.fmt;
+    const byM = (citData && citData.byMonth) || {};
+    const mMap = Object.create(null);
+    for (const mo of (monthsData && monthsData.months) || []) {
+      if (mo && mo.month) mMap[mo.month] = mo.label || mo.month;
+    }
+    for (const mk of Object.keys(byM)) {
+      if (!mMap[mk]) mMap[mk] = (byM[mk] && byM[mk].label) || mk;
+    }
+    const shortMon = {
+      '01': 'Янв', '02': 'Фев', '03': 'Мар', '04': 'Апр', '05': 'Май', '06': 'Июн',
+      '07': 'Июл', '08': 'Авг', '09': 'Сен', '10': 'Окт', '11': 'Ноя', '12': 'Дек'
+    };
+    const monthKeys = Object.keys(mMap)
+      .filter(mk => !selMonth || mk <= selMonth)
+      .sort();
+    if (!monthKeys.length) return { svg: '', count: 0 };
+
+    const groups = [
+      { id: 'ym', name: 'Ямал-Медиа', color: 'var(--accent)' },
+      { id: 'sp', name: 'Север-Пресс', color: 'var(--s-max)' },
+      { id: 'ks', name: 'Красный Север', color: 'var(--s-ok)' }
+    ];
+
+    let maxIc = 0;
+    for (const mk of monthKeys) {
+      const mObj = byM[mk];
+      for (const e of (mObj && mObj.media) || []) {
+        if (e && e.latest && isNum(e.latest.ic) && e.latest.ic > maxIc) maxIc = e.latest.ic;
+      }
+    }
+    const yMax = Math.max(10, Math.ceil((maxIc > 0 ? maxIc * 1.15 : 10) / 10) * 10);
+
+    const W = 980;
+    const H = 136;
+    const padL = 48;
+    const padR = 14;
+    const padT = 16;
+    const padB = 30;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const yAt = v => padT + plotH - (Math.max(0, v) / yMax) * plotH;
+
+    const gridSvg = [0, 0.5, 1].map(frac => {
+      const val = yMax * frac;
+      const y = yAt(val).toFixed(1);
+      const lbl = frac === 0 ? '0' : String(Math.round(val));
+      return '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="var(--grid)" stroke-width="1"/>' +
+        '<text x="' + (padL - 6) + '" y="' + (+y + 3.5) + '" text-anchor="end" font-size="10" fill="var(--muted)">' + f.esc(lbl) + '</text>';
+    }).join('');
+
+    const groupGap = 24;
+    const groupW = (plotW - groupGap * (groups.length - 1)) / groups.length;
+    const nBars = monthKeys.length;
+    const barGap = nBars > 6 ? 3 : 5;
+    const barW = Math.max(10, (groupW - barGap * (nBars - 1)) / nBars);
+
+    const groupsSvg = groups.map((grp, gi) => {
+      const gx = padL + gi * (groupW + groupGap);
+      const divX = gi > 0 ? (gx - groupGap / 2).toFixed(1) : null;
+      const divider = divX
+        ? '<line x1="' + divX + '" y1="' + padT + '" x2="' + divX + '" y2="' + (padT + plotH + 18) + '" stroke="var(--line)" stroke-dasharray="3 3" stroke-width="1"/>'
+        : '';
+
+      const bars = monthKeys.map((mk, bi) => {
+        const fullLabel = mMap[mk] || mk;
+        const mm = mk.split('-')[1] || '';
+        const pShort = shortMon[mm] || fullLabel.split(' ')[0].slice(0, 3);
+        const x = gx + bi * (barW + barGap);
+        const cx = (x + barW / 2).toFixed(1);
+
+        const mObj = byM[mk];
+        const entry = mObj && Array.isArray(mObj.media) ? mObj.media.find(e => e.id === grp.id) : null;
+        const lt = entry && entry.latest;
+
+        const pLbl = '<text x="' + cx + '" y="' + (padT + plotH + 12) + '" text-anchor="middle" font-size="9" fill="var(--muted)">' + f.esc(pShort) + '</text>';
+
+        if (lt && isNum(lt.ic)) {
+          const y = yAt(lt.ic);
+          const h = Math.max(3, padT + plotH - y);
+          const vLbl = f.dec(lt.ic, 1);
+          const tip = f.esc(grp.name) + ' · ' + f.esc(fullLabel) +
+            '<br>ИЦ: <b>' + f.dec(lt.ic, 3) + '</b>' +
+            (isNum(lt.icDeltaPct) ? ' (' + f.deltaPct(lt.icDeltaPct, 1) + ' MoM)' : '') +
+            (isNum(lt.citations) ? ('<br>Цитаты: ' + f.exactNum(lt.citations) + ' · Материалы: ' + f.exactNum(lt.articles)) : '');
+          return '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2.5" fill="' + grp.color + '" data-tip="' + f.esc(tip) + '" style="cursor:pointer"/>' +
+            '<text x="' + cx + '" y="' + (y - 4).toFixed(1) + '" text-anchor="middle" font-size="9" font-weight="700" fill="' + grp.color + '">' + f.esc(vLbl) + '</text>' +
+            pLbl;
+        }
+
+        const slotH = 18;
+        const slotY = padT + plotH - slotH;
+        const naTip = f.esc(grp.name) + ' · ' + f.esc(fullLabel) + '<br>Месячный отчёт Медиалогии не загружен (н/д)';
+        return '<rect x="' + x.toFixed(1) + '" y="' + slotY.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + slotH + '" rx="2.5" fill="var(--surface-2, var(--surface))" stroke="var(--line)" stroke-dasharray="3 2" stroke-width="1" data-tip="' + f.esc(naTip) + '" style="cursor:pointer"/>' +
+          '<text x="' + cx + '" y="' + (slotY + 12).toFixed(1) + '" text-anchor="middle" font-size="8.5" font-weight="600" fill="var(--muted)" style="pointer-events:none">н/д</text>' +
+          pLbl;
+      }).join('');
+
+      const grpCenter = (gx + groupW / 2).toFixed(1);
+      const grpLabel = '<text x="' + grpCenter + '" y="' + (H - 4) + '" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink-2)">' + f.esc(grp.name) + '</text>';
+      return divider + bars + grpLabel;
+    }).join('');
+
+    return {
+      count: monthKeys.length,
+      svg: '<svg class="ov-bottom-svg" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Динамика ИЦ по СМИ и месяцам">' +
+        gridSvg + groupsSvg +
+      '</svg>'
+    };
+  }
+
   /* ---------- Drill-Down Drawers (kept intact for deep-links) ---------- */
   function openSiteDrawer(siteId, state, data) {
     const f = YMApp.fmt;
@@ -768,10 +881,13 @@
     const web = computeWebsites(data.websites, state.mode, selMonth, selWeek);
     const cit = computeCitation(data.citation, state.mode, selMonth, selWeek);
 
+    const citByMonthKeys = Object.keys((data.citation && data.citation.byMonth) || {});
+    const hasCitBottom = isWeek ? (cit.available && cit.hasTrend) : (citByMonthKeys.length > 0);
+
     if (!cit.available) {
       if (midBarMode === 'citIc') midBarMode = 'webViews';
-      if (bottomMode === 'citTime') bottomMode = 'socialTime';
-    } else if (!cit.hasTrend && bottomMode === 'citTime') {
+    }
+    if (!hasCitBottom && bottomMode === 'citTime') {
       bottomMode = 'socialTime';
     }
 
@@ -1039,25 +1155,35 @@
       '</section>';
 
     /* Row 3: Full-width Bottom Time-Series Chart */
-    const showCitBottom = bottomMode === 'citTime' && cit.available && cit.hasTrend;
+    const showCitBottom = bottomMode === 'citTime' && hasCitBottom;
+    const citMonthlyMeta = (!isWeek && showCitBottom) ? buildCitationMonthlyBarsSvg(data.months, data.citation, selMonth) : null;
     const bottomChartHtml = showCitBottom
-      ? buildCitationTimeSvg(cit)
+      ? (isWeek ? buildCitationTimeSvg(cit) : (citMonthlyMeta && citMonthlyMeta.svg) || '')
       : buildSocialGroupedBarsSvg(soc);
 
     const bottomLegend = showCitBottom
-      ? 'Ед.: индекс цитируемости (Медиалогия) · ✱ недельные ИЦ не суммируются'
+      ? (isWeek
+          ? 'Ед.: индекс цитируемости (Медиалогия) · ✱ недельные ИЦ не суммируются'
+          : 'Ед.: индекс цитируемости (Медиалогия, шкала от 0) · н/д — месячный отчёт не загружен')
       : 'Ед.: просмотры (шкала от 0) · ' + (isWeek ? ('до ' + soc.series.length + ' нед. по ' + soc.periodLabel) : ('динамика по ' + soc.periodLabel + ' (площадки)'));
+
+    const bottomTitle = showCitBottom
+      ? (isWeek ? 'Динамика цитируемости (4 недели ноября)' : 'Динамика цитируемости по СМИ и месяцам')
+      : 'Динамика соцсетей по площадкам и периодам';
+    const bottomSub = showCitBottom
+      ? (isWeek ? '3 окружных СМИ' : ((citMonthlyMeta ? citMonthlyMeta.count : soc.series.length) + ' мес. · 3 окружных СМИ'))
+      : (soc.series.length + (isWeek ? ' нед.' : ' мес.'));
 
     const bottomPanelHtml =
       '<section class="ov-panel">' +
         '<div class="ov-panel-head">' +
           '<div class="ov-panel-title">' +
-            '<h2>' + (showCitBottom ? 'Динамика цитируемости (4 недели ноября)' : 'Динамика соцсетей по площадкам и периодам') + '</h2>' +
-            '<span class="ov-panel-sub">' + (showCitBottom ? '3 окружных СМИ' : (soc.series.length + (isWeek ? ' нед.' : ' мес.'))) + '</span>' +
+            '<h2>' + bottomTitle + '</h2>' +
+            '<span class="ov-panel-sub">' + bottomSub + '</span>' +
           '</div>' +
           '<div class="ov-seg" role="group" aria-label="Динамика">' +
             '<button type="button" data-bottom="socialTime" aria-pressed="' + (!showCitBottom ? 'true' : 'false') + '">Соцсети (столбцы)</button>' +
-            ((cit.available && cit.hasTrend) ? '<button type="button" data-bottom="citTime" aria-pressed="' + (showCitBottom ? 'true' : 'false') + '">Цитируемость (ИЦ)</button>' : '') +
+            (hasCitBottom ? '<button type="button" data-bottom="citTime" aria-pressed="' + (showCitBottom ? 'true' : 'false') + '">Цитируемость (ИЦ)</button>' : '') +
           '</div>' +
         '</div>' +
         bottomChartHtml +
