@@ -842,13 +842,22 @@
         '</div>';
     }
 
+    const prevMonthShort = {
+      'январь': 'янв.', 'февраль': 'февр.', 'март': 'марту', 'апрель': 'апр.',
+      'май': 'маю', 'июнь': 'июню', 'июль': 'июлю', 'август': 'авг.',
+      'сентябрь': 'сент.', 'октябрь': 'окт.', 'ноябрь': 'нояб.', 'декабрь': 'дек.'
+    };
+    const socPrevShort = soc.prevLabel === 'нет базы'
+      ? 'нет базы'
+      : ('LFL к ' + (prevMonthShort[String(soc.prevLabel || '').split(' ')[0].toLowerCase()] || String(soc.prevLabel || '').split(' ')[0].toLowerCase()));
+
     const kpi6Html =
       '<div class="ov-kpi6">' +
         '<div class="ov-kpi-col">' +
           '<div class="ov-kpi-card" data-go="social" data-tip="' + f.esc(socViewsTip) + '">' +
             '<div class="ov-kpi-card-top"><span>Соцсети · Просмотры</span><span class="tr-pill">' + soc.pairCount + ' пл.</span></div>' +
             '<div class="ov-kpi-card-val">' + f.shortNum(soc.views.cur) + '</div>' +
-            '<div class="ov-kpi-card-foot is-soc"><b class="' + f.deltaCls(soc.views.pct) + '">' + f.deltaPct(soc.views.pct, 1) + (soc.views.partial ? ' ✱' : '') + '</b><span>' + (isWeek ? 'WoW к пред. нед.' : ('LFL к ' + f.esc(soc.prevLabel.split(' ')[0].toLowerCase()))) + '</span></div>' +
+            '<div class="ov-kpi-card-foot is-soc"><b class="' + f.deltaCls(soc.views.pct) + '">' + f.deltaPct(soc.views.pct, 1) + (soc.views.partial ? ' ✱' : '') + '</b><span>' + (isWeek ? 'WoW к пред. нед.' : f.esc(socPrevShort)) + '</span></div>' +
           '</div>' +
           '<div class="ov-kpi-card" data-go="social" data-tip="' + f.esc(socSubsTip) + '">' +
             '<div class="ov-kpi-card-top"><span>Соцсети · Подписчики</span><span class="' + f.deltaCls(soc.subs.pct) + '">' + f.deltaPct(soc.subs.pct, 1) + '</span></div>' +
