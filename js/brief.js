@@ -450,19 +450,28 @@
           '<p>За выбранный период (' + f.esc(soc.period) + ') отчёт по сайтам не приложен.</p>' +
         '</div>';
 
+    const fmtCitMediaPart = m => {
+      if (!m || !m.latest) return '';
+      const lt = m.latest;
+      const bits = [];
+      if (isNum(lt.icDeltaPct)) bits.push(f.deltaPct(lt.icDeltaPct, 1));
+      if (cit.fullReport && isNum(lt.citations) && isNum(lt.articles)) {
+        bits.push(f.exactNum(lt.citations) + ' цит. / ' + f.exactNum(lt.articles) + ' мат.');
+      }
+      return '<b>' + f.esc(m.name) + '</b> ИЦ ' + f.dec(lt.ic, 3) + (bits.length ? ' (' + bits.join(', ') + ')' : '');
+    };
+
     const secCit = cit.available
       ? '<div class="brief-detail-sec">' +
           '<h4>3. Цитируемость СМИ (Медиалогия · ' + (cit.isMonth ? '' : '✱ ') + f.esc(cit.weekLabel) + ')</h4>' +
-          '<p>Срез 3 окружных СМИ (недельные ИЦ не суммируются): ' +
-            (cit.ym ? '<b>Ямал-Медиа</b> ИЦ ' + f.dec(cit.ym.latest.ic, 3) + ' (' + f.deltaPct(cit.ym.latest.icDeltaPct, 1) + (cit.fullReport ? ', ' + f.exactNum(cit.ym.latest.citations) + ' цит. / ' + f.exactNum(cit.ym.latest.articles) + ' мат.' : '') + '); ' : '') +
-            (cit.sp ? '<b>Север-Пресс</b> ИЦ ' + f.dec(cit.sp.latest.ic, 3) + ' (' + f.deltaPct(cit.sp.latest.icDeltaPct, 1) + (cit.fullReport ? ', ' + f.exactNum(cit.sp.latest.citations) + ' цит. / ' + f.exactNum(cit.sp.latest.articles) + ' мат.' : '') + '); ' : '') +
-            (cit.ks ? '<b>Красный Север</b> ИЦ ' + f.dec(cit.ks.latest.ic, 3) + ' (' + f.deltaPct(cit.ks.latest.icDeltaPct, 1) + (cit.fullReport ? ', ' + f.exactNum(cit.ks.latest.citations) + ' цит. / ' + f.exactNum(cit.ks.latest.articles) + ' мат.' : '') + ').' : '') +
+          '<p>' + (cit.isMonth ? 'Срез 3 окружных СМИ (ИЦ СМИ не суммируются): ' : 'Срез 3 окружных СМИ (недельные ИЦ не суммируются): ') +
+            [cit.ym, cit.sp, cit.ks].filter(Boolean).map(fmtCitMediaPart).join('; ') + '.' +
           '</p>' +
           (cit.fullReport
             ? '<p>Удельная эффективность: у <b>Север-Пресса</b> выше и вес 1 цитаты (<b>' + f.dec(cit.effSp.weight, 4) + '</b> против <b>' + f.dec(cit.effYm.weight, 4) + '</b> у ЯМ и <b>' + f.dec(cit.effKs.weight, 4) + '</b> у КС), и КПД на 100 публикаций (<b>' + f.dec(cit.effSp.kpd, 2) + '</b> против <b>' + f.dec(cit.effYm.kpd, 2) + '</b> у ЯМ и <b>' + f.dec(cit.effKs.kpd, 2) + '</b> у КС).</p>'
             : '') +
           (cit.topMatSp || cit.topMatYm
-            ? '<p>Лучшие материалы недели по ИЦ: ' +
+            ? '<p>Лучшие материалы ' + (cit.isMonth ? 'месяца' : 'недели') + ' по ИЦ: ' +
                 (cit.topMatSp ? 'СП — «' + f.esc(cit.topMatSp.title) + '» (ИЦ ' + f.dec(cit.topMatSp.ic, 3) + ')' : '') +
                 (cit.topMatYm ? '; ЯМ — «' + f.esc(cit.topMatYm.title) + '» (ИЦ ' + f.dec(cit.topMatYm.ic, 3) + ')' : '') + '.</p>'
             : '') +
@@ -509,6 +518,8 @@
     }
     if (cit.available && cit.minKs && cit.ks && cit.ks.latest) {
       risks.push('Цитируемость: Красный Север на минимуме ноября — ИЦ ' + f.dec(cit.ks.latest.ic, 3) + ' (' + f.deltaPct(cit.ks.latest.icDeltaPct, 1) + ' WoW).');
+    } else if (cit.available && cit.isMonth && cit.ks && cit.ks.latest && cit.effKs && isNum(cit.effKs.kpd) && cit.effKs.kpd < 0.25 && cit.effSp && isNum(cit.effSp.kpd)) {
+      risks.push('Цитируемость: низкая отдача у Красного Севера — ИЦ ' + f.dec(cit.ks.latest.ic, 3) + ' на ' + f.exactNum(cit.ks.latest.articles) + ' мат. (КПД ' + f.dec(cit.effKs.kpd, 2) + ' против ' + f.dec(cit.effSp.kpd, 2) + ' у СП).');
     }
 
     const detailedHtml = buildDetailSections(tab, soc, web, cit);
@@ -563,11 +574,15 @@
           detailedHtml
         };
       }
+      const ymLt = (cit.ym && cit.ym.latest) || {};
+      const ymTail = isNum(ymLt.icDeltaPct)
+        ? ' (<span class="' + f.deltaCls(ymLt.icDeltaPct) + '">' + f.deltaPct(ymLt.icDeltaPct, 1) + '</span>' + (isWeek ? ' WoW' : ' MoM') + ')'
+        : (cit.fullReport ? ' (' + f.exactNum(ymLt.citations) + ' цит. на ' + f.exactNum(ymLt.articles) + ' мат.)' : '');
       return {
         title: 'Сводка: Цитируемость',
         periodBadge: (cit.isMonth ? '' : '✱ ') + cit.weekLabel,
         bullets: [
-          'Лидер — <b>' + f.esc(cit.ym ? cit.ym.name : 'Ямал-Медиа') + '</b> с ИЦ <b>' + f.dec(cit.ym ? cit.ym.latest.ic : null, 2) + '</b> (<span class="' + f.deltaCls(cit.ym ? cit.ym.latest.icDeltaPct : null) + '">' + f.deltaPct(cit.ym ? cit.ym.latest.icDeltaPct : null, 1) + '</span>' + (isWeek ? ' WoW' : '') + ').',
+          'Лидер — <b>' + f.esc(cit.ym ? cit.ym.name : 'Ямал-Медиа') + '</b> с ИЦ <b>' + f.dec(ymLt.ic, 2) + '</b>' + ymTail + '.',
           (cit.fullReport ? 'Выше КПД у <b>Север-Пресса</b>: <b>' + f.dec(cit.effSp.kpd, 2) + '</b> ИЦ/100 мат. (у ЯМ ' + f.dec(cit.effYm.kpd, 2) + ').' : 'Срез по листу «Динамика» (без детализации цитат и материалов).'),
           (cit.topMatYm ? 'Топ ЯМ: «' + f.esc(cit.topMatYm.title) + '» (ИЦ ' + f.dec(cit.topMatYm.ic, 3) + ').' : '')
         ].filter(Boolean),
@@ -580,8 +595,10 @@
       ? ('<b>Сайты (' + web.count + ' СМИ' + (web.isWeek && web.sliceLabel.includes('✱') ? ' ✱' : '') + '):</b> ' + f.shortNum(web.viewsSite) + ' просм., но доля ЯНАО <b>' + f.pct(web.ynaoPct, 1) + '</b> при Дзене <b>' + f.pct(web.dzenPct, 1) + '</b>.')
       : ('<b>Сайты:</b> за ' + f.esc(soc.period) + ' отчёт не приложен.');
 
+    const ymOvDelta = cit.ym && cit.ym.latest && isNum(cit.ym.latest.icDeltaPct) ? ' (' + f.deltaPct(cit.ym.latest.icDeltaPct, 1) + ')' : '';
+    const spOvKpd = (cit.isMonth && cit.effSp && isNum(cit.effSp.kpd)) ? ' (КПД лидера СП <b>' + f.dec(cit.effSp.kpd, 2) + '</b> ИЦ/100 мат.)' : '';
     const citBullet = cit.available
-      ? ('<b>Цитируемость (' + (cit.isMonth ? '' : '✱ ') + f.esc(cit.weekLabel) + '):</b> ЯМ <b>' + f.dec(cit.ym ? cit.ym.latest.ic : null, 2) + '</b> (' + f.deltaPct(cit.ym ? cit.ym.latest.icDeltaPct : null, 1) + '), СП <b>' + f.dec(cit.sp ? cit.sp.latest.ic : null, 2) + '</b>, КС <b>' + f.dec(cit.ks ? cit.ks.latest.ic : null, 2) + '</b>.')
+      ? ('<b>Цитируемость (' + (cit.isMonth ? '' : '✱ ') + f.esc(cit.weekLabel) + '):</b> ЯМ <b>' + f.dec(cit.ym ? cit.ym.latest.ic : null, 2) + '</b>' + ymOvDelta + ', СП <b>' + f.dec(cit.sp ? cit.sp.latest.ic : null, 2) + '</b>, КС <b>' + f.dec(cit.ks ? cit.ks.latest.ic : null, 2) + '</b>' + spOvKpd + '.')
       : ('<b>Цитируемость:</b> ' + (cit.isMonth ? 'месячный отчёт не приложен (недельные данные — в режиме «Неделя»).' : 'за выбранную неделю отчёт не приложен.'));
 
     return {

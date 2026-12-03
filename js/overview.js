@@ -341,11 +341,13 @@
     const empty = {
       available: false,
       fullReport: false,
+      hasTrend: false,
       isMonth: mode !== 'week',
       latestLabel: mode === 'week' ? 'нет нед. отчёта' : 'нет мес. отчёта',
       media: [],
       leader: null,
       weeks: (citData && citData.weeks) || [],
+      monthSeries: (citData && citData.monthSeries) || [],
       totalArticles: null,
       totalCitations: null
     };
@@ -363,14 +365,17 @@
         if (m.latest && isNum(m.latest.articles)) totalArticles += m.latest.articles;
         if (m.latest && isNum(m.latest.citations)) totalCitations += m.latest.citations;
       }
+      const mSeries = Array.isArray(citData.monthSeries) ? citData.monthSeries : [];
       return {
         available: true,
         fullReport: true,
+        hasTrend: mSeries.length >= 2,
         isMonth: true,
         latestLabel: mObj.label || monthKey,
         media,
         leader: media[0] || null,
         weeks: citData.weeks || [],
+        monthSeries: mSeries,
         totalArticles,
         totalCitations
       };
@@ -380,6 +385,7 @@
     const wkEntry = byW[weekEnd] || null;
     const isLatestFull = (wkEntry && wkEntry.fullReport) ||
       (!wkEntry && citData.latestWeek && citData.latestWeek.end === weekEnd);
+    const hasWeekTrend = Array.isArray(citData.weeks) && citData.weeks.length >= 2;
 
     if (isLatestFull) {
       const media = (citData.media || []).slice().sort((a, b) =>
@@ -393,11 +399,13 @@
       return {
         available: true,
         fullReport: true,
+        hasTrend: hasWeekTrend,
         isMonth: false,
         latestLabel: (citData.latestWeek && citData.latestWeek.label) || '23–29.11.26',
         media,
         leader: media[0] || null,
         weeks: citData.weeks || [],
+        monthSeries: [],
         totalArticles,
         totalCitations
       };
@@ -421,11 +429,13 @@
       return {
         available: true,
         fullReport: false,
+        hasTrend: hasWeekTrend,
         isMonth: false,
         latestLabel: wkEntry.label || 'н/д',
         media,
         leader: media[0] || null,
         weeks: citData.weeks || [],
+        monthSeries: [],
         totalArticles: null,
         totalCitations: null
       };
@@ -675,16 +685,18 @@
 
   function openCitDrawer(citId, state, data) {
     const f = YMApp.fmt;
-    const cit = data.citation;
-    const item = cit && (cit.media || []).find(x => x.id === citId);
+    const cit = data && data.citation;
+    if (!cit) return;
+    const isWeek = state && state.mode === 'week';
+    const selMonth = YMApp.getSelectedMonth ? YMApp.getSelectedMonth() : '2026-11';
+    const mObj = !isWeek
+      ? ((cit.byMonth && cit.byMonth[selMonth]) || (cit.periods && cit.periods.month && cit.periods.month.monthKey === selMonth ? cit.periods.month : null))
+      : null;
+    const sourceList = mObj ? (mObj.media || []) : (cit.media || []);
+    const item = sourceList.find(x => x.id === citId);
     if (!item) return;
 
     const latest = item.latest || {};
-    const weeks = cit.weeks || [];
-    const seriesHtml = (item.icSeries || []).map((val, idx) =>
-      '<div class="d-row"><span>Неделя ' + f.esc(weeks[idx] ? weeks[idx].label : (idx + 1)) + '</span><strong class="tnum">ИЦ ' + f.dec(val, 3) + '</strong></div>'
-    ).join('');
-
     const topMats = (item.topByIc || []).slice(0, 4).map(m =>
       '<div class="d-row">' +
         '<span>' + f.esc(m.title) + ' <small style="color:var(--muted)">(' + f.esc(m.date) + ')</small></span>' +
@@ -692,15 +704,39 @@
       '</div>'
     ).join('');
 
-    const weekLbl = (cit.latestWeek && cit.latestWeek.label) || 'н/д';
+    const kpd = (latest.articles > 0 && isNum(latest.ic)) ? (latest.ic / latest.articles) * 100 : null;
+    const weight = (latest.citations > 0 && isNum(latest.ic)) ? (latest.ic / latest.citations) : null;
+    const periodLbl = mObj ? (mObj.label || selMonth) : ((cit.latestWeek && cit.latestWeek.label) || 'н/д');
+
+    let middleBlock = '';
+    if (isWeek) {
+      const weeks = cit.weeks || [];
+      const seriesHtml = (item.icSeries || []).map((val, idx) =>
+        '<div class="d-row"><span>Неделя ' + f.esc(weeks[idx] ? weeks[idx].label : (idx + 1)) + '</span><strong class="tnum">ИЦ ' + f.dec(val, 3) + '</strong></div>'
+      ).join('');
+      middleBlock =
+        '<div><strong>Динамика ИЦ за 4 недели ноября (не суммируется)</strong></div>' +
+        '<div class="d-list">' + seriesHtml + '</div>';
+    } else {
+      middleBlock =
+        '<div><strong>Удельная эффективность (' + f.esc(periodLbl) + ')</strong></div>' +
+        '<div class="d-list">' +
+          '<div class="d-row"><span>КПД (ИЦ на 100 материалов)</span><strong class="tnum">' + f.dec(kpd, 2) + '</strong></div>' +
+          '<div class="d-row"><span>Средний вес 1 цитаты</span><strong class="tnum">' + f.dec(weight, 4) + '</strong></div>' +
+        '</div>';
+    }
+
+    const deltaSub = isNum(latest.icDeltaPct)
+      ? '<div class="' + f.deltaCls(latest.icDeltaPct) + '">' + f.deltaPct(latest.icDeltaPct, 1) + (isWeek ? ' WoW' : ' MoM') + '</div>'
+      : '<div class="na">пред. период н/д</div>';
+
     const body =
       '<div class="d-grid">' +
-        '<div class="d-stat"><div class="lbl">ИЦ (' + f.esc(weekLbl) + ')</div><div class="val">' + f.dec(latest.ic, 3) + '</div><div class="' + f.deltaCls(latest.icDeltaPct) + '">' + f.deltaPct(latest.icDeltaPct, 1) + ' WoW</div></div>' +
+        '<div class="d-stat"><div class="lbl">ИЦ (' + f.esc(periodLbl) + ')</div><div class="val">' + f.dec(latest.ic, 3) + '</div>' + deltaSub + '</div>' +
         '<div class="d-stat"><div class="lbl">Цитаты</div><div class="val">' + f.exactNum(latest.citations) + '</div><div class="na">пред. ИЦ: ' + f.dec(latest.prevIc, 3) + '</div></div>' +
         '<div class="d-stat"><div class="lbl">Материалы</div><div class="val">' + f.exactNum(latest.articles) + '</div><div class="na">Медиалогия</div></div>' +
       '</div>' +
-      '<div><strong>Динамика ИЦ за 4 недели ноября (не суммируется)</strong></div>' +
-      '<div class="d-list">' + seriesHtml + '</div>' +
+      middleBlock +
       '<div><strong>Топ материалов по ИЦ (без ПДн)</strong></div>' +
       '<div class="d-list">' + topMats + '</div>' +
       '<div class="d-actions">' +
@@ -708,7 +744,8 @@
         '<button type="button" class="btn-primary" id="dGoCit">Открыть во вкладке «Цитируемость» →</button>' +
       '</div>';
 
-    YMApp.openDrawer(item.name, '✱ Недельный срез Медиалогии · ' + weekLbl, body, { cardId: 'cit:' + item.id });
+    const subtitle = isWeek ? ('✱ Недельный срез Медиалогии · ' + periodLbl) : ('Месячный отчёт Медиалогии · ' + periodLbl);
+    YMApp.openDrawer(item.name, subtitle, body, { cardId: 'cit:' + item.id });
     const cBtn = document.getElementById('dCloseBtn');
     const goBtn = document.getElementById('dGoCit');
     if (cBtn) cBtn.addEventListener('click', () => YMApp.closeDrawer());
@@ -734,6 +771,8 @@
     if (!cit.available) {
       if (midBarMode === 'citIc') midBarMode = 'webViews';
       if (bottomMode === 'citTime') bottomMode = 'socialTime';
+    } else if (!cit.hasTrend && bottomMode === 'citTime') {
+      bottomMode = 'socialTime';
     }
 
     /* Titlebar (Power BI top strip + brief assistant icon button on right) */
@@ -741,7 +780,7 @@
       ? (isWeek ? ('Сайты ' + (web.sliceLabel.includes('✱') ? '✱ ' : '') + web.sliceLabel.replace(' ✱', '')) : ('Сайты ' + web.list.length + ' СМИ'))
       : ('Сайты: ' + (isWeek ? 'нет нед. отчёта' : 'нет мес. отчёта'));
     const subtitleCit = cit.available
-      ? ('Цитируемость ' + (cit.isMonth ? '' : '✱ ') + cit.latestLabel)
+      ? (cit.isMonth ? ('Цитируемость ' + cit.media.length + ' СМИ') : ('Цитируемость ✱ ' + cit.latestLabel))
       : ('Цитируемость: ' + (isWeek ? 'нет нед. отчёта' : 'нет мес. отчёта'));
 
     const subtitleHtml = (isWeek ? ('Неделя <b>' + f.esc(soc.periodLabel) + '</b>') : ('Месяц <b>' + f.esc(soc.periodLabel) + '</b>')) +
@@ -791,15 +830,22 @@
     if (cit.available) {
       const citLeader = cit.leader;
       const citLatest = (citLeader && citLeader.latest) || {};
-      const citTip = cit.media.map(m => f.esc(m.name) + ': ИЦ ' + f.dec(m.latest && m.latest.ic, 3) + ' (' + f.deltaPct(m.latest && m.latest.icDeltaPct, 1) + ')').join('<br>');
+      const citTip = cit.media.map(m => f.esc(m.name) + ': ИЦ ' + f.dec(m.latest && m.latest.ic, 3) +
+        (isNum(m.latest && m.latest.icDeltaPct) ? ' (' + f.deltaPct(m.latest.icDeltaPct, 1) + ')' : ' (пред. период н/д)')).join('<br>');
       const shortTags = { ym: 'ЯМ', sp: 'СП', ks: 'КС' };
       const leaderTag = (citLeader && shortTags[citLeader.id]) || 'ЯМ';
+      const citBadgeHtml = cit.isMonth
+        ? '<span class="tr-pill">' + cit.media.length + ' СМИ</span>'
+        : '<span class="flag">✱ ' + f.esc(cit.latestLabel.replace(/\.26$/, '')) + '</span>';
+      const citDeltaHtml = isNum(citLatest.icDeltaPct)
+        ? '<b class="' + f.deltaCls(citLatest.icDeltaPct) + '">' + f.deltaPct(citLatest.icDeltaPct, 1) + '</b>'
+        : '';
 
       citLeaderCardHtml =
         '<div class="ov-kpi-card" data-go="citation" data-tip="' + f.esc(citTip) + '">' +
-          '<div class="ov-kpi-card-top"><span>Цитируемость · Лидер ИЦ</span><span class="flag">' + (cit.isMonth ? '' : '✱ ') + f.esc(cit.latestLabel.slice(0, 8)) + '</span></div>' +
+          '<div class="ov-kpi-card-top"><span>Цитируемость · Лидер ИЦ</span>' + citBadgeHtml + '</div>' +
           '<div class="ov-kpi-card-val">' + f.dec(citLatest.ic, 2) + ' <small style="font-size:12px;font-weight:700;color:var(--muted)">' + f.esc(leaderTag) + '</small></div>' +
-          '<div class="ov-kpi-card-foot is-cit"><b class="' + f.deltaCls(citLatest.icDeltaPct) + '">' + f.deltaPct(citLatest.icDeltaPct, 1) + '</b><span>' +
+          '<div class="ov-kpi-card-foot is-cit">' + citDeltaHtml + '<span>' +
             cit.media.slice(1).map(m => (shortTags[m.id] || m.name) + ' ' + f.dec(m.latest && m.latest.ic, 2)).join(' · ') +
           '</span></div>' +
         '</div>';
@@ -906,6 +952,8 @@
       const citCol = { ym: 'var(--accent)', sp: 'var(--s-max)', ks: 'var(--s-ok)' };
       barRows = cit.media.map(m => {
         const val = m.latest ? m.latest.ic : 0;
+        const dp = m.latest && m.latest.icDeltaPct;
+        const hasDp = isNum(dp);
         return {
           id: m.id,
           cardType: 'cit',
@@ -913,9 +961,10 @@
           widthPct: Math.max(2, (val / maxIc) * 100),
           color: citCol[m.id] || 'var(--accent)',
           valText: f.dec(val, 3),
-          deltaText: f.deltaPct(m.latest && m.latest.icDeltaPct, 1),
-          deltaCls: f.deltaCls(m.latest && m.latest.icDeltaPct, 1),
-          tip: f.esc(m.name) + ' · ИЦ ' + f.dec(val, 3) + ' (' + f.deltaPct(m.latest && m.latest.icDeltaPct, 1) + ' WoW)' +
+          deltaText: hasDp ? f.deltaPct(dp, 1) : (isNum(m.latest && m.latest.citations) ? f.exactNum(m.latest.citations) + ' цит.' : 'н/д'),
+          deltaCls: hasDp ? f.deltaCls(dp, 1) : 'flat',
+          tip: f.esc(m.name) + ' · ИЦ ' + f.dec(val, 3) +
+            (hasDp ? ' (' + f.deltaPct(dp, 1) + (cit.isMonth ? ' MoM' : ' WoW') + ')' : '') +
             (isNum(m.latest && m.latest.citations) ? ' · Цитаты: ' + f.exactNum(m.latest.citations) : '')
         };
       });
@@ -981,7 +1030,7 @@
               '<button type="button" data-midbar="webViews" aria-pressed="' + (midBarMode === 'webViews' ? 'true' : 'false') + '">Просмотры</button>' +
               '<button type="button" data-midbar="ynaoShare" aria-pressed="' + (midBarMode === 'ynaoShare' ? 'true' : 'false') + '">ЯНАО %</button>' +
               '<button type="button" data-midbar="dzenDep" aria-pressed="' + (midBarMode === 'dzenDep' ? 'true' : 'false') + '">Дзен %</button>' +
-              (cit.available ? '<button type="button" data-midbar="citIc" aria-pressed="' + (midBarMode === 'citIc' ? 'true' : 'false') + '">ИЦ ✱</button>' : '') +
+              (cit.available ? '<button type="button" data-midbar="citIc" aria-pressed="' + (midBarMode === 'citIc' ? 'true' : 'false') + '">ИЦ' + (cit.isMonth ? '' : ' ✱') + '</button>' : '') +
             '</div>' +
             '<button type="button" class="ov-link" data-go="' + barGo + '">В раздел →</button>' +
           '</div>' +
@@ -990,11 +1039,12 @@
       '</section>';
 
     /* Row 3: Full-width Bottom Time-Series Chart */
-    const bottomChartHtml = (bottomMode === 'citTime' && cit.available)
+    const showCitBottom = bottomMode === 'citTime' && cit.available && cit.hasTrend;
+    const bottomChartHtml = showCitBottom
       ? buildCitationTimeSvg(cit)
       : buildSocialGroupedBarsSvg(soc);
 
-    const bottomLegend = (bottomMode === 'citTime' && cit.available)
+    const bottomLegend = showCitBottom
       ? 'Ед.: индекс цитируемости (Медиалогия) · ✱ недельные ИЦ не суммируются'
       : 'Ед.: просмотры (шкала от 0) · ' + (isWeek ? ('до ' + soc.series.length + ' нед. по ' + soc.periodLabel) : ('динамика по ' + soc.periodLabel + ' (площадки)'));
 
@@ -1002,12 +1052,12 @@
       '<section class="ov-panel">' +
         '<div class="ov-panel-head">' +
           '<div class="ov-panel-title">' +
-            '<h2>' + ((bottomMode === 'citTime' && cit.available) ? 'Динамика цитируемости (4 недели ноября)' : 'Динамика соцсетей по площадкам и периодам') + '</h2>' +
-            '<span class="ov-panel-sub">' + ((bottomMode === 'citTime' && cit.available) ? '3 окружных СМИ' : (soc.series.length + (isWeek ? ' нед.' : ' мес.'))) + '</span>' +
+            '<h2>' + (showCitBottom ? 'Динамика цитируемости (4 недели ноября)' : 'Динамика соцсетей по площадкам и периодам') + '</h2>' +
+            '<span class="ov-panel-sub">' + (showCitBottom ? '3 окружных СМИ' : (soc.series.length + (isWeek ? ' нед.' : ' мес.'))) + '</span>' +
           '</div>' +
           '<div class="ov-seg" role="group" aria-label="Динамика">' +
-            '<button type="button" data-bottom="socialTime" aria-pressed="' + (bottomMode === 'socialTime' ? 'true' : 'false') + '">Соцсети (столбцы)</button>' +
-            (cit.available ? '<button type="button" data-bottom="citTime" aria-pressed="' + (bottomMode === 'citTime' ? 'true' : 'false') + '">Цитируемость (ИЦ)</button>' : '') +
+            '<button type="button" data-bottom="socialTime" aria-pressed="' + (!showCitBottom ? 'true' : 'false') + '">Соцсети (столбцы)</button>' +
+            ((cit.available && cit.hasTrend) ? '<button type="button" data-bottom="citTime" aria-pressed="' + (showCitBottom ? 'true' : 'false') + '">Цитируемость (ИЦ)</button>' : '') +
           '</div>' +
         '</div>' +
         bottomChartHtml +

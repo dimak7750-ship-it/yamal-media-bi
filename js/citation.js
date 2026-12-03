@@ -14,9 +14,16 @@
   let lastData = null;
 
   let cmpMetric = 'ic';
-  let detailTab = 'topIc'; // 'topIc' | 'topCit' | 'citing'
+  let monthEffMetric = 'kpd'; // 'kpd' | 'weight' | 'top30'
+  let detailTab = 'topIc'; // 'topIc' | 'topCit' | 'citing' | 'top30'
   let citingView = 'grouped';
   let expandedCiting = Object.create(null);
+
+  function getActiveMonthReport(cit, selMonth) {
+    if (!cit) return null;
+    return (cit.byMonth && cit.byMonth[selMonth]) ||
+      (cit.periods && cit.periods.month && cit.periods.month.monthKey === selMonth ? cit.periods.month : null);
+  }
 
   function isNum(v) {
     return typeof v === 'number' && isFinite(v);
@@ -317,7 +324,10 @@
   function openCitDrawer(citId, state, data) {
     const f = YMApp.fmt;
     const cit = data && data.citation;
-    const mediaList = (cit && cit.media) || [];
+    const isWeek = !state || state.mode === 'week';
+    const selMonth = YMApp.getSelectedMonth ? YMApp.getSelectedMonth() : '2026-11';
+    const mObj = !isWeek ? getActiveMonthReport(cit, selMonth) : null;
+    const mediaList = mObj ? (mObj.media || []) : ((cit && cit.media) || []);
     const item = mediaList.find(x => x.id === citId);
     if (!item) {
       YMApp.closeDrawer(true);
@@ -326,14 +336,30 @@
 
     const latest = item.latest || {};
     const weeks = (cit && cit.weeks) || [];
-    const weekLbl = (cit && cit.latestWeek && cit.latestWeek.label) || 'н/д';
+    const periodLbl = mObj ? (mObj.label || selMonth) : ((cit && cit.latestWeek && cit.latestWeek.label) || 'н/д');
+    const kpd = (latest.articles > 0 && isNum(latest.ic)) ? (latest.ic / latest.articles) * 100 : null;
+    const weight = (latest.citations > 0 && isNum(latest.ic)) ? (latest.ic / latest.citations) : null;
 
-    const seriesRows = (item.icSeries || []).map((val, idx) =>
-      '<div class="d-row">' +
-        '<span>Неделя ' + f.esc(weeks[idx] ? weeks[idx].label : (idx + 1)) + '</span>' +
-        '<strong class="tnum">ИЦ ' + f.dec(val, 3) + '</strong>' +
-      '</div>'
-    ).join('');
+    let seriesBlock = '';
+    if (isWeek) {
+      const seriesRows = (item.icSeries || []).map((val, idx) =>
+        '<div class="d-row">' +
+          '<span>Неделя ' + f.esc(weeks[idx] ? weeks[idx].label : (idx + 1)) + '</span>' +
+          '<strong class="tnum">ИЦ ' + f.dec(val, 3) + '</strong>' +
+        '</div>'
+      ).join('');
+      seriesBlock =
+        '<div><strong>Динамика ИЦ за 4 недели ноября (недельные ИЦ не суммируются)</strong></div>' +
+        buildIcChartSafe([item], weeks, { compact: true }) +
+        '<div class="d-list">' + seriesRows + '</div>';
+    } else {
+      seriesBlock =
+        '<div><strong>Удельная эффективность за месяц (' + f.esc(periodLbl) + ')</strong></div>' +
+        '<div class="d-list">' +
+          '<div class="d-row"><span>КПД (ИЦ на 100 материалов)</span><strong class="tnum">' + f.dec(kpd, 2) + ' ИЦ/100 мат.</strong></div>' +
+          '<div class="d-row"><span>Средний вес 1 цитаты</span><strong class="tnum">' + f.dec(weight, 4) + '</strong></div>' +
+        '</div>';
+    }
 
     const topIcHtml = (item.topByIc || []).slice(0, 3).map((m, idx) =>
       '<div class="d-row">' +
@@ -357,15 +383,17 @@
       '</div>'
     ).join('') || '<div class="d-row"><span class="na">н/д</span></div>';
 
+    const deltaHtml = isNum(latest.icDeltaPct)
+      ? '<div class="' + f.deltaCls(latest.icDeltaPct, 1) + '">' + f.deltaPct(latest.icDeltaPct, 1) + ' (' + fmtSignedDec(latest.icDeltaAbs, 3) + ')</div>'
+      : '<div class="na">пред. период н/д</div>';
+
     const bodyHtml =
       '<div class="d-grid">' +
-        '<div class="d-stat"><div class="lbl">ИЦ (' + f.esc(weekLbl) + ')</div><div class="val">' + f.dec(latest.ic, 3) + '</div><div class="' + f.deltaCls(latest.icDeltaPct, 1) + '">' + f.deltaPct(latest.icDeltaPct, 1) + ' (' + fmtSignedDec(latest.icDeltaAbs, 3) + ')</div></div>' +
+        '<div class="d-stat"><div class="lbl">ИЦ (' + f.esc(periodLbl) + ')</div><div class="val">' + f.dec(latest.ic, 3) + '</div>' + deltaHtml + '</div>' +
         '<div class="d-stat"><div class="lbl">Цитаты</div><div class="val">' + f.exactNum(latest.citations) + '</div><div class="na">пред. ИЦ: ' + f.dec(latest.prevIc, 3) + '</div></div>' +
         '<div class="d-stat"><div class="lbl">Материалы</div><div class="val">' + f.exactNum(latest.articles) + '</div><div class="na">Медиалогия</div></div>' +
       '</div>' +
-      '<div><strong>Динамика ИЦ за 4 недели ноября (недельные ИЦ не суммируются)</strong></div>' +
-      buildIcChartSafe([item], weeks, { compact: true }) +
-      '<div class="d-list">' + seriesRows + '</div>' +
+      seriesBlock +
       '<div><strong>Топ-3 материала по ИЦ (без ПДн)</strong></div>' +
       '<div class="d-list">' + topIcHtml + '</div>' +
       '<div><strong>Топ-3 материала по количеству цитат</strong></div>' +
@@ -377,7 +405,8 @@
         '<button type="button" class="btn-primary" id="citDrawerSelect">Показать в разделе</button>' +
       '</div>';
 
-    YMApp.openDrawer(item.name, '✱ Недельный срез Медиалогии · ' + weekLbl, bodyHtml, { cardId: 'cit:' + item.id });
+    const drawerSub = isWeek ? ('✱ Недельный срез Медиалогии · ' + periodLbl) : ('Месячный отчёт Медиалогии · ' + periodLbl);
+    YMApp.openDrawer(item.name, drawerSub, bodyHtml, { cardId: 'cit:' + item.id });
 
     const closeBtn = document.getElementById('citDrawerClose');
     if (closeBtn) closeBtn.addEventListener('click', () => YMApp.closeDrawer());
@@ -435,6 +464,14 @@
         return;
       }
 
+      const meffBtn = evt.target.closest('[data-cit-meff]');
+      if (meffBtn) {
+        monthEffMetric = meffBtn.dataset.citMeff;
+        render(lastState, lastData);
+        YMApp.bindTips(rootEl);
+        return;
+      }
+
       const viewBtn = evt.target.closest('[data-cit-cview]');
       if (viewBtn) {
         citingView = viewBtn.dataset.citCview;
@@ -448,7 +485,11 @@
         const mode = expAllBtn.dataset.citExpAll;
         const mId = expAllBtn.dataset.citMid;
         const cit = lastData && lastData.citation;
-        const mObj = cit && (cit.media || []).find(x => x.id === mId);
+        const isWk = !lastState || lastState.mode === 'week';
+        const selM = YMApp.getSelectedMonth ? YMApp.getSelectedMonth() : '2026-11';
+        const monObj = !isWk ? getActiveMonthReport(cit, selM) : null;
+        const mList = monObj ? (monObj.media || []) : ((cit && cit.media) || []);
+        const mObj = mList.find(x => x.id === mId);
         if (mObj) {
           const groups = groupCitingMedia(mObj.topCitingMedia);
           for (const g of groups) {
@@ -491,14 +532,14 @@
     const perimeterText = cit.perimeter || '3 окружных СМИ (Ямал-Медиа, Север-Пресс, Красный Север)';
 
     let activeSourceMedia = null;
+    let activeMonthReport = null;
     let partialWeekOnly = false;
     let activePeriodLbl = latestWeekLbl;
     let prevPeriodLbl = weeks.length >= 2 && weeks[weeks.length - 2] ? weeks[weeks.length - 2].label : 'пред. нед.';
 
     if (!isWeek) {
       const monthLbl = YMApp.getSelectedMonthLabel ? YMApp.getSelectedMonthLabel() : selMonth;
-      const mObj = (cit.byMonth && cit.byMonth[selMonth]) ||
-        (cit.periods && cit.periods.month && cit.periods.month.monthKey === selMonth ? cit.periods.month : null);
+      const mObj = getActiveMonthReport(cit, selMonth);
       if (!mObj || !Array.isArray(mObj.media) || !mObj.media.length) {
         rootEl.innerHTML =
           '<div class="tr-ctx">' +
@@ -522,6 +563,7 @@
           '</section>';
         return;
       }
+      activeMonthReport = mObj;
       activeSourceMedia = mObj.media;
       activePeriodLbl = mObj.label || monthLbl;
     } else {
@@ -590,6 +632,16 @@
       if (m.latest && isNum(m.latest.articles)) { totalArticles += m.latest.articles; hasArticles = true; }
     }
 
+    const top30List = (!isWeek && activeMonthReport && Array.isArray(activeMonthReport.top30ByIc))
+      ? activeMonthReport.top30ByIc
+      : [];
+    if ((isWeek || !top30List.length) && detailTab === 'top30') {
+      detailTab = 'topIc';
+    }
+    if (!top30List.length && monthEffMetric === 'top30') {
+      monthEffMetric = 'kpd';
+    }
+
     /* ---------- Calm Single Context Strip (NO yellow banners) ---------- */
     const sliceHint = !isWeek
       ? ('месячный отчёт · ' + activePeriodLbl)
@@ -598,11 +650,11 @@
     const ctxHtml =
       '<div class="tr-ctx">' +
         '<div class="tr-ctx-badges">' +
-          '<span class="tr-pill">✱ ' + f.esc(perimeterText) + '</span>' +
+          '<span class="tr-pill">' + (isWeek ? '✱ ' : '') + f.esc(perimeterText) + '</span>' +
           '<span class="tr-pill">' + f.esc(sliceHint) + '</span>' +
           '<span class="tr-pill">Источник: Медиалогия · без ФИО авторов</span>' +
         '</div>' +
-        '<div class="tr-ctx-right">Итого по ' + sortedMedia.length + ' СМИ: <b>' + f.exactNum(hasCitations ? totalCitations : null) + '</b> цит. · <b>' + f.exactNum(hasArticles ? totalArticles : null) + '</b> мат. · недельные ИЦ не суммируются</div>' +
+        '<div class="tr-ctx-right">Итого по ' + sortedMedia.length + ' СМИ: <b>' + f.exactNum(hasCitations ? totalCitations : null) + '</b> цит. · <b>' + f.exactNum(hasArticles ? totalArticles : null) + '</b> мат. · ' + (isWeek ? 'недельные ИЦ не суммируются' : 'ИЦ 3 СМИ не суммируются') + '</div>' +
       '</div>';
 
     /* ---------- 3 Media KPI Cards + Unit Efficiency (Weight & KPD) ---------- */
@@ -614,6 +666,9 @@
           const isAct = m.id === activeMedia.id;
           const weight = (lt.citations > 0 && isNum(lt.ic)) ? lt.ic / lt.citations : null;
           const kpd = (lt.articles > 0 && isNum(lt.ic)) ? (lt.ic / lt.articles) * 100 : null;
+          const deltaBadge = isNum(lt.icDeltaPct)
+            ? '<span class="ov-kpi-delta ' + f.deltaCls(lt.icDeltaPct, 1) + '">' + f.deltaPct(lt.icDeltaPct, 1) + (isWeek ? ' WoW' : ' MoM') + '</span>'
+            : '<span class="tr-pill">пред. период н/д</span>';
           return '<div class="cit-media-card' + (isAct ? ' is-active' : '') + '" data-cit-media="' + f.esc(m.id) + '">' +
             '<div class="cit-card-top">' +
               '<div class="cit-card-name"><span class="ov-dot" style="background:' + st.color + '"></span><span>' + f.esc(m.name) + '</span>' + (isAct ? '<span class="tr-pill is-accent">Выбрано</span>' : '') + '</div>' +
@@ -621,7 +676,7 @@
             '</div>' +
             '<div class="cit-ic-row">' +
               '<span class="cit-ic-val">' + f.dec(lt.ic, 3) + '</span>' +
-              '<span class="ov-kpi-delta ' + f.deltaCls(lt.icDeltaPct, 1) + '">' + (isNum(lt.icDeltaPct) ? (f.deltaPct(lt.icDeltaPct, 1) + (isWeek ? ' WoW' : '')) : 'н/д') + '</span>' +
+              deltaBadge +
             '</div>' +
             '<div class="cit-ic-sub">Вес цитаты: <b>' + f.dec(weight, 4) + '</b> · КПД: <b>' + f.dec(kpd, 2) + '</b> ИЦ/100 мат.</div>' +
             '<div class="cit-meta-row">' +
@@ -632,7 +687,7 @@
         }).join('') +
       '</div>';
 
-    /* ---------- Middle Grid: Comparison Bars + Pro 4-Week SVG Chart ---------- */
+    /* ---------- Middle Grid: Comparison Bars + Trend or Month Efficiency ---------- */
     const cmpKey = (!partialWeekOnly && (cmpMetric === 'citations' || cmpMetric === 'articles')) ? cmpMetric : 'ic';
     const cmpList = sortedMedia.slice().sort((a, b) => {
       const av = a.latest && isNum(a.latest[cmpKey]) ? a.latest[cmpKey] : -1;
@@ -647,10 +702,11 @@
       const val = lt[cmpKey];
       const w = isNum(val) && val > 0 ? (val / cmpMax) * 100 : 0;
       const valTxt = cmpKey === 'ic' ? f.dec(val, 3) : f.exactNum(val);
-      const extra = cmpKey === 'ic'
+      const extra = (cmpKey === 'ic' && isNum(lt.icDeltaPct))
         ? ' <small class="' + f.deltaCls(lt.icDeltaPct, 1) + '">' + f.deltaPct(lt.icDeltaPct, 1) + '</small>'
         : '';
-      const tip = f.esc(m.name) + (partialWeekOnly ? '' : ' · клик для карточки') + '<br>ИЦ: ' + f.dec(lt.ic, 3) + ' (' + f.deltaPct(lt.icDeltaPct, 1) + ')<br>Цитаты: ' + f.exactNum(lt.citations) + ' · Материалы: ' + f.exactNum(lt.articles);
+      const tipDelta = isNum(lt.icDeltaPct) ? (' (' + f.deltaPct(lt.icDeltaPct, 1) + ')') : '';
+      const tip = f.esc(m.name) + (partialWeekOnly ? '' : ' · клик для карточки') + '<br>ИЦ: ' + f.dec(lt.ic, 3) + tipDelta + '<br>Цитаты: ' + f.exactNum(lt.citations) + ' · Материалы: ' + f.exactNum(lt.articles);
 
       return '<div class="tr-bar-row' + (partialWeekOnly ? '' : ' is-click') + '" ' + (partialWeekOnly ? '' : ('data-cit-card="' + f.esc(m.id) + '" ')) + 'data-tip="' + f.esc(tip) + '">' +
         '<div class="tr-bar-lbl"><span class="ov-dot" style="background:' + st.color + '"></span>' + f.esc(m.name) + '</div>' +
@@ -658,6 +714,97 @@
         '<div class="tr-bar-val">' + valTxt + extra + '</div>' +
       '</div>';
     }).join('');
+
+    let midRightPanelHtml = '';
+    if (isWeek) {
+      midRightPanelHtml =
+        '<section class="tr-panel">' +
+          '<div class="tr-panel-head">' +
+            '<div class="tr-panel-title"><h2>Динамика ИЦ за 4 недели ноября</h2></div>' +
+            '<span class="tr-panel-sub">шкала от 0 · недельные ИЦ не суммируются</span>' +
+          '</div>' +
+          buildIcChartSafe(cit.media.slice().sort((a, b) => ((b.latest && isNum(b.latest.ic)) ? b.latest.ic : -1) - ((a.latest && isNum(a.latest.ic)) ? a.latest.ic : -1)), weeks, { compact: false }) +
+        '</section>';
+    } else if (Array.isArray(cit.monthSeries) && cit.monthSeries.length >= 2) {
+      const mWeeks = cit.monthSeries.map(pt => ({ label: pt.label }));
+      const mMediaSeries = sortedMedia.map(m => ({
+        ...m,
+        icSeries: cit.monthSeries.map(pt => (pt.byMedia && isNum(pt.byMedia[m.id])) ? pt.byMedia[m.id] : null)
+      }));
+      midRightPanelHtml =
+        '<section class="tr-panel">' +
+          '<div class="tr-panel-head">' +
+            '<div class="tr-panel-title"><h2>Динамика ИЦ по месяцам</h2></div>' +
+            '<span class="tr-panel-sub">шкала от 0 · ИЦ 3 СМИ не суммируются</span>' +
+          '</div>' +
+          buildIcChartSafe(mMediaSeries, mWeeks, { compact: false }) +
+        '</section>';
+    } else {
+      const top30Counts = Object.create(null);
+      for (const r of top30List) {
+        if (r && r.mediaId) top30Counts[r.mediaId] = (top30Counts[r.mediaId] || 0) + 1;
+      }
+      const effRows = sortedMedia.map(m => {
+        const lt = m.latest || {};
+        const kpd = (lt.articles > 0 && isNum(lt.ic)) ? (lt.ic / lt.articles) * 100 : 0;
+        const weight = (lt.citations > 0 && isNum(lt.ic)) ? (lt.ic / lt.citations) : 0;
+        const t30 = top30Counts[m.id] || 0;
+        let val = kpd;
+        let valTxt = f.dec(kpd, 2);
+        let extraTxt = f.exactNum(lt.articles) + ' мат.';
+        if (monthEffMetric === 'weight') {
+          val = weight;
+          valTxt = f.dec(weight, 4);
+          extraTxt = f.exactNum(lt.citations) + ' цит.';
+        } else if (monthEffMetric === 'top30') {
+          val = t30;
+          valTxt = t30 + ' из ' + top30List.length;
+          extraTxt = top30List.length > 0 ? f.pct((t30 / top30List.length) * 100, 1) : '';
+        }
+        return {
+          m,
+          val,
+          valTxt,
+          extraTxt,
+          kpd,
+          weight,
+          t30
+        };
+      }).sort((a, b) => b.val - a.val);
+      const effMax = Math.max(1e-9, ...effRows.map(r => r.val || 0));
+      const effBarsHtml = effRows.map(r => {
+        const st = MEDIA_STYLE[r.m.id] || { color: 'var(--accent)' };
+        const w = r.val > 0 ? (r.val / effMax) * 100 : 0;
+        const tip = f.esc(r.m.name) + ' · ' + f.esc(activePeriodLbl) +
+          '<br>КПД: ' + f.dec(r.kpd, 2) + ' ИЦ/100 мат.' +
+          '<br>Вес цитаты: ' + f.dec(r.weight, 4) +
+          (top30List.length ? ('<br>В ТОП-30 холдинга: ' + r.t30 + ' из ' + top30List.length) : '');
+        return '<div class="tr-bar-row is-click" data-cit-card="' + f.esc(r.m.id) + '" data-tip="' + f.esc(tip) + '">' +
+          '<div class="tr-bar-lbl"><span class="ov-dot" style="background:' + st.color + '"></span>' + f.esc(r.m.name) + '</div>' +
+          '<div class="tr-bar-track"><div class="tr-bar-fill" style="width:' + w.toFixed(2) + '%;background:' + st.color + '"></div></div>' +
+          '<div class="tr-bar-val">' + r.valTxt + (r.extraTxt ? ' <small class="flat">' + f.esc(r.extraTxt) + '</small>' : '') + '</div>' +
+        '</div>';
+      }).join('');
+      const effSub = monthEffMetric === 'kpd'
+        ? 'Отдача контента: ИЦ на 100 опубликованных материалов (от 0)'
+        : monthEffMetric === 'weight'
+          ? 'Средний вес 1 цитаты в индексе ИЦ (ИЦ ÷ цитаты, от 0)'
+          : 'Число материалов СМИ в общем ТОП-30 публикаций холдинга по ИЦ';
+
+      midRightPanelHtml =
+        '<section class="tr-panel">' +
+          '<div class="tr-panel-head">' +
+            '<div class="tr-panel-title"><h2>Удельная эффективность и ТОП-30</h2></div>' +
+            '<div class="tr-seg" role="group" aria-label="Показатель эффективности">' +
+              '<button type="button" data-cit-meff="kpd" aria-pressed="' + (monthEffMetric === 'kpd' ? 'true' : 'false') + '">КПД / 100 мат.</button>' +
+              '<button type="button" data-cit-meff="weight" aria-pressed="' + (monthEffMetric === 'weight' ? 'true' : 'false') + '">Вес цитаты</button>' +
+              (top30List.length ? '<button type="button" data-cit-meff="top30" aria-pressed="' + (monthEffMetric === 'top30' ? 'true' : 'false') + '">Вклад в ТОП-30</button>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="ov-bars">' + effBarsHtml + '</div>' +
+          '<div class="tr-panel-sub">' + f.esc(effSub) + '</div>' +
+        '</section>';
+    }
 
     const midHtml =
       '<div class="cit-mid-grid">' +
@@ -673,15 +820,9 @@
                 '</div>') +
           '</div>' +
           '<div class="ov-bars">' + cmpBarsHtml + '</div>' +
-          '<div class="tr-panel-sub">Неделя ' + f.esc(activePeriodLbl) + (partialWeekOnly ? ' · по листу «Динамика»' : ' · клик по строке открывает карточку СМИ') + '</div>' +
+          '<div class="tr-panel-sub">' + (isWeek ? 'Неделя ' : 'Месяц · ') + f.esc(activePeriodLbl) + (partialWeekOnly ? ' · по листу «Динамика»' : ' · клик по строке открывает карточку СМИ') + '</div>' +
         '</section>' +
-        '<section class="tr-panel">' +
-          '<div class="tr-panel-head">' +
-            '<div class="tr-panel-title"><h2>Динамика ИЦ за 4 недели ноября</h2></div>' +
-            '<span class="tr-panel-sub">шкала от 0 · недельные ИЦ не суммируются</span>' +
-          '</div>' +
-          buildIcChartSafe(cit.media.slice().sort((a, b) => ((b.latest && isNum(b.latest.ic)) ? b.latest.ic : -1) - ((a.latest && isNum(a.latest.ic)) ? a.latest.ic : -1)), weeks, { compact: false }) +
-        '</section>' +
+        midRightPanelHtml +
       '</div>';
 
     if (partialWeekOnly) {
@@ -724,7 +865,26 @@
     const anyExpanded = groupedCiting.some(g => !!expandedCiting[activeMedia.id + '|' + g.media]);
 
     let detailBodyHtml = '';
-    if (detailTab === 'topCit') {
+    if (detailTab === 'top30' && top30List.length) {
+      detailBodyHtml = '<div class="tr-table-wrap">' +
+        '<table class="tr-table is-compact">' +
+          '<thead><tr><th>#</th><th>Материал</th><th>СМИ</th><th>Дата</th><th class="num">Цитаты</th><th class="num">ИЦ</th></tr></thead>' +
+          '<tbody>' +
+            top30List.map((r, idx) => {
+              const st = MEDIA_STYLE[r.mediaId] || { color: 'var(--accent)' };
+              return '<tr>' +
+                '<td class="tnum" style="color:var(--muted)">' + (r.rank || (idx + 1)) + '</td>' +
+                '<td>' + renderExtTitle(r.title, r.url) + '</td>' +
+                '<td style="white-space:nowrap"><span class="ov-dot" style="background:' + st.color + ';margin-right:6px"></span>' + f.esc(r.media || 'н/д') + '</td>' +
+                '<td style="white-space:nowrap">' + fmtDateRu(r.date) + '</td>' +
+                '<td class="num">' + f.exactNum(r.citations) + '</td>' +
+                '<td class="num"><b>' + f.dec(r.ic, 3) + '</b></td>' +
+              '</tr>';
+            }).join('') +
+          '</tbody>' +
+        '</table>' +
+      '</div>';
+    } else if (detailTab === 'topCit') {
       detailBodyHtml = renderTopTable(activeMedia.topByCitations);
     } else if (detailTab === 'citing') {
       const subTools =
@@ -807,7 +967,7 @@
       '<section class="tr-panel">' +
         '<div class="tr-panel-head">' +
           '<div class="tr-panel-title">' +
-            '<h2>Детализация: ' + f.esc(activeMedia.name) + '</h2>' +
+            '<h2>' + (detailTab === 'top30' && top30List.length ? 'Топ-30 публикаций холдинга' : ('Детализация: ' + f.esc(activeMedia.name))) + '</h2>' +
             '<div class="tr-seg" role="group" aria-label="Выбор окружного СМИ">' +
               sortedMedia.map(m =>
                 '<button type="button" data-cit-media="' + f.esc(m.id) + '" aria-pressed="' + (m.id === activeMedia.id ? 'true' : 'false') + '">' +
@@ -820,6 +980,7 @@
             '<button type="button" data-cit-dtab="topIc" aria-pressed="' + (detailTab === 'topIc' ? 'true' : 'false') + '">Топ-10 по ИЦ (' + (activeMedia.topByIc || []).length + ')</button>' +
             '<button type="button" data-cit-dtab="topCit" aria-pressed="' + (detailTab === 'topCit' ? 'true' : 'false') + '">Топ-10 по цитатам (' + (activeMedia.topByCitations || []).length + ')</button>' +
             '<button type="button" data-cit-dtab="citing" aria-pressed="' + (detailTab === 'citing' ? 'true' : 'false') + '">Цитирующие СМИ (' + groupedCiting.length + ')</button>' +
+            (top30List.length ? '<button type="button" data-cit-dtab="top30" aria-pressed="' + (detailTab === 'top30' ? 'true' : 'false') + '">Топ-30 холдинга (' + top30List.length + ')</button>' : '') +
           '</div>' +
         '</div>' +
         detailBodyHtml +
