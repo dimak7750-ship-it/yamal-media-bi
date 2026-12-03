@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>АНО «Ямал-Медиа» — Объединённый BI-дашборд</title>
+<link rel="icon" type="image/png" href="./assets/logo.png">
+<style>
+@font-face{font-family:Manrope;font-style:normal;font-weight:400;font-display:swap;src:url(./fonts/manrope-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Manrope;font-style:normal;font-weight:400;font-display:swap;src:url(./fonts/manrope-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Manrope;font-style:normal;font-weight:500;font-display:swap;src:url(./fonts/manrope-cyrillic-500-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Manrope;font-style:normal;font-weight:500;font-display:swap;src:url(./fonts/manrope-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Manrope;font-style:normal;font-weight:600;font-display:swap;src:url(./fonts/manrope-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Manrope;font-style:normal;font-weight:600;font-display:swap;src:url(./fonts/manrope-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Manrope;font-style:normal;font-weight:700;font-display:swap;src:url(./fonts/manrope-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Manrope;font-style:normal;font-weight:700;font-display:swap;src:url(./fonts/manrope-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Manrope;font-style:normal;font-weight:800;font-display:swap;src:url(./fonts/manrope-cyrillic-800-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Manrope;font-style:normal;font-weight:800;font-display:swap;src:url(./fonts/manrope-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+</style>
+<script>
+(function(){try{var t=localStorage.getItem('ym-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+</script>
+<link rel="stylesheet" href="./css/app.css">
+<link rel="stylesheet" href="./css/social.css">
+<link rel="stylesheet" href="./css/tracks.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <img src="./assets/logo.png" alt="Ямал-Медиа" width="30" height="30">
+      <h1>Ямал-Медиа · BI</h1>
+    </div>
+    <nav class="nav-tabs" id="mainNav" role="tablist" aria-label="Направления аналитики">
+      <button role="tab" type="button" data-tab="overview" aria-selected="true">Обзор холдинга</button>
+      <button role="tab" type="button" data-tab="social" aria-selected="false">Соцсети</button>
+      <button role="tab" type="button" data-tab="websites" aria-selected="false">Сайты</button>
+      <button role="tab" type="button" data-tab="citation" aria-selected="false">Цитируемость</button>
+    </nav>
+    <div class="hact">
+      <div class="mode-seg" id="globalMode" role="group" aria-label="Период обзора">
+        <button type="button" data-mode="month" aria-pressed="true">Месяц (Ноябрь 2026)</button>
+        <button type="button" data-mode="week" aria-pressed="false">Неделя</button>
+      </div>
+      <button id="briefHeaderBtn" class="hbtn" type="button" title="Автоматическая сводка экрана">💬 Сводка</button>
+      <button id="themeBtn" class="hbtn" type="button" title="Переключить тему (Авто / Светлая / Тёмная)">◐ Авто</button>
+      <button id="linkBtn" class="hbtn" type="button" title="Скопировать ссылку на текущий экран">Ссылка</button>
+    </div>
+  </div>
+</header>
+
+<main id="app" class="wrap" role="tabpanel">
+  <div class="loading">Загрузка данных…</div>
+</main>
+
+<div id="drawerRoot"></div>
+<div id="tip" class="tip" role="tooltip"></div>
+<div id="toastRoot" aria-live="polite"></div>
+
+<script defer src="./lib/xlsx.full.min.js"></script>
+<script defer src="./lib/jszip.min.js"></script>
+<script defer src="./lib/parser.js"></script>
+<script defer src="./lib/logo.b64.js"></script>
+<script defer src="./js/core.js"></script>
+<script defer src="./js/brief.js"></script>
+<script defer src="./js/overview.js"></script>
+<script defer src="./js/social.js"></script>
+<script defer src="./js/websites.js"></script>
+<script defer src="./js/citation.js"></script>
+</body>
+</html>
