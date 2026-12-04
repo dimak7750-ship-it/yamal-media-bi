@@ -731,7 +731,6 @@
     }).join('');
 
     let midRightPanelHtml = '';
-    let monthTrendPanelHtml = '';
     if (isWeek) {
       const chartMedia = (partialWeekOnly ? cit.media : activeSourceMedia).slice().sort((a, b) =>
         ((b.latest && isNum(b.latest.ic)) ? b.latest.ic : -1) - ((a.latest && isNum(a.latest.ic)) ? a.latest.ic : -1)
@@ -748,21 +747,6 @@
           buildIcChartSafe(chartMedia, activeWeeks, { compact: false }) +
         '</section>';
     } else {
-      if (Array.isArray(cit.monthSeries) && cit.monthSeries.length >= 2) {
-        const mWeeks = cit.monthSeries.map(pt => ({ label: pt.label }));
-        const mMediaSeries = sortedMedia.map(m => ({
-          ...m,
-          icSeries: cit.monthSeries.map(pt => (pt.byMedia && isNum(pt.byMedia[m.id])) ? pt.byMedia[m.id] : null)
-        }));
-        monthTrendPanelHtml =
-          '<section class="tr-panel">' +
-            '<div class="tr-panel-head">' +
-              '<div class="tr-panel-title"><h2>Динамика ИЦ по месяцам</h2></div>' +
-              '<span class="tr-panel-sub">шкала от 0 · ИЦ 3 СМИ не суммируются</span>' +
-            '</div>' +
-            buildIcChartSafe(mMediaSeries, mWeeks, { compact: false }) +
-          '</section>';
-      }
       const top30Counts = Object.create(null);
       for (const r of top30List) {
         if (r && r.mediaId) top30Counts[r.mediaId] = (top30Counts[r.mediaId] || 0) + 1;
@@ -1013,8 +997,7 @@
       ctxHtml +
       cardsHtml +
       midHtml +
-      detailPanelHtml +
-      monthTrendPanelHtml;
+      detailPanelHtml;
   }
 
   function openCard(cardId, state, data) {
