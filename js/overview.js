@@ -391,14 +391,19 @@
       };
     }
 
-    const byW = citData.byWeek || {};
     const wkEntry = byW[weekEnd] || null;
     const isLatestFull = (wkEntry && wkEntry.fullReport) ||
       (!wkEntry && citData.latestWeek && citData.latestWeek.end === weekEnd);
-    const hasWeekTrend = Array.isArray(citData.weeks) && citData.weeks.length >= 2;
+    const activeWeeks = (wkEntry && Array.isArray(wkEntry.weeks) && wkEntry.weeks.length)
+      ? wkEntry.weeks
+      : (citData.weeks || []);
+    const hasWeekTrend = activeWeeks.length >= 2;
 
     if (isLatestFull) {
-      const media = (citData.media || []).slice().sort((a, b) =>
+      const baseMedia = (wkEntry && Array.isArray(wkEntry.media) && wkEntry.media.length)
+        ? wkEntry.media
+        : (citData.media || []);
+      const media = baseMedia.slice().sort((a, b) =>
         ((b.latest && isNum(b.latest.ic)) ? b.latest.ic : -1) - ((a.latest && isNum(a.latest.ic)) ? a.latest.ic : -1)
       );
       let totalArticles = 0, totalCitations = 0;
@@ -411,10 +416,10 @@
         fullReport: true,
         hasTrend: hasWeekTrend,
         isMonth: false,
-        latestLabel: (citData.latestWeek && citData.latestWeek.label) || '23–29.11.26',
+        latestLabel: (wkEntry && wkEntry.label) || (citData.latestWeek && citData.latestWeek.label) || '23–29.11.26',
         media,
         leader: media[0] || null,
-        weeks: citData.weeks || [],
+        weeks: activeWeeks,
         monthSeries: [],
         totalArticles,
         totalCitations
@@ -1050,10 +1055,14 @@
     if (!cit) return;
     const isWeek = state && state.mode === 'week';
     const selMonth = YMApp.getSelectedMonth ? YMApp.getSelectedMonth() : '2026-11';
+    const selWeek = YMApp.getSelectedWeek ? YMApp.getSelectedWeek() : '2026-11-29';
     const mObj = !isWeek
       ? ((cit.byMonth && cit.byMonth[selMonth]) || (cit.periods && cit.periods.month && cit.periods.month.monthKey === selMonth ? cit.periods.month : null))
       : null;
-    const sourceList = mObj ? (mObj.media || []) : (cit.media || []);
+    const wkObj = isWeek && cit.byWeek ? cit.byWeek[selWeek] : null;
+    const sourceList = mObj
+      ? (mObj.media || [])
+      : ((wkObj && Array.isArray(wkObj.media) && wkObj.media.length) ? wkObj.media : (cit.media || []));
     const item = sourceList.find(x => x.id === citId);
     if (!item) return;
 
@@ -1067,11 +1076,11 @@
 
     const kpd = (latest.articles > 0 && isNum(latest.ic)) ? (latest.ic / latest.articles) * 100 : null;
     const weight = (latest.citations > 0 && isNum(latest.ic)) ? (latest.ic / latest.citations) : null;
-    const periodLbl = mObj ? (mObj.label || selMonth) : ((cit.latestWeek && cit.latestWeek.label) || 'н/д');
+    const periodLbl = mObj ? (mObj.label || selMonth) : ((wkObj && wkObj.label) || (cit.latestWeek && cit.latestWeek.label) || 'н/д');
 
     let middleBlock = '';
     if (isWeek) {
-      const weeks = cit.weeks || [];
+      const weeks = (wkObj && Array.isArray(wkObj.weeks) && wkObj.weeks.length) ? wkObj.weeks : (cit.weeks || []);
       const seriesHtml = (item.icSeries || []).map((val, idx) =>
         '<div class="d-row"><span>Неделя ' + f.esc(weeks[idx] ? weeks[idx].label : (idx + 1)) + '</span><strong class="tnum">ИЦ ' + f.dec(val, 3) + '</strong></div>'
       ).join('');

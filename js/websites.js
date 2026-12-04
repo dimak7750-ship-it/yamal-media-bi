@@ -571,7 +571,7 @@
     const allSummary = (wordSlice && wordSlice.summary15) || [];
     const content4 = (excelSlice && excelSlice.content4) || [];
 
-    if (!allSummary.length) {
+    if (!allSummary.length && !content4.length) {
       const curLbl = isWeek
         ? (YMApp.getSelectedWeekLabel ? YMApp.getSelectedWeekLabel() : resolved.periodKey)
         : (YMApp.getSelectedMonthLabel ? YMApp.getSelectedMonthLabel() : resolved.periodKey);
@@ -1039,11 +1039,14 @@
     const cmCardsHtml = content4.map(c => {
       const isAct = activeCm && c.id === activeCm.id;
       const met = c.metrica || {};
+      const metMainLine = (met.allVisitors == null && isNum(met.allVisits))
+        ? 'Метрика: <b>' + f.exactNum(met.allViews) + '</b> просм. · виз.: <b>' + f.exactNum(met.allVisits) + '</b>'
+        : 'Метрика: <b>' + f.exactNum(met.allViews) + '</b> просм. · посет.: <b>' + f.exactNum(met.allVisitors) + '</b>';
       return '<button type="button" class="ws-cm-card" data-ws-cm="' + f.esc(c.id) + '" aria-pressed="' + (isAct ? 'true' : 'false') + '">' +
         '<div class="ws-cm-name"><span>' + f.esc(c.name) + '</span><span class="tr-pill">' + f.esc(MEDIA_SHORT[c.id] || c.id.toUpperCase()) + '</span></div>' +
         '<div class="ws-cm-line">Выпуск: <b>' + f.exactNum(c.articlesCount) + '</b> мат. · <b>' + f.exactNum(c.viewsSum) + '</b> просм.</div>' +
         '<div class="ws-cm-line">Медиана / среднее: <b>' + f.dec(c.viewsMedian, 1) + '</b> / <b>' + f.dec(c.viewsMean, 1) + '</b></div>' +
-        '<div class="ws-cm-line">Метрика: <b>' + f.exactNum(met.allViews) + '</b> просм. · посет.: <b>' + f.exactNum(met.allVisitors) + '</b></div>' +
+        '<div class="ws-cm-line">' + metMainLine + '</div>' +
         '<div class="ws-cm-line">Метрика ЯНАО: <b>' + f.exactNum(met.ynaoViews) + '</b> просм. · <b>' + f.exactNum(met.ynaoVisitors) + '</b> посет.</div>' +
       '</button>';
     }).join('');
@@ -1101,7 +1104,7 @@
     }
 
     const blockBHtml = content4.length
-      ? '<details class="bi-acc" data-acc="content"' + (openAcc.content ? ' open' : '') + '>' +
+      ? '<details class="bi-acc" data-acc="content"' + ((!allSummary.length || openAcc.content) ? ' open' : '') + '>' +
           '<summary>' +
             '<div class="bi-acc-left">' +
               '<span class="bi-acc-caret">▶</span>' +
@@ -1216,6 +1219,53 @@
             '</div>' +
           '</div>' +
         '</details>';
+    }
+
+    if (!allSummary.length && content4.length) {
+      const curLbl = isWeek
+        ? (YMApp.getSelectedWeekLabel ? YMApp.getSelectedWeekLabel() : resolved.periodKey)
+        : (YMApp.getSelectedMonthLabel ? YMApp.getSelectedMonthLabel() : resolved.periodKey);
+      const fullWordWeek = Object.keys(webRoot.byWeek || {}).sort().find(k => {
+        const w = webRoot.byWeek[k];
+        return w && w.wordSlice && Array.isArray(w.wordSlice.summary15) && w.wordSlice.summary15.length && !w.wordSlice.laggingByWeek;
+      }) || '2026-11-22';
+
+      let metViewsSum = 0, metVisSum = 0, metVisitsSum = 0, artSum = 0, tabViewsSum = 0;
+      let hasVis = false, hasVisits = false;
+      for (const c of content4) {
+        const met = c.metrica || {};
+        if (isNum(met.allViews)) metViewsSum += met.allViews;
+        if (isNum(met.allVisitors)) { metVisSum += met.allVisitors; hasVis = true; }
+        if (isNum(met.allVisits)) { metVisitsSum += met.allVisits; hasVisits = true; }
+        if (isNum(c.articlesCount)) artSum += c.articlesCount;
+        if (isNum(c.viewsSum)) tabViewsSum += c.viewsSum;
+      }
+      const avgViewsPerArt = artSum > 0 ? tabViewsSum / artSum : null;
+      const secondLbl = (!hasVis && hasVisits) ? 'Визиты Метрики' : 'Посетители Метрики';
+      const secondVal = (!hasVis && hasVisits) ? metVisitsSum : (hasVis ? metVisSum : null);
+
+      const excelOnlyCtx =
+        '<div class="tr-ctx">' +
+          '<div class="tr-ctx-badges">' +
+            '<strong>' + (isWeek ? 'Неделя' : 'Месяц') + ' · Срез Excel: ' + f.esc((excelSlice && excelSlice.label) || curLbl) + '</strong>' +
+            '<span class="tr-pill is-accent">' + content4.length + ' окружных СМИ (Excel)</span>' +
+            '<span class="tr-pill is-flag">Word-сводка (15 СМИ) не приложена</span>' +
+          '</div>' +
+          '<div class="tr-ctx-right">' +
+            (isWeek ? '<button type="button" class="ov-link" data-ws-go-period="' + f.esc(fullWordWeek) + '">Перейти к неделе с полным Word (16–22.11) →</button>' : '') +
+          '</div>' +
+        '</div>';
+
+      const excelOnlyKpi =
+        '<div class="ws-kpi-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">' +
+          '<div class="ws-kpi-card"><div class="ws-kpi-lbl"><span>Метрика · Просмотры</span><span class="tr-pill">4 окр. СМИ</span></div><div class="ws-kpi-val">' + f.shortNum(metViewsSum) + '</div><div class="ws-kpi-sub">' + f.exactNum(metViewsSum) + ' · без Дзена</div></div>' +
+          '<div class="ws-kpi-card"><div class="ws-kpi-lbl"><span>' + secondLbl + '</span><span class="tr-pill">Метрика</span></div><div class="ws-kpi-val">' + f.shortNum(secondVal) + '</div><div class="ws-kpi-sub">' + f.exactNum(secondVal) + '</div></div>' +
+          '<div class="ws-kpi-card"><div class="ws-kpi-lbl"><span>Выпуск материалов</span><span class="tr-pill">Excel</span></div><div class="ws-kpi-val">' + f.exactNum(artSum) + '</div><div class="ws-kpi-sub">просм. в табл.: ' + f.shortNum(tabViewsSum) + '</div></div>' +
+          '<div class="ws-kpi-card"><div class="ws-kpi-lbl"><span>Ср. на материал</span><span class="tr-pill">таблицы</span></div><div class="ws-kpi-val">' + f.dec(avgViewsPerArt, 1) + '</div><div class="ws-kpi-sub">КСС / СПС / ЯМС / МКС</div></div>' +
+        '</div>';
+
+      rootEl.innerHTML = excelOnlyCtx + excelOnlyKpi + blockBHtml + blockCHtml;
+      return;
     }
 
     /* ---------- Scope Bar + Assemble ---------- */

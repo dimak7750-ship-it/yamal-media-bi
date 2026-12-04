@@ -326,8 +326,12 @@
     const cit = data && data.citation;
     const isWeek = !state || state.mode === 'week';
     const selMonth = YMApp.getSelectedMonth ? YMApp.getSelectedMonth() : '2026-11';
+    const selWeek = YMApp.getSelectedWeek ? YMApp.getSelectedWeek() : '2026-11-29';
     const mObj = !isWeek ? getActiveMonthReport(cit, selMonth) : null;
-    const mediaList = mObj ? (mObj.media || []) : ((cit && cit.media) || []);
+    const wkObj = isWeek && cit && cit.byWeek ? cit.byWeek[selWeek] : null;
+    const mediaList = mObj
+      ? (mObj.media || [])
+      : ((wkObj && Array.isArray(wkObj.media) && wkObj.media.length) ? wkObj.media : ((cit && cit.media) || []));
     const item = mediaList.find(x => x.id === citId);
     if (!item) {
       YMApp.closeDrawer(true);
@@ -335,8 +339,8 @@
     }
 
     const latest = item.latest || {};
-    const weeks = (cit && cit.weeks) || [];
-    const periodLbl = mObj ? (mObj.label || selMonth) : ((cit && cit.latestWeek && cit.latestWeek.label) || 'н/д');
+    const weeks = (wkObj && Array.isArray(wkObj.weeks) && wkObj.weeks.length) ? wkObj.weeks : ((cit && cit.weeks) || []);
+    const periodLbl = mObj ? (mObj.label || selMonth) : ((wkObj && wkObj.label) || (cit && cit.latestWeek && cit.latestWeek.label) || 'н/д');
     const kpd = (latest.articles > 0 && isNum(latest.ic)) ? (latest.ic / latest.articles) * 100 : null;
     const weight = (latest.citations > 0 && isNum(latest.ic)) ? (latest.ic / latest.citations) : null;
 
@@ -349,7 +353,7 @@
         '</div>'
       ).join('');
       seriesBlock =
-        '<div><strong>Динамика ИЦ за 4 недели ноября (недельные ИЦ не суммируются)</strong></div>' +
+        '<div><strong>Динамика ИЦ (4 недели по ' + f.esc(periodLbl.replace(/\.26$/, '')) + ' · не суммируются)</strong></div>' +
         buildIcChartSafe([item], weeks, { compact: true }) +
         '<div class="d-list">' + seriesRows + '</div>';
     } else {
@@ -487,8 +491,10 @@
         const cit = lastData && lastData.citation;
         const isWk = !lastState || lastState.mode === 'week';
         const selM = YMApp.getSelectedMonth ? YMApp.getSelectedMonth() : '2026-11';
+        const selW = YMApp.getSelectedWeek ? YMApp.getSelectedWeek() : '2026-11-29';
         const monObj = !isWk ? getActiveMonthReport(cit, selM) : null;
-        const mList = monObj ? (monObj.media || []) : ((cit && cit.media) || []);
+        const wkObj = isWk && cit && cit.byWeek ? cit.byWeek[selW] : null;
+        const mList = monObj ? (monObj.media || []) : ((wkObj && Array.isArray(wkObj.media) && wkObj.media.length) ? wkObj.media : ((cit && cit.media) || []));
         const mObj = mList.find(x => x.id === mId);
         if (mObj) {
           const groups = groupCitingMedia(mObj.topCitingMedia);
@@ -533,6 +539,7 @@
 
     let activeSourceMedia = null;
     let activeMonthReport = null;
+    let activeWeeks = weeks;
     let partialWeekOnly = false;
     let activePeriodLbl = latestWeekLbl;
     let prevPeriodLbl = weeks.length >= 2 && weeks[weeks.length - 2] ? weeks[weeks.length - 2].label : 'пред. нед.';
@@ -570,8 +577,16 @@
       const wkEntry = (cit.byWeek && cit.byWeek[selWeek]) || null;
       const isFull = (wkEntry && wkEntry.fullReport) || (!wkEntry && latestWeekEnd === selWeek);
       if (isFull) {
-        activeSourceMedia = cit.media;
-        activePeriodLbl = latestWeekLbl;
+        activeSourceMedia = (wkEntry && Array.isArray(wkEntry.media) && wkEntry.media.length)
+          ? wkEntry.media
+          : cit.media;
+        activeWeeks = (wkEntry && Array.isArray(wkEntry.weeks) && wkEntry.weeks.length)
+          ? wkEntry.weeks
+          : weeks;
+        activePeriodLbl = (wkEntry && wkEntry.label) || latestWeekLbl;
+        prevPeriodLbl = activeWeeks.length >= 2 && activeWeeks[activeWeeks.length - 2]
+          ? activeWeeks[activeWeeks.length - 2].label
+          : 'пред. нед.';
       } else if (wkEntry && wkEntry.mediaIc) {
         partialWeekOnly = true;
         activePeriodLbl = wkEntry.label || selWeek;
@@ -717,13 +732,19 @@
 
     let midRightPanelHtml = '';
     if (isWeek) {
+      const chartMedia = (partialWeekOnly ? cit.media : activeSourceMedia).slice().sort((a, b) =>
+        ((b.latest && isNum(b.latest.ic)) ? b.latest.ic : -1) - ((a.latest && isNum(a.latest.ic)) ? a.latest.ic : -1)
+      );
+      const chartTitle = partialWeekOnly
+        ? 'Динамика ИЦ за 4 недели ноября'
+        : ('Динамика ИЦ (4 недели по ' + activePeriodLbl.replace(/\.26$/, '') + ')');
       midRightPanelHtml =
         '<section class="tr-panel">' +
           '<div class="tr-panel-head">' +
-            '<div class="tr-panel-title"><h2>Динамика ИЦ за 4 недели ноября</h2></div>' +
+            '<div class="tr-panel-title"><h2>' + f.esc(chartTitle) + '</h2></div>' +
             '<span class="tr-panel-sub">шкала от 0 · недельные ИЦ не суммируются</span>' +
           '</div>' +
-          buildIcChartSafe(cit.media.slice().sort((a, b) => ((b.latest && isNum(b.latest.ic)) ? b.latest.ic : -1) - ((a.latest && isNum(a.latest.ic)) ? a.latest.ic : -1)), weeks, { compact: false }) +
+          buildIcChartSafe(chartMedia, activeWeeks, { compact: false }) +
         '</section>';
     } else if (Array.isArray(cit.monthSeries) && cit.monthSeries.length >= 2) {
       const mWeeks = cit.monthSeries.map(pt => ({ label: pt.label }));
