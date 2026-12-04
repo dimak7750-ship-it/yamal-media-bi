@@ -373,10 +373,11 @@ header.top {
   color: var(--accent);
 }
 
-/* Row 1: 6 unified KPI cards in 3 paired columns (Social | Websites | Citation) */
-.ov-kpi6 {
+/* Row 1: 8 unified KPI cards in 4 paired columns (Social | Websites | Citation | TV) */
+.ov-kpi6,
+.ov-kpi8 {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
 }
 .ov-kpi-col {
@@ -417,7 +418,7 @@ header.top {
   text-overflow: ellipsis;
 }
 .ov-kpi-card-val {
-  font-size: 19.5px;
+  font-size: 19px;
   font-weight: 800;
   line-height: 1.12;
   letter-spacing: -0.02em;
@@ -444,6 +445,8 @@ header.top {
 .ov-kpi-card-foot.is-web { border-left-color: var(--accent); }
 .ov-kpi-card-foot.is-qual { border-left-color: var(--s-ok); }
 .ov-kpi-card-foot.is-cit { border-left-color: var(--s-tg); }
+.ov-kpi-card-foot.is-tv { border-left-color: #0f766e; }
+.ov-kpi-card-foot.is-tv-ev { border-left-color: #4f46e5; }
 
 /* Row 2: 2 middle visual panels (42% Donut / 58% Horizontal Flagship Bars) */
 .ov-mid2 {
@@ -1313,6 +1316,7 @@ header.top {
 /* ---------- Responsive ---------- */
 @media (max-width: 1120px) {
   .top-in { flex-wrap: wrap; }
+  .ov-kpi6, .ov-kpi8 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 860px) {
   .ov-mid2 { grid-template-columns: 1fr; }
@@ -1334,7 +1338,7 @@ header.top {
   .ov-titlebar { flex-wrap: wrap; }
   .ov-titlebar-h { white-space: normal; font-size: 13px; }
   .ov-titlebar-sub { white-space: normal; }
-  .ov-kpi6 { grid-template-columns: 1fr; }
+  .ov-kpi6, .ov-kpi8 { grid-template-columns: 1fr; }
   .ov-donut-wrap { grid-template-columns: 1fr; }
   .ov-pro-row { grid-template-columns: 92px 1fr auto; }
   .ov-ctx { flex-direction: column; align-items: flex-start; }

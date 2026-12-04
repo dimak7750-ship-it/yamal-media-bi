@@ -16,9 +16,19 @@
     'Telegram': 'ТГ'
   };
 
+  const TV_CITY_META = [
+    { id: 'novy_urengoy', name: 'Новый Уренгой', short: 'НУР', color: '#0f766e' },
+    { id: 'salekhard', name: 'Салехард', short: 'СХД', color: 'var(--accent)' },
+    { id: 'other', name: 'Др. нас. пункты', short: 'Прочие', color: 'var(--s-max)' },
+    { id: 'noyabrsk', name: 'Ноябрьск', short: 'НБР', color: 'var(--s-ok)' },
+    { id: 'nadym', name: 'Надым', short: 'НДМ', color: 'var(--s-tg)' },
+    { id: 'muravlenko', name: 'Муравленко', short: 'МУР', color: '#64748b' }
+  ];
+
   let containerEl = null;
-  let midBarMode = 'webViews'; // 'webViews' | 'ynaoShare' | 'dzenDep' | 'citIc'
-  let bottomMode = 'socialTime'; // 'socialTime' | 'citTime'
+  let donutMode = 'social'; // 'social' | 'tvCities'
+  let midBarMode = 'webViews'; // 'webViews' | 'ynaoShare' | 'dzenDep' | 'citIc' | 'tvEvents'
+  let bottomMode = 'socialTime'; // 'socialTime' | 'citTime' | 'tvTime'
 
   function isNum(v) {
     return typeof v === 'number' && isFinite(v);
@@ -444,8 +454,117 @@
     return empty;
   }
 
-  /* ---------- Donut SVG (4 Social Platforms) ---------- */
-  function buildSocialDonutSvg(platforms, totalViews) {
+  /* ---------- TV (АО «Медиа Хилс») Aggregations ---------- */
+  function computeTv(tvData, mode, monthKey, weekEnd) {
+    const empty = {
+      available: false,
+      dailyAvailable: false,
+      complete: false,
+      isMonth: mode !== 'week',
+      periodLabel: 'н/д',
+      reachSumK: null,
+      reachDeltaPct: null,
+      avgDailyK: null,
+      weekdayAvgK: null,
+      weekendAvgK: null,
+      weekendBoostPct: null,
+      peakDay: null,
+      byCityK: null,
+      cityList: [],
+      citySourceTag: '',
+      eventsAvailable: false,
+      eventsCount: 0,
+      eventsReachK: null,
+      eventsList: [],
+      eventsByCityK: null,
+      latestMonthLabel: '',
+      latestMonthReachK: null,
+      latestWeekLabel: '',
+      latestWeekReachK: null,
+      quarters: (tvData && tvData.quarters) || {}
+    };
+    if (!tvData) return empty;
+
+    const byM = tvData.byMonth || {};
+    const byW = tvData.byWeek || {};
+    const ebM = tvData.eventsByMonth || {};
+    const ebW = tvData.eventsByWeek || {};
+    const dp = tvData.dailyPeriod || {};
+
+    const latestMObj = dp.latestMonthKey ? byM[dp.latestMonthKey] : null;
+    const latestWObj = dp.latestCompleteWeekEnd ? byW[dp.latestCompleteWeekEnd] : null;
+
+    const dailyObj = mode !== 'week' ? (byM[monthKey] || null) : (byW[weekEnd] || null);
+    const evObj = mode !== 'week' ? (ebM[monthKey] || null) : (ebW[weekEnd] || null);
+
+    let citySrc = (dailyObj && dailyObj.byCityK) || null;
+    let cityTag = '';
+    if (citySrc && dailyObj) {
+      cityTag = mode === 'week' ? (dailyObj.label || 'неделя') : (dailyObj.label || monthKey);
+    } else if (evObj && evObj.byCityK) {
+      citySrc = evObj.byCityK;
+      cityTag = (evObj.citiesKnownCount || evObj.count) + ' эфиров (без фона)';
+    } else if (latestMObj && latestMObj.byCityK && mode !== 'week') {
+      citySrc = latestMObj.byCityK;
+      cityTag = (latestMObj.label || 'Окт.').split(' ')[0].slice(0, 3).toLowerCase() + '. ✱';
+    } else if (latestWObj && latestWObj.byCityK && mode === 'week') {
+      citySrc = latestWObj.byCityK;
+      cityTag = String(latestWObj.label || '').replace(/\.20\d{2}$/, '') + ' ✱';
+    }
+
+    let citySum = 0;
+    const rawCityRows = [];
+    if (citySrc) {
+      for (const cm of TV_CITY_META) {
+        const val = isNum(citySrc[cm.id]) ? citySrc[cm.id] : 0;
+        citySum += val;
+        rawCityRows.push({
+          id: cm.id,
+          name: cm.name,
+          short: cm.short,
+          valK: val,
+          color: cm.color
+        });
+      }
+      rawCityRows.sort((a, b) => b.valK - a.valK);
+    }
+    const cityList = rawCityRows.map(r => ({
+      ...r,
+      share: citySum > 0 ? (r.valK / citySum) * 100 : null
+    }));
+
+    return {
+      available: !!(dailyObj || evObj || latestMObj || latestWObj),
+      dailyAvailable: !!dailyObj,
+      complete: !!(dailyObj && dailyObj.complete),
+      isMonth: mode !== 'week',
+      periodLabel: dailyObj ? dailyObj.label : (mode === 'week' ? weekEnd : monthKey),
+      reachSumK: dailyObj ? dailyObj.reachSumK : null,
+      reachDeltaPct: dailyObj ? dailyObj.reachDeltaPct : null,
+      avgDailyK: dailyObj ? dailyObj.avgDailyK : null,
+      weekdayAvgK: dailyObj ? dailyObj.weekdayAvgK : null,
+      weekendAvgK: dailyObj ? dailyObj.weekendAvgK : null,
+      weekendBoostPct: dailyObj ? dailyObj.weekendBoostPct : null,
+      peakDay: dailyObj ? dailyObj.peakDay : null,
+      byCityK: dailyObj ? dailyObj.byCityK : null,
+      cityList,
+      cityTotalK: citySum,
+      citySourceTag: cityTag,
+      eventsAvailable: !!(evObj && evObj.count > 0),
+      eventsCount: evObj ? evObj.count : 0,
+      eventsReachK: evObj ? evObj.reachSumK : null,
+      eventsList: (evObj && evObj.events) || [],
+      eventsByCityK: (evObj && evObj.byCityK) || null,
+      latestMonthLabel: latestMObj ? latestMObj.label : '',
+      latestMonthReachK: latestMObj ? latestMObj.reachSumK : null,
+      latestWeekLabel: latestWObj ? latestWObj.label : '',
+      latestWeekReachK: latestWObj ? latestWObj.reachSumK : null,
+      quarters: tvData.quarters || {}
+    };
+  }
+
+  /* ---------- Donut SVG (Social 4 Platforms OR TV 6 Cities) ---------- */
+  function buildDonutSvg(items, totalVal, unitLabel, isThousandUnit, ariaLabel) {
     const f = YMApp.fmt;
     const size = 152;
     const cx = 76;
@@ -455,11 +574,13 @@
     const C = 2 * Math.PI * r;
     let offset = 0;
 
-    const slices = platforms.map(p => {
-      const frac = totalViews > 0 ? (p.views / totalViews) : 0;
+    const slices = items.map(p => {
+      const val = isNum(p.val) ? p.val : 0;
+      const frac = totalVal > 0 ? (val / totalVal) : 0;
       const len = Math.max(0, frac * C);
       const gap = len > 3 ? 2 : 0;
-      const tip = f.esc(p.name) + ': ' + f.exactNum(p.views) + ' просм. (' + f.pct(p.share, 1) + ')';
+      const valStr = isThousandUnit ? (f.dec(val, 1) + ' тыс.') : (f.exactNum(val) + ' просм.');
+      const tip = f.esc(p.name) + ': ' + valStr + ' (' + f.pct(p.share, 1) + ')';
       const el = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + p.color + '" stroke-width="' + strokeW + '" ' +
         'stroke-dasharray="' + Math.max(0, len - gap).toFixed(2) + ' ' + C.toFixed(2) + '" ' +
         'stroke-dashoffset="' + (-offset).toFixed(2) + '" ' +
@@ -469,11 +590,12 @@
       return el;
     }).join('');
 
-    return '<svg class="ov-donut-svg" viewBox="0 0 ' + size + ' ' + size + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Доли соцсетей">' +
+    const centerMain = isThousandUnit ? f.dec(totalVal, 1) : f.shortNum(totalVal);
+    return '<svg class="ov-donut-svg" viewBox="0 0 ' + size + ' ' + size + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + f.esc(ariaLabel) + '">' +
       '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="var(--grid)" stroke-width="' + strokeW + '"/>' +
       slices +
-      '<text x="' + cx + '" y="' + (cy - 3) + '" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)" style="font-variant-numeric:tabular-nums">' + f.esc(f.shortNum(totalViews)) + '</text>' +
-      '<text x="' + cx + '" y="' + (cy + 12) + '" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--muted)">просмотров</text>' +
+      '<text x="' + cx + '" y="' + (cy - 3) + '" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)" style="font-variant-numeric:tabular-nums">' + f.esc(centerMain) + '</text>' +
+      '<text x="' + cx + '" y="' + (cy + 12) + '" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--muted)">' + f.esc(unitLabel) + '</text>' +
     '</svg>';
   }
 
@@ -742,6 +864,132 @@
     };
   }
 
+  /* ---------- Bottom Chart 4: TV Daily Reach KPI Bars (scale from 0, null != 0) ---------- */
+  function buildTvBottomBarsSvg(monthsData, weeksData, tvData, mode, monthKey, weekEnd) {
+    const f = YMApp.fmt;
+    if (!tvData) return { svg: '', count: 0 };
+    const isWeek = mode === 'week';
+    const slots = [];
+
+    if (!isWeek) {
+      const mList = (monthsData && monthsData.months) || [];
+      const shortMon = {
+        '01': 'Янв', '02': 'Фев', '03': 'Мар', '04': 'Апр', '05': 'Май', '06': 'Июн',
+        '07': 'Июл', '08': 'Авг', '09': 'Сен', '10': 'Окт', '11': 'Ноя', '12': 'Дек'
+      };
+      const byM = tvData.byMonth || {};
+      const mMap = Object.create(null);
+      for (const mo of mList) if (mo && mo.month) mMap[mo.month] = mo.label || mo.month;
+      for (const mk of Object.keys(byM)) if (!mMap[mk]) mMap[mk] = byM[mk].label || mk;
+      const keys = Object.keys(mMap).filter(mk => !monthKey || mk <= monthKey).sort();
+      const tail = keys.slice(-10);
+      for (const mk of tail) {
+        const obj = byM[mk] || null;
+        const mm = mk.split('-')[1] || '';
+        slots.push({
+          short: shortMon[mm] || mk,
+          fullLabel: mMap[mk],
+          valK: obj ? obj.reachSumK : null,
+          complete: obj ? !!obj.complete : false,
+          daysCount: obj ? obj.daysCount : 0,
+          avgDailyK: obj ? obj.avgDailyK : null,
+          deltaPct: obj ? obj.reachDeltaPct : null,
+          evCount: (tvData.eventsByMonth && tvData.eventsByMonth[mk] && tvData.eventsByMonth[mk].count) || 0,
+          evReachK: (tvData.eventsByMonth && tvData.eventsByMonth[mk] && tvData.eventsByMonth[mk].reachSumK) || null
+        });
+      }
+    } else {
+      const wList = (weeksData && weeksData.weeks) || [];
+      let wi = weekEnd ? wList.findIndex(x => x.end === weekEnd) : -1;
+      if (wi < 0) wi = wList.length - 1;
+      const tail = wList.slice(Math.max(0, wi - 7), wi + 1);
+      const byW = tvData.byWeek || {};
+      for (const wk of tail) {
+        const obj = byW[wk.end] || null;
+        slots.push({
+          short: (wk.sheet || '').slice(0, 5),
+          fullLabel: wk.sheet || wk.end,
+          valK: obj ? obj.reachSumK : null,
+          complete: obj ? !!obj.complete : false,
+          daysCount: obj ? obj.daysCount : 0,
+          avgDailyK: obj ? obj.avgDailyK : null,
+          deltaPct: obj ? obj.reachDeltaPct : null,
+          evCount: (tvData.eventsByWeek && tvData.eventsByWeek[wk.end] && tvData.eventsByWeek[wk.end].count) || 0,
+          evReachK: (tvData.eventsByWeek && tvData.eventsByWeek[wk.end] && tvData.eventsByWeek[wk.end].reachSumK) || null
+        });
+      }
+    }
+
+    if (!slots.length) return { svg: '', count: 0 };
+
+    let maxV = 0;
+    for (const s of slots) {
+      if (isNum(s.valK) && s.valK > maxV) maxV = s.valK;
+    }
+    const stepBase = isWeek ? 50 : 200;
+    const yMax = Math.max(stepBase, Math.ceil((maxV > 0 ? maxV * 1.15 : stepBase) / stepBase) * stepBase);
+
+    const W = 980;
+    const H = 136;
+    const padL = 56;
+    const padR = 16;
+    const padT = 16;
+    const padB = 26;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const yAt = v => padT + plotH - (Math.max(0, v) / yMax) * plotH;
+
+    const gridSvg = [0, 0.5, 1].map(frac => {
+      const val = yMax * frac;
+      const y = yAt(val).toFixed(1);
+      const lbl = frac === 0 ? '0' : (Math.round(val) + ' т.');
+      return '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="var(--grid)" stroke-width="1"/>' +
+        '<text x="' + (padL - 6) + '" y="' + (+y + 3.5) + '" text-anchor="end" font-size="10" fill="var(--muted)">' + f.esc(lbl) + '</text>';
+    }).join('');
+
+    const n = slots.length;
+    const gap = n > 7 ? 12 : 18;
+    const barW = Math.min(72, Math.max(18, (plotW - gap * (n - 1)) / n));
+    const totalUsed = n * barW + (n - 1) * gap;
+    const startX = padL + Math.max(0, (plotW - totalUsed) / 2);
+
+    const barsSvg = slots.map((s, idx) => {
+      const x = startX + idx * (barW + gap);
+      const cx = (x + barW / 2).toFixed(1);
+      const xLbl = '<text x="' + cx + '" y="' + (H - 6) + '" text-anchor="middle" font-size="10" font-weight="600" fill="var(--muted)">' + f.esc(s.short) + '</text>';
+
+      if (isNum(s.valK)) {
+        const y = yAt(s.valK);
+        const h = Math.max(3, padT + plotH - y);
+        const fillCol = s.complete ? '#0f766e' : 'var(--neg)';
+        const valLbl = f.dec(s.valK, 1) + (s.complete ? '' : '✱');
+        const tip = 'ТВ (Медиа Хилс) · ' + f.esc(s.fullLabel) +
+          '<br>Сумма суточных охватов: <b>' + f.dec(s.valK, 1) + ' тыс. чел.</b>' +
+          (isNum(s.avgDailyK) ? '<br>Ср./день: ' + f.dec(s.avgDailyK, 1) + ' тыс. (' + s.daysCount + ' дн.)' : '') +
+          (isNum(s.deltaPct) ? '<br>К пред. периоду: ' + f.deltaPct(s.deltaPct, 1) : '') +
+          (s.evCount ? '<br>Спецтрансляции (' + s.evCount + '): ' + f.dec(s.evReachK, 1) + ' тыс.' : '');
+        return '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3.5" fill="' + fillCol + '" data-tip="' + f.esc(tip) + '" style="cursor:pointer"/>' +
+          '<text x="' + cx + '" y="' + (y - 4).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="' + fillCol + '">' + f.esc(valLbl) + '</text>' +
+          xLbl;
+      }
+
+      const slotH = 22;
+      const slotY = padT + plotH - slotH;
+      const tipNa = 'ТВ · ' + f.esc(s.fullLabel) + '<br>Посуточный охват не загружен (н/д)' +
+        (s.evCount ? '<br>Трансляции (' + s.evCount + ' эф.): ' + f.dec(s.evReachK, 1) + ' тыс.' : '');
+      return '<rect x="' + x.toFixed(1) + '" y="' + slotY.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + slotH + '" rx="3.5" fill="var(--surface-2, var(--surface))" stroke="var(--line)" stroke-dasharray="3 2" stroke-width="1" data-tip="' + f.esc(tipNa) + '" style="cursor:pointer"/>' +
+        '<text x="' + cx + '" y="' + (slotY + 14).toFixed(1) + '" text-anchor="middle" font-size="9" font-weight="600" fill="var(--muted)" style="pointer-events:none">н/д</text>' +
+        xLbl;
+    }).join('');
+
+    return {
+      count: slots.length,
+      svg: '<svg class="ov-bottom-svg" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Динамика телесмотрения по периодам">' +
+        gridSvg + barsSvg +
+      '</svg>'
+    };
+  }
+
   /* ---------- Drill-Down Drawers (kept intact for deep-links) ---------- */
   function openSiteDrawer(siteId, state, data) {
     const f = YMApp.fmt;
@@ -775,7 +1023,7 @@
         '<div class="ov-q-head"><span>Качество веб-трафика</span><span>' + (item.group === 'regional' ? 'Окружное СМИ' : 'Муниципальное СМИ') + '</span></div>' +
         '<div class="ov-q-grid">' +
           '<div class="ov-q-item" data-tip="Визиты из ЯНАО ÷ Визиты сайта × 100%"><div class="ov-q-lbl">Доля ЯНАО <span class="' + f.deltaCls(q.ynaoShareDeltaPp, 1) + '">' + f.deltaPp(q.ynaoShareDeltaPp, 1) + '</span></div><div class="ov-q-val">' + f.pct(q.ynaoSharePct, 1) + '</div><div class="ov-q-sub">пред. ' + f.pct(q.prevYnaoSharePct, 1) + ' · ' + f.exactNum(item.visitsYnao) + ' виз.</div></div>' +
-          '<div class="ov-q-item" data-tip="(Визиты сайт+Дзен − Визиты сайта) ÷ Визиты сайт+Дзен × 100%"><div class="ov-q-lbl">Завис. от Дзена <span class="' + f.deltaCls(q.dzenDependencyDeltaPp, 1) + '">' + f.deltaPp(q.dzenDependencyDeltaPp, 1) + '</span></div><div class="ov-q-val">' + f.pct(q.dzenDependencyPct, 1) + '</div><div class="ov-q-sub">пред. ' + f.pct(q.prevDzenDependencyPct, 1) + ' · гл. ' + f.dec(item.depth, 2) + '</div></div>' +
+          '<div class="ov-q-item" data-tip="(Визиты сайт+Дзен − Визиты сайта) ÷ Визиты сайт+Дзен × 100%"><div class="ov-q-lbl">Завис. от Дзена <span class="' + f.deltaCls(q.dzenDependencyDeltaPp, 1, true) + '">' + f.deltaPp(q.dzenDependencyDeltaPp, 1) + '</span></div><div class="ov-q-val">' + f.pct(q.dzenDependencyPct, 1) + '</div><div class="ov-q-sub">пред. ' + f.pct(q.prevDzenDependencyPct, 1) + ' · гл. ' + f.dec(item.depth, 2) + '</div></div>' +
           '<div class="ov-q-item" data-tip="Визиты сайта × (1 − Отказы)"><div class="ov-q-lbl">Вовлеч. визиты <span class="' + f.deltaCls(q.engagedVisitsDeltaPct, 1) + '">' + f.deltaPct(q.engagedVisitsDeltaPct, 1) + '</span></div><div class="ov-q-val">' + f.exactNum(q.engagedVisits) + '</div><div class="ov-q-sub">пред. ' + f.exactNum(q.prevEngagedVisits) + ' · отк. ' + f.pct(item.bouncePct, 2) + '</div></div>' +
         '</div>' +
       '</div>' +
@@ -865,6 +1113,43 @@
     if (goBtn) goBtn.addEventListener('click', () => YMApp.setState({ tab: 'citation', card: 'cit:' + item.id }));
   }
 
+  function openTvEventDrawer(evId, data) {
+    const f = YMApp.fmt;
+    const tv = data && data.tv;
+    const ev = tv && (tv.events || []).find(x => x.id === evId);
+    if (!ev) return;
+
+    const citiesHtml = ev.byCityK
+      ? TV_CITY_META.map(cm => {
+          const val = ev.byCityK[cm.id];
+          const share = ev.reachK > 0 && isNum(val) ? (val / ev.reachK) * 100 : null;
+          return '<div class="d-row">' +
+            '<span><span class="ov-dot" style="background:' + cm.color + ';margin-right:6px"></span>' + f.esc(cm.name) + '</span>' +
+            '<span class="tnum"><b>' + f.dec(val, 3) + ' тыс.</b> <small style="color:var(--muted)">(' + f.pct(share, 1) + ')</small></span>' +
+          '</div>';
+        }).join('')
+      : '<div class="d-row"><span class="na">Разбивка по территориям для данной трансляции в выгрузке отсутствует</span></div>';
+
+    const body =
+      '<div class="d-grid">' +
+        '<div class="d-stat"><div class="lbl">Охват (4+, ≥20 сек.)</div><div class="val">' + f.dec(ev.reachK, 3) + ' тыс.</div><div class="na">АО «Медиа Хилс»</div></div>' +
+        '<div class="d-stat"><div class="lbl">Дата эфира</div><div class="val" style="font-size:15px">' + f.esc(ev.date.split('-').reverse().join('.')) + '</div><div class="na">' + f.esc(ev.timeSlot || 'н/д') + '</div></div>' +
+        '<div class="d-stat"><div class="lbl">Хронометраж</div><div class="val" style="font-size:15px">' + f.esc(ev.duration || 'н/д') + '</div><div class="na">Ямал-Медиа (ТВ)</div></div>' +
+      '</div>' +
+      '<div><strong>Охват по 6 территориям ЯНАО (тыс. чел.)</strong></div>' +
+      '<div class="d-list">' + citiesHtml + '</div>' +
+      '<div class="d-actions">' +
+        '<button type="button" class="btn-secondary" id="dCloseBtn">Закрыть</button>' +
+        '<button type="button" class="btn-primary" id="dGoTv">Открыть во вкладке «Телевидение» →</button>' +
+      '</div>';
+
+    YMApp.openDrawer(ev.title, 'Эфирная трансляция · АО «Медиа Хилс»', body, { cardId: 'tvev:' + ev.id });
+    const cBtn = document.getElementById('dCloseBtn');
+    const goBtn = document.getElementById('dGoTv');
+    if (cBtn) cBtn.addEventListener('click', () => YMApp.closeDrawer());
+    if (goBtn) goBtn.addEventListener('click', () => YMApp.setState({ tab: 'tv', card: 'tvev:' + ev.id }));
+  }
+
   /* ---------- Lifecycle ---------- */
   function mount(el) {
     containerEl = el;
@@ -880,16 +1165,19 @@
     const soc = isWeek ? computeSocialWeek(data.weeks, selWeek) : computeSocialMonth(data.months, selMonth);
     const web = computeWebsites(data.websites, state.mode, selMonth, selWeek);
     const cit = computeCitation(data.citation, state.mode, selMonth, selWeek);
+    const tv = computeTv(data.tv, state.mode, selMonth, selWeek);
 
     const citByMonthKeys = Object.keys((data.citation && data.citation.byMonth) || {});
     const hasCitBottom = isWeek ? (cit.available && cit.hasTrend) : (citByMonthKeys.length > 0);
+    const hasTvBottom = !!(data.tv && (Object.keys(data.tv.byMonth || {}).length || Object.keys(data.tv.byWeek || {}).length));
+    const hasTvDonut = tv.cityList && tv.cityList.length > 0;
+    const hasTvMidEvents = tv.eventsAvailable && tv.eventsList && tv.eventsList.length > 0;
 
-    if (!cit.available) {
-      if (midBarMode === 'citIc') midBarMode = 'webViews';
-    }
-    if (!hasCitBottom && bottomMode === 'citTime') {
-      bottomMode = 'socialTime';
-    }
+    if (!cit.available && midBarMode === 'citIc') midBarMode = 'webViews';
+    if (!hasTvMidEvents && midBarMode === 'tvEvents') midBarMode = 'webViews';
+    if (!hasTvDonut && donutMode === 'tvCities') donutMode = 'social';
+    if (!hasCitBottom && bottomMode === 'citTime') bottomMode = 'socialTime';
+    if (!hasTvBottom && bottomMode === 'tvTime') bottomMode = 'socialTime';
 
     /* Titlebar (Power BI top strip + brief assistant icon button on right) */
     const subtitleWeb = web.available
@@ -898,9 +1186,12 @@
     const subtitleCit = cit.available
       ? (cit.isMonth ? ('Цитируемость ' + cit.media.length + ' СМИ') : ('Цитируемость ✱ ' + cit.latestLabel))
       : ('Цитируемость: ' + (isWeek ? 'нет нед. отчёта' : 'нет мес. отчёта'));
+    const subtitleTv = tv.dailyAvailable
+      ? ('ТВ 6 терр.' + (tv.complete ? '' : ' ✱'))
+      : (tv.eventsAvailable ? ('ТВ: ' + tv.eventsCount + ' эфиров (посуточно по окт. ✱)') : 'ТВ: нет среза');
 
     const subtitleHtml = (isWeek ? ('Неделя <b>' + f.esc(soc.periodLabel) + '</b>') : ('Месяц <b>' + f.esc(soc.periodLabel) + '</b>')) +
-      ' · Соцсети ' + soc.pairCount + ' пл. · ' + f.esc(subtitleWeb) + ' · ' + f.esc(subtitleCit);
+      ' · Соцсети ' + soc.pairCount + ' пл. · ' + f.esc(subtitleWeb) + ' · ' + f.esc(subtitleCit) + ' · ' + f.esc(subtitleTv);
 
     const titlebarHtml =
       '<div class="ov-titlebar">' +
@@ -1013,8 +1304,88 @@
       ? 'нет базы'
       : ('LFL к ' + (prevMonthShort[String(soc.prevLabel || '').split(' ')[0].toLowerCase()] || String(soc.prevLabel || '').split(' ')[0].toLowerCase()));
 
-    const kpi6Html =
-      '<div class="ov-kpi6">' +
+    let tvReachCardHtml = '';
+    let tvSecondCardHtml = '';
+    if (tv.dailyAvailable) {
+      const q3 = tv.quarters && tv.quarters.Q3;
+      const topCity = tv.cityList && tv.cityList[0];
+      const secondCity = tv.cityList && tv.cityList[1];
+      const tvTip = 'Телевидение (АО «Медиа Хилс», 4+, ≥20 сек.):<br>Сумма суточных охватов (KPI): <b>' + f.dec(tv.reachSumK, 1) + ' тыс. чел.</b>' +
+        (isNum(tv.reachDeltaPct) ? ' (' + f.deltaPct(tv.reachDeltaPct, 1) + ')' : '') +
+        '<br>Среднесуточный охват: ' + f.dec(tv.avgDailyK, 1) + ' тыс. чел.' +
+        (tv.peakDay ? ('<br>Пиковый день: ' + tv.peakDay.date.split('-').reverse().join('.') + ' (' + f.dec(tv.peakDay.totalK, 1) + ' тыс.)') : '') +
+        (q3 ? ('<br>III кв. 2026: ' + f.dec(q3.reachSumK, 1) + ' тыс.') : '');
+      const tvBadge = tv.complete ? '<span class="tr-pill">6 терр.</span>' : '<span class="flag">✱ ' + (tv.peakDay ? 'неполн.' : 'часть') + '</span>';
+      const tvDelta = isNum(tv.reachDeltaPct)
+        ? '<b class="' + f.deltaCls(tv.reachDeltaPct, 1) + '">' + f.deltaPct(tv.reachDeltaPct, 1) + '</b>'
+        : '';
+
+      tvReachCardHtml =
+        '<div class="ov-kpi-card" data-go="tv" data-tip="' + f.esc(tvTip) + '">' +
+          '<div class="ov-kpi-card-top"><span>ТВ · Охват KPI</span>' + tvBadge + '</div>' +
+          '<div class="ov-kpi-card-val">' + f.dec(tv.reachSumK, 1) + ' <small style="font-size:12px;font-weight:700;color:var(--muted)">тыс.</small></div>' +
+          '<div class="ov-kpi-card-foot is-tv">' + tvDelta + '<span>Ср./день: ' + f.dec(tv.avgDailyK, 1) + ' тыс.</span></div>' +
+        '</div>';
+
+      if (tv.eventsAvailable) {
+        const evTip = 'Спецтрансляции ТВ за период: ' + tv.eventsCount + ' эфиров на сумму ' + f.dec(tv.eventsReachK, 1) + ' тыс. чел.<br>' +
+          tv.eventsList.slice(0, 3).map(e => f.esc(e.title.slice(0, 42)) + ': ' + f.dec(e.reachK, 1) + ' тыс.').join('<br>');
+        tvSecondCardHtml =
+          '<div class="ov-kpi-card" data-go="tv" data-tip="' + f.esc(evTip) + '">' +
+            '<div class="ov-kpi-card-top"><span>ТВ · Спецтрансляции</span><span class="tr-pill">' + tv.eventsCount + ' эф.</span></div>' +
+            '<div class="ov-kpi-card-val">' + f.dec(tv.eventsReachK, 1) + ' <small style="font-size:12px;font-weight:700;color:var(--muted)">тыс.</small></div>' +
+            '<div class="ov-kpi-card-foot is-tv-ev"><span>' + (topCity ? (f.esc(topCity.short) + ' ' + f.pct(topCity.share, 1) + ' · Вых. ' + f.deltaPct(tv.weekendBoostPct, 1)) : 'Эфиры ТВ') + '</span></div>' +
+          '</div>';
+      } else {
+        const geoTip = tv.cityList.map(c => f.esc(c.name) + ': ' + f.dec(c.valK, 1) + ' тыс. (' + f.pct(c.share, 1) + ')').join('<br>');
+        tvSecondCardHtml =
+          '<div class="ov-kpi-card" data-go="tv" data-tip="' + f.esc(geoTip) + '">' +
+            '<div class="ov-kpi-card-top"><span>ТВ · География 4+</span><span class="tr-pill">' + (tv.peakDay ? ('пик ' + f.dec(tv.peakDay.totalK, 1) + ' т.') : 'ЯНАО') + '</span></div>' +
+            '<div class="ov-kpi-card-val">' + (topCity ? (f.pct(topCity.share, 1) + ' <small style="font-size:12px;font-weight:700;color:var(--muted)">' + f.esc(topCity.short) + '</small>') : '<span class="na">н/д</span>') + '</div>' +
+            '<div class="ov-kpi-card-foot is-tv-ev"><span>' + (secondCity ? (f.esc(secondCity.short) + ' ' + f.pct(secondCity.share, 1)) : '') + (isNum(tv.weekendBoostPct) ? (' · Вых. ' + f.deltaPct(tv.weekendBoostPct, 1)) : '') + '</span></div>' +
+          '</div>';
+      }
+    } else {
+      const refHint = isWeek
+        ? (tv.latestWeekReachK ? ('19–25.10: ' + f.dec(tv.latestWeekReachK, 1) + ' т.') : 'по окт. ✱')
+        : (tv.latestMonthReachK ? ('окт. ' + f.dec(tv.latestMonthReachK, 1) + ' т.') : 'по окт. ✱');
+      const noDailyTip = 'За выбранный период посуточный отчёт АО «Медиа Хилс» ещё не поступил (доступно 01.01–31.10.2026). Последний полный срез: ' +
+        (isWeek ? (tv.latestWeekLabel + ' — ' + f.dec(tv.latestWeekReachK, 1) + ' тыс.') : (tv.latestMonthLabel + ' — ' + f.dec(tv.latestMonthReachK, 1) + ' тыс.'));
+
+      tvReachCardHtml =
+        '<div class="ov-kpi-card" data-go="tv" data-tip="' + f.esc(noDailyTip) + '">' +
+          '<div class="ov-kpi-card-top"><span>ТВ · Охват KPI</span><span class="flag">✱ ' + f.esc(refHint) + '</span></div>' +
+          '<div class="ov-kpi-card-val"><span class="na">н/д</span></div>' +
+          '<div class="ov-kpi-card-foot is-tv"><span>Посуточный срез по 31.10 →</span></div>' +
+        '</div>';
+
+      if (tv.eventsAvailable) {
+        const topEv = tv.eventsList.slice().sort((a, b) => (b.reachK || 0) - (a.reachK || 0))[0];
+        const snowSum = tv.eventsList.filter(e => e.category === 'snow').reduce((s, e) => s + (e.reachK || 0), 0);
+        const topCityEv = tv.cityList && tv.cityList[0];
+        const evTip = 'Эфирные трансляции за выбранный период (' + tv.eventsCount + ' эфиров, АО «Медиа Хилс»):<br>' +
+          tv.eventsList.map(e => f.esc(e.date.split('-').reverse().join('.')) + ' — ' + f.esc(e.title.slice(0, 44)) + ': <b>' + f.dec(e.reachK, 3) + ' тыс.</b>').join('<br>');
+        const footTxt = snowSum > 0
+          ? ('Снежка ' + f.dec(snowSum, 1) + ' тыс.' + (topCityEv ? (' · ' + f.esc(topCityEv.short) + ' ' + f.pct(topCityEv.share, 1)) : ''))
+          : (topEv ? (f.esc(topEv.date.split('-').reverse().join('.').slice(0, 5)) + ' · ' + (topCityEv ? (f.esc(topCityEv.short) + ' ' + f.pct(topCityEv.share, 1)) : f.esc(topEv.timeSlot))) : 'Трансляции ТВ');
+        tvSecondCardHtml =
+          '<div class="ov-kpi-card" data-go="tv" data-tip="' + f.esc(evTip) + '">' +
+            '<div class="ov-kpi-card-top"><span>ТВ · Спецтрансляции</span><span class="tr-pill">' + tv.eventsCount + (tv.eventsCount === 1 ? ' эфир' : (tv.eventsCount < 5 ? ' эфира' : ' эфиров')) + '</span></div>' +
+            '<div class="ov-kpi-card-val">' + f.dec(tv.eventsReachK, 1) + ' <small style="font-size:12px;font-weight:700;color:var(--muted)">тыс.</small></div>' +
+            '<div class="ov-kpi-card-foot is-tv-ev"><span>' + footTxt + '</span></div>' +
+          '</div>';
+      } else {
+        tvSecondCardHtml =
+          '<div class="ov-kpi-card" data-go="tv" data-tip="Спецтрансляции и выборка программ в разделе «Телевидение»">' +
+            '<div class="ov-kpi-card-top"><span>ТВ · Спецтрансляции</span><span class="tr-pill">Медиа Хилс</span></div>' +
+            '<div class="ov-kpi-card-val"><span class="na">н/д</span></div>' +
+            '<div class="ov-kpi-card-foot is-tv-ev"><span>Нет эфиров в периоде →</span></div>' +
+          '</div>';
+      }
+    }
+
+    const kpi8Html =
+      '<div class="ov-kpi8">' +
         '<div class="ov-kpi-col">' +
           '<div class="ov-kpi-card" data-go="social" data-tip="' + f.esc(socViewsTip) + '">' +
             '<div class="ov-kpi-card-top"><span>Соцсети · Просмотры</span><span class="tr-pill">' + soc.pairCount + ' пл.</span></div>' +
@@ -1035,24 +1406,46 @@
           citLeaderCardHtml +
           citCitesCardHtml +
         '</div>' +
+        '<div class="ov-kpi-col">' +
+          tvReachCardHtml +
+          tvSecondCardHtml +
+        '</div>' +
       '</div>';
 
-    /* Row 2: Donut (4 Social Platforms) + Flagships Horizontal Bars */
-    const legendHtml = soc.platforms.map(p =>
-      '<div class="ov-legend-row" data-tip="' + f.esc(p.name) + ': ' + f.exactNum(p.views) + ' просм. (' + f.pct(p.share, 1) + ')">' +
+    /* Row 2: Donut (Social 4 Platforms OR TV 6 Cities) + Flagships Horizontal Bars */
+    const showTvDonut = donutMode === 'tvCities' && hasTvDonut;
+    const donutItems = showTvDonut
+      ? tv.cityList.map(c => ({ id: c.id, name: c.name, val: c.valK, share: c.share, color: c.color }))
+      : soc.platforms.map(p => ({ id: p.id, name: p.name, val: p.views, share: p.share, color: p.color }));
+    const donutTotal = showTvDonut ? (tv.cityTotalK || 0) : (soc.views.cur || 0);
+
+    const legendHtml = donutItems.map(p => {
+      const valTxt = showTvDonut ? (f.dec(p.val, 1) + ' т.') : f.shortNum(p.val);
+      const tipTxt = showTvDonut
+        ? (f.esc(p.name) + ': ' + f.dec(p.val, 3) + ' тыс. чел. (' + f.pct(p.share, 1) + ')')
+        : (f.esc(p.name) + ': ' + f.exactNum(p.val) + ' просм. (' + f.pct(p.share, 1) + ')');
+      return '<div class="ov-legend-row" data-tip="' + tipTxt + '">' +
         '<span class="ov-legend-name"><span class="ov-dot" style="background:' + p.color + '"></span>' + f.esc(p.name) + '</span>' +
-        '<span class="ov-legend-val">' + f.shortNum(p.views) + '<small>' + f.pct(p.share, 1) + '</small></span>' +
-      '</div>'
-    ).join('');
+        '<span class="ov-legend-val">' + valTxt + '<small>' + f.pct(p.share, 1) + '</small></span>' +
+      '</div>';
+    }).join('');
 
     const leftPanelHtml =
       '<section class="ov-panel">' +
         '<div class="ov-panel-head">' +
-          '<div class="ov-panel-title"><h2>Соцсети по площадкам</h2><span class="ov-panel-sub">' + soc.pairCount + ' пл.</span></div>' +
-          '<button type="button" class="ov-link" data-go="social">В раздел →</button>' +
+          '<div class="ov-panel-title"><h2>' + (showTvDonut ? 'ТВ по городам ЯНАО' : 'Соцсети по площадкам') + '</h2><span class="ov-panel-sub">' + (showTvDonut ? f.esc(tv.citySourceTag || '6 терр.') : (soc.pairCount + ' пл.')) + '</span></div>' +
+          '<div style="display:flex;align-items:center;gap:6px">' +
+            (hasTvDonut
+              ? '<div class="ov-seg" role="group" aria-label="Срез диаграммы">' +
+                  '<button type="button" data-donut="social" aria-pressed="' + (!showTvDonut ? 'true' : 'false') + '">Соцсети</button>' +
+                  '<button type="button" data-donut="tvCities" aria-pressed="' + (showTvDonut ? 'true' : 'false') + '">ТВ · гео</button>' +
+                '</div>'
+              : '') +
+            '<button type="button" class="ov-link" data-go="' + (showTvDonut ? 'tv' : 'social') + '">В раздел →</button>' +
+          '</div>' +
         '</div>' +
         '<div class="ov-donut-wrap">' +
-          buildSocialDonutSvg(soc.platforms, soc.views.cur || 0) +
+          buildDonutSvg(donutItems, donutTotal, showTvDonut ? 'тыс. чел.' : 'просмотров', showTvDonut, showTvDonut ? 'География телесмотрения' : 'Доли соцсетей') +
           '<div class="ov-donut-legend">' + legendHtml + '</div>' +
         '</div>' +
       '</section>';
@@ -1061,7 +1454,62 @@
     let barRows = [];
     let barTitle = 'Топ-5 сайтов: просмотры';
     let barGo = 'websites';
-    if (midBarMode === 'citIc' && cit.available) {
+    if (midBarMode === 'tvEvents' && hasTvMidEvents) {
+      barTitle = 'Топ-5 эфиров ТВ (' + tv.eventsCount + ' за период)';
+      barGo = 'tv';
+      const fmtTvTeam = raw => {
+        const clean = String(raw || '').trim();
+        if (/^ФАКЕЛ(\s+ЯМАЛ)?$/i.test(clean)) return 'Факел';
+        if (clean && clean === clean.toUpperCase()) {
+          return clean.toLowerCase().replace(/(^|[\s\-\/«"])([a-zа-яё])/g, (_, sep, ch) => sep + ch.toUpperCase());
+        }
+        return clean;
+      };
+      const compactTvEventTitle = e => {
+        const t = String((e && e.title) || '').trim();
+        if ((e && e.category === 'snow') || /Волейбол на снегу/i.test(t)) {
+          let stage = (e && e.timeSlot) || 'эфир';
+          if (/Финал/i.test(t)) stage = 'финалы';
+          else if (/Полуфинал/i.test(t)) stage = '1/2 и малые';
+          else if (/Группов/i.test(t)) stage = 'группа';
+          else if (/Квалифик/i.test(t)) stage = 'квалиф.';
+          return 'Снежка · ' + stage;
+        }
+        const teams = [];
+        const re = /["«]([^"»]+)["»]/g;
+        let m;
+        while ((m = re.exec(t)) !== null) {
+          if (m[1]) teams.push(m[1].trim());
+        }
+        if (teams.length >= 2) {
+          return fmtTvTeam(teams[0]) + ' — ' + fmtTvTeam(teams[1]);
+        }
+        return t
+          .replace(/^Прямая трансляция\.\s*/i, '')
+          .replace(/^РОЛЬФ\s+Суперлига\.[^"«]+/i, '')
+          .replace(/^Рольф\.\s*Суперлига\.[^"«]+/i, '')
+          .replace(/^Волейбол\.\s*Чемпионат России\.[^"«]+/i, '')
+          .replace(/^Футзал\.[^"«]+/i, '')
+          .trim() || t;
+      };
+      const topEvs = tv.eventsList.slice().sort((a, b) => (b.reachK || 0) - (a.reachK || 0)).slice(0, 5);
+      const maxRk = Math.max(1e-6, ...topEvs.map(e => e.reachK || 0));
+      barRows = topEvs.map(e => {
+        const val = e.reachK || 0;
+        const shortName = compactTvEventTitle(e);
+        return {
+          id: e.id,
+          cardType: 'tvev',
+          name: shortName,
+          widthPct: Math.max(3, (val / maxRk) * 100),
+          color: e.category === 'snow' ? '#0f766e' : 'var(--accent)',
+          valText: f.dec(val, 1) + ' тыс.',
+          deltaText: e.date.split('-').reverse().join('.').slice(0, 5),
+          deltaCls: 'flat',
+          tip: f.esc(e.title) + '<br>' + f.esc(e.date.split('-').reverse().join('.')) + ' · ' + f.esc(e.timeSlot || '') + '<br>Охват: <b>' + f.dec(val, 3) + ' тыс. чел.</b> · клик для городов'
+        };
+      });
+    } else if (midBarMode === 'citIc' && cit.available) {
       barTitle = 'Индекс ИЦ (3 СМИ' + (cit.isMonth ? '' : ' ✱') + ')';
       barGo = 'citation';
       const maxIc = Math.max(1e-6, ...cit.media.map(m => (m.latest && isNum(m.latest.ic)) ? m.latest.ic : 0));
@@ -1106,7 +1554,7 @@
           color,
           valText: f.pct(val, 1),
           deltaText: isNum(dPp) ? f.deltaPp(dPp, 1) : (isYnao ? f.shortNum(s.visitsYnao) + ' виз.' : ('отк. ' + f.pct(s.bouncePct, 1))),
-          deltaCls: isNum(dPp) ? f.deltaCls(dPp, 1) : 'flat',
+          deltaCls: isNum(dPp) ? f.deltaCls(dPp, 1, !isYnao) : 'flat',
           tip: f.esc(s.name) + ' · Доля ЯНАО: ' + f.pct(s.quality.ynaoSharePct, 1) + ' · Дзен: ' + f.pct(s.quality.dzenDependencyPct, 1) + ' · клик для карточки'
         };
       });
@@ -1128,13 +1576,14 @@
     }
 
     const barsHtml = barRows.length
-      ? barRows.map(r =>
-          '<div class="ov-pro-row" data-' + (r.cardType === 'cit' ? 'cit-card' : 'site-card') + '="' + f.esc(r.id) + '" data-tip="' + f.esc(r.tip) + '">' +
+      ? barRows.map(r => {
+          const cardAttr = r.cardType === 'cit' ? 'data-cit-card' : (r.cardType === 'tvev' ? 'data-tvev-card' : 'data-site-card');
+          return '<div class="ov-pro-row" ' + cardAttr + '="' + f.esc(r.id) + '" data-tip="' + f.esc(r.tip) + '">' +
             '<div class="ov-pro-lbl"><span class="ov-dot" style="background:' + r.color + '"></span><span>' + f.esc(r.name) + '</span></div>' +
             '<div class="ov-pro-track"><div class="ov-pro-fill" style="width:' + r.widthPct.toFixed(1) + '%;background:' + r.color + '"></div></div>' +
             '<div class="ov-pro-num">' + r.valText + '<small class="' + r.deltaCls + '">' + r.deltaText + '</small></div>' +
-          '</div>'
-        ).join('')
+          '</div>';
+        }).join('')
       : '<div class="na" style="padding:18px 8px;text-align:center">Отчёт по сайтам за выбранный период не приложен.</div>';
 
     const rightPanelHtml =
@@ -1147,6 +1596,7 @@
               '<button type="button" data-midbar="ynaoShare" aria-pressed="' + (midBarMode === 'ynaoShare' ? 'true' : 'false') + '">ЯНАО %</button>' +
               '<button type="button" data-midbar="dzenDep" aria-pressed="' + (midBarMode === 'dzenDep' ? 'true' : 'false') + '">Дзен %</button>' +
               (cit.available ? '<button type="button" data-midbar="citIc" aria-pressed="' + (midBarMode === 'citIc' ? 'true' : 'false') + '">ИЦ' + (cit.isMonth ? '' : ' ✱') + '</button>' : '') +
+              (hasTvMidEvents ? '<button type="button" data-midbar="tvEvents" aria-pressed="' + (midBarMode === 'tvEvents' ? 'true' : 'false') + '">ТВ эфиры</button>' : '') +
             '</div>' +
             '<button type="button" class="ov-link" data-go="' + barGo + '">В раздел →</button>' +
           '</div>' +
@@ -1156,47 +1606,58 @@
 
     /* Row 3: Full-width Bottom Time-Series Chart */
     const showCitBottom = bottomMode === 'citTime' && hasCitBottom;
+    const showTvBottom = bottomMode === 'tvTime' && hasTvBottom;
     const citMonthlyMeta = (!isWeek && showCitBottom) ? buildCitationMonthlyBarsSvg(data.months, data.citation, selMonth) : null;
-    const bottomChartHtml = showCitBottom
-      ? (isWeek ? buildCitationTimeSvg(cit) : (citMonthlyMeta && citMonthlyMeta.svg) || '')
-      : buildSocialGroupedBarsSvg(soc);
+    const tvBottomMeta = showTvBottom ? buildTvBottomBarsSvg(data.months, data.weeks, data.tv, state.mode, selMonth, selWeek) : null;
 
-    const bottomLegend = showCitBottom
-      ? (isWeek
-          ? 'Ед.: индекс цитируемости (Медиалогия) · ✱ недельные ИЦ не суммируются'
-          : 'Ед.: индекс цитируемости (Медиалогия, шкала от 0) · н/д — месячный отчёт не загружен')
-      : 'Ед.: просмотры (шкала от 0) · ' + (isWeek ? ('до ' + soc.series.length + ' нед. по ' + soc.periodLabel) : ('динамика по ' + soc.periodLabel + ' (площадки)'));
+    const bottomChartHtml = showTvBottom
+      ? ((tvBottomMeta && tvBottomMeta.svg) || '')
+      : (showCitBottom
+          ? (isWeek ? buildCitationTimeSvg(cit) : (citMonthlyMeta && citMonthlyMeta.svg) || '')
+          : buildSocialGroupedBarsSvg(soc));
 
-    const bottomTitle = showCitBottom
-      ? (isWeek ? 'Динамика цитируемости (4 недели ноября)' : 'Динамика цитируемости по СМИ и месяцам')
-      : 'Динамика соцсетей по площадкам и периодам';
-    const bottomSub = showCitBottom
-      ? (isWeek ? '3 окружных СМИ' : ((citMonthlyMeta ? citMonthlyMeta.count : soc.series.length) + ' мес. · 3 окружных СМИ'))
-      : (soc.series.length + (isWeek ? ' нед.' : ' мес.'));
+    let bottomLegend = 'Ед.: просмотры (шкала от 0) · ' + (isWeek ? ('до ' + soc.series.length + ' нед. по ' + soc.periodLabel) : ('динамика по ' + soc.periodLabel + ' (площадки)'));
+    let bottomTitle = 'Динамика соцсетей по площадкам и периодам';
+    let bottomSub = soc.series.length + (isWeek ? ' нед.' : ' мес.');
+
+    if (showTvBottom) {
+      const qObj = tv.quarters || {};
+      const qStr = ['Q1', 'Q2', 'Q3'].filter(q => qObj[q]).map(q => q[1] + ' кв. ' + f.dec(qObj[q].reachSumK, 0) + ' т.').join(' · ');
+      bottomTitle = isWeek ? 'Динамика телесмотрения по неделям (KPI)' : 'Динамика телесмотрения по месяцам (KPI)';
+      bottomSub = (tvBottomMeta ? tvBottomMeta.count : 0) + (isWeek ? ' нед.' : ' мес.') + (qStr ? (' · ' + qStr) : '');
+      bottomLegend = 'Ед.: сумма суточных охватов АО «Медиа Хилс», тыс. чел. (4+, ≥20 сек., от 0) · н/д — посуточный срез не загружен';
+    } else if (showCitBottom) {
+      bottomTitle = isWeek ? 'Динамика цитируемости (4 недели ноября)' : 'Динамика цитируемости по СМИ и месяцам';
+      bottomSub = isWeek ? '3 окружных СМИ' : ((citMonthlyMeta ? citMonthlyMeta.count : soc.series.length) + ' мес. · 3 окружных СМИ');
+      bottomLegend = isWeek
+        ? 'Ед.: индекс цитируемости (Медиалогия) · ✱ недельные ИЦ не суммируются'
+        : 'Ед.: индекс цитируемости (Медиалогия, шкала от 0) · н/д — месячный отчёт не загружен';
+    }
 
     const bottomPanelHtml =
       '<section class="ov-panel">' +
         '<div class="ov-panel-head">' +
           '<div class="ov-panel-title">' +
             '<h2>' + bottomTitle + '</h2>' +
-            '<span class="ov-panel-sub">' + bottomSub + '</span>' +
+            '<span class="ov-panel-sub">' + f.esc(bottomSub) + '</span>' +
           '</div>' +
           '<div class="ov-seg" role="group" aria-label="Динамика">' +
-            '<button type="button" data-bottom="socialTime" aria-pressed="' + (!showCitBottom ? 'true' : 'false') + '">Соцсети (столбцы)</button>' +
+            '<button type="button" data-bottom="socialTime" aria-pressed="' + (!showCitBottom && !showTvBottom ? 'true' : 'false') + '">Соцсети (столбцы)</button>' +
             (hasCitBottom ? '<button type="button" data-bottom="citTime" aria-pressed="' + (showCitBottom ? 'true' : 'false') + '">Цитируемость (ИЦ)</button>' : '') +
+            (hasTvBottom ? '<button type="button" data-bottom="tvTime" aria-pressed="' + (showTvBottom ? 'true' : 'false') + '">Телевидение (KPI)</button>' : '') +
           '</div>' +
         '</div>' +
         bottomChartHtml +
         '<div class="ov-bottom-foot">' +
           '<span>' + bottomLegend + '</span>' +
-          '<span>Разнородные метрики (просмотры, визиты, ИЦ) не суммируются</span>' +
+          '<span>Разнородные метрики (просмотры, визиты, ИЦ, охват ТВ) не суммируются</span>' +
         '</div>' +
       '</section>';
 
     containerEl.innerHTML =
       '<div class="ov-shell">' +
         titlebarHtml +
-        kpi6Html +
+        kpi8Html +
         '<div class="ov-mid2">' + leftPanelHtml + rightPanelHtml + '</div>' +
         bottomPanelHtml +
       '</div>';
@@ -1211,6 +1672,14 @@
       el.addEventListener('click', evt => {
         evt.stopPropagation();
         YMApp.setState({ tab: el.dataset.go, card: null });
+      });
+    });
+
+    containerEl.querySelectorAll('button[data-donut]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        donutMode = btn.dataset.donut;
+        render(state, data);
+        YMApp.bindTips(containerEl);
       });
     });
 
@@ -1237,6 +1706,10 @@
     containerEl.querySelectorAll('[data-cit-card]').forEach(el => {
       el.addEventListener('click', () => openCitDrawer(el.dataset.citCard, state, data));
     });
+
+    containerEl.querySelectorAll('[data-tvev-card]').forEach(el => {
+      el.addEventListener('click', () => openTvEventDrawer(el.dataset.tvevCard, data));
+    });
   }
 
   function openCard(cardId, state, data) {
@@ -1245,6 +1718,8 @@
       openSiteDrawer(cardId.slice(5), state, data);
     } else if (cardId.startsWith('cit:')) {
       openCitDrawer(cardId.slice(4), state, data);
+    } else if (cardId.startsWith('tvev:')) {
+      openTvEventDrawer(cardId.slice(5), data);
     }
   }
 

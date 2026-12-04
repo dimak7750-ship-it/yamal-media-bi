@@ -4,6 +4,7 @@
 
   const VALID_SCOPES = ['all', 'regional', 'municipal'];
   const VALID_QSORTS = ['ynaoSharePct', 'dzenDependencyPct', 'engagedVisits'];
+  const VALID_ASORTS = ['views', 'date', 'name'];
   const VALID_TSORTS = [
     'name', 'viewsSite', 'visitsTotal', 'visitsSite', 'visitsYnao',
     'ynaoSharePct', 'dzenDependencyPct', 'engagedVisits',
@@ -284,7 +285,13 @@
     const rawCm = p.get('cm');
     const cm = VALID_CM.includes(rawCm) ? rawCm : 'ks';
 
-    return { scope, qsort, tsort, tdir, cm };
+    const rawAsort = p.get('asort');
+    const asort = VALID_ASORTS.includes(rawAsort) ? rawAsort : 'views';
+
+    const ahide = p.get('ahide') === '1' ? '1' : '0';
+    const amedia = p.get('amedia') || 'all';
+
+    return { scope, qsort, tsort, tdir, cm, asort, ahide, amedia };
   }
 
   function getRowSortVal(item, key) {
@@ -421,7 +428,7 @@
       '</div>' +
       '<div class="d-grid">' +
         '<div class="d-stat"><div class="lbl">Визиты из ЯНАО</div><div class="val">' + f.exactNum(item.visitsYnao) + '</div><div class="' + f.deltaCls(item.visitsYnaoDeltaPct, 1) + '">' + f.deltaPct(item.visitsYnaoDeltaPct, 1) + '</div></div>' +
-        '<div class="d-stat"><div class="lbl">Глубина / Отказы</div><div class="val">' + f.dec(item.depth, 2) + ' / ' + f.pct(item.bouncePct, 2) + '</div><div><span class="' + f.deltaCls(item.depthDeltaPct, 1) + '">' + f.deltaPct(item.depthDeltaPct, 1) + '</span> · <span class="' + f.deltaCls(item.bounceDeltaPp, 2) + '">' + f.deltaPp(item.bounceDeltaPp, 2) + '</span></div></div>' +
+        '<div class="d-stat"><div class="lbl">Глубина / Отказы</div><div class="val">' + f.dec(item.depth, 2) + ' / ' + f.pct(item.bouncePct, 2) + '</div><div><span class="' + f.deltaCls(item.depthDeltaPct, 1) + '">' + f.deltaPct(item.depthDeltaPct, 1) + '</span> · <span class="' + f.deltaCls(item.bounceDeltaPp, 2, true) + '">' + f.deltaPp(item.bounceDeltaPp, 2) + '</span></div></div>' +
         '<div class="d-stat"><div class="lbl">Материалы / хор. чит.</div><div class="val">' + f.exactNum(item.materialsTotal) + ' / ' + f.exactNum(item.wellReadCount) + '</div><div class="na">' + (item.wellReadThreshold ? f.esc(item.wellReadThreshold) : 'порог: н/д') + '</div></div>' +
       '</div>' +
       threshNoteHtml +
@@ -429,7 +436,7 @@
         '<div class="ov-q-head"><span>Качество веб-трафика</span><span>' + (item.group === 'regional' ? 'Окружное СМИ' : 'Муниципальное СМИ') + '</span></div>' +
         '<div class="ov-q-grid">' +
           '<div class="ov-q-item" data-tip="Визиты из ЯНАО ÷ Визиты сайта × 100%"><div class="ov-q-lbl">Доля ЯНАО <span class="' + f.deltaCls(q.ynaoShareDeltaPp, 1) + '">' + f.deltaPp(q.ynaoShareDeltaPp, 1) + '</span></div><div class="ov-q-val">' + f.pct(q.ynaoSharePct, 1) + '</div><div class="ov-q-sub">пред. ' + f.pct(q.prevYnaoSharePct, 1) + ' · ' + f.exactNum(item.visitsYnao) + ' виз.</div></div>' +
-          '<div class="ov-q-item" data-tip="(Визиты сайт+Дзен − Визиты сайта) ÷ Визиты сайт+Дзен × 100%"><div class="ov-q-lbl">Завис. от Дзена <span class="' + f.deltaCls(q.dzenDepDeltaPp, 1) + '">' + f.deltaPp(q.dzenDepDeltaPp, 1) + '</span></div><div class="ov-q-val">' + f.pct(q.dzenDependencyPct, 1) + '</div><div class="ov-q-sub">пред. ' + f.pct(q.prevDzenDependencyPct, 1) + ' · гл. ' + f.dec(item.depth, 2) + '</div></div>' +
+          '<div class="ov-q-item" data-tip="(Визиты сайт+Дзен − Визиты сайта) ÷ Визиты сайт+Дзен × 100%; снижение — плюс"><div class="ov-q-lbl">Завис. от Дзена <span class="' + f.deltaCls(q.dzenDepDeltaPp, 1, true) + '">' + f.deltaPp(q.dzenDepDeltaPp, 1) + '</span></div><div class="ov-q-val">' + f.pct(q.dzenDependencyPct, 1) + '</div><div class="ov-q-sub">пред. ' + f.pct(q.prevDzenDependencyPct, 1) + ' · гл. ' + f.dec(item.depth, 2) + '</div></div>' +
           '<div class="ov-q-item" data-tip="Визиты сайта × (1 − Отказы)"><div class="ov-q-lbl">Вовлеч. визиты <span class="' + f.deltaCls(q.engagedDeltaPct, 1) + '">' + f.deltaPct(q.engagedDeltaPct, 1) + '</span></div><div class="ov-q-val">' + f.exactNum(q.engagedVisits) + '</div><div class="ov-q-sub">пред. ' + f.exactNum(q.prevEngagedVisits) + ' · отк. ' + f.pct(item.bouncePct, 2) + '</div></div>' +
         '</div>' +
       '</div>' +
@@ -513,9 +520,32 @@
         return;
       }
 
+      const asortBtn = evt.target.closest('[data-ws-asort]');
+      if (asortBtn) {
+        openAcc.sources = true;
+        YMApp.setState({ patchParams: { asort: asortBtn.dataset.wsAsort } });
+        return;
+      }
+
+      const ahideBtn = evt.target.closest('[data-ws-ahide]');
+      if (ahideBtn) {
+        openAcc.sources = true;
+        const cur = getParams(lastState);
+        YMApp.setState({ patchParams: { ahide: cur.ahide === '1' ? null : '1' } });
+        return;
+      }
+
       const siteEl = evt.target.closest('[data-ws-site]');
       if (siteEl) {
         openSiteDrawer(siteEl.dataset.wsSite, lastState, lastData);
+      }
+    });
+
+    rootEl.addEventListener('change', evt => {
+      const sel = evt.target.closest('[data-ws-amedia]');
+      if (sel) {
+        openAcc.sources = true;
+        YMApp.setState({ patchParams: { amedia: sel.value === 'all' ? null : sel.value } });
       }
     });
   }
@@ -534,7 +564,7 @@
 
     const resolved = resolveWebsiteSlices(state, data);
     const isWeek = resolved.isWeek;
-    const { scope, qsort, tsort, tdir, cm } = getParams(state);
+    const { scope, qsort, tsort, tdir, cm, asort, ahide, amedia } = getParams(state);
 
     const wordSlice = resolved.wordSlice;
     const excelSlice = resolved.excelSlice;
@@ -638,8 +668,8 @@
           '<div class="ws-kpi-val">' + f.pct(qAgg.ynaoSharePct, 1) + '</div>' +
           '<div class="ws-kpi-sub">пред. ' + f.pct(qAgg.prevYnaoSharePct, 1) + ' · ' + f.exactNum(aggVisitsYnao.sum) + ' виз.</div>' +
         '</div>' +
-        '<div class="ws-kpi-card" data-tip="' + f.esc('Зависимость от Дзена (%) = (Сайт+Дзен − Сайт) ÷ (Сайт+Дзен) × 100%; риск >=75%\nПред. период: ' + f.pct(qAgg.prevDzenDependencyPct, 2) + ' (' + f.deltaPp(qAgg.dzenDepDeltaPp, 2) + ')') + '">' +
-          '<div class="ws-kpi-lbl"><span>Зависимость Дзена</span><span class="' + f.deltaCls(qAgg.dzenDepDeltaPp, 1) + '">' + f.deltaPp(qAgg.dzenDepDeltaPp, 1) + '</span></div>' +
+        '<div class="ws-kpi-card" data-tip="' + f.esc('Зависимость от Дзена (%) = (Сайт+Дзен − Сайт) ÷ (Сайт+Дзен) × 100%; снижение — положительный знак; риск >=75%\nПред. период: ' + f.pct(qAgg.prevDzenDependencyPct, 2) + ' (' + f.deltaPp(qAgg.dzenDepDeltaPp, 2) + ')') + '">' +
+          '<div class="ws-kpi-lbl"><span>Зависимость Дзена</span><span class="' + f.deltaCls(qAgg.dzenDepDeltaPp, 1, true) + '">' + f.deltaPp(qAgg.dzenDepDeltaPp, 1) + '</span></div>' +
           '<div class="ws-kpi-val">' + f.pct(qAgg.dzenDependencyPct, 1) + '</div>' +
           '<div class="ws-kpi-sub">пред. ' + f.pct(qAgg.prevDzenDependencyPct, 1) + ' · ' + f.shortNum(qAgg.dzenVisitsDiff) + ' в Дзене</div>' +
         '</div>' +
@@ -662,7 +692,7 @@
       dzenDependencyPct: {
         title: 'Зависимость от Дзена (%)',
         aggStr: f.pct(qAgg.dzenDependencyPct, 1),
-        deltaHtml: '<span class="' + f.deltaCls(qAgg.dzenDepDeltaPp, 1) + '">' + f.deltaPp(qAgg.dzenDepDeltaPp, 1) + '</span> <small style="color:var(--muted)">(пред. ' + f.pct(qAgg.prevDzenDependencyPct, 1) + ')</small>',
+        deltaHtml: '<span class="' + f.deltaCls(qAgg.dzenDepDeltaPp, 1, true) + '">' + f.deltaPp(qAgg.dzenDepDeltaPp, 1) + '</span> <small style="color:var(--muted)">(пред. ' + f.pct(qAgg.prevDzenDependencyPct, 1) + ')</small>',
         formula: '(Визиты сайт+Дзен − Визиты сайта) ÷ Визиты сайт+Дзен × 100%',
         tip: 'Зависимость от Дзена (%) = (Визиты сайт+Дзен − Визиты сайта) ÷ Визиты сайт+Дзен × 100%. Значение >= 75% сигнализирует о высокой концентрации трафика на платформе Дзен.'
       },
@@ -791,10 +821,10 @@
       { key: 'visitsSite', label: 'Визиты сайта', num: true, tip: 'Визиты непосредственно на сайт' },
       { key: 'visitsYnao', label: 'Визиты ЯНАО', num: true, tip: 'Визиты из ЯНАО' },
       { key: 'ynaoSharePct', label: 'Доля ЯНАО', num: true, tip: 'Визиты из ЯНАО ÷ Визиты сайта × 100%' },
-      { key: 'dzenDependencyPct', label: 'Дзен %', num: true, tip: '(Сайт+Дзен − Сайт) ÷ (Сайт+Дзен) × 100%; оранжевым выделено >= 75%' },
+      { key: 'dzenDependencyPct', label: 'Дзен %', num: true, tip: '(Сайт+Дзен − Сайт) ÷ (Сайт+Дзен) × 100%; снижение — плюс; оранжевым выделено >= 75%' },
       { key: 'engagedVisits', label: 'Вовлеч. виз.', num: true, tip: 'Визиты сайта × (1 − Отказы)' },
       { key: 'depth', label: 'Глубина', num: true, tip: 'Глубина просмотров (стр./визит)' },
-      { key: 'bouncePct', label: 'Отказы', num: true, tip: 'Доля отказов (%) и изменение в п.п.' },
+      { key: 'bouncePct', label: 'Отказы', num: true, tip: 'Доля отказов (%) и изменение в п.п.; снижение — плюс' },
       { key: 'materialsTotal', label: 'Материалы', num: true, tip: 'Выпуск материалов в отчёте Word' },
       { key: 'wellReadCount', label: 'Хор. чит.', num: true, tip: 'Публикации выше порога отчёта' }
     ];
@@ -815,10 +845,10 @@
         '<td class="num">' + fmtCellOrNa(it.visitsSite, v => f.exactNum(v)) + '<span class="ws-sub-num ' + f.deltaCls(it.visitsSiteDeltaPct, 1) + '">' + f.deltaPct(it.visitsSiteDeltaPct, 1) + '</span></td>' +
         '<td class="num">' + fmtCellOrNa(it.visitsYnao, v => f.exactNum(v)) + '<span class="ws-sub-num ' + f.deltaCls(it.visitsYnaoDeltaPct, 1) + '">' + f.deltaPct(it.visitsYnaoDeltaPct, 1) + '</span></td>' +
         '<td class="num">' + fmtCellOrNa(q.ynaoSharePct, v => f.pct(v, 1)) + '<span class="ws-sub-num ' + f.deltaCls(q.ynaoShareDeltaPp, 1) + '">' + f.deltaPp(q.ynaoShareDeltaPp, 1) + '</span></td>' +
-        '<td class="num' + (dzenRisk ? ' ws-risk' : '') + '">' + fmtCellOrNa(dzenVal, v => f.pct(v, 1)) + '<span class="ws-sub-num ' + f.deltaCls(q.dzenDepDeltaPp, 1) + '">' + f.deltaPp(q.dzenDepDeltaPp, 1) + '</span></td>' +
+        '<td class="num' + (dzenRisk ? ' ws-risk' : '') + '">' + fmtCellOrNa(dzenVal, v => f.pct(v, 1)) + '<span class="ws-sub-num ' + f.deltaCls(q.dzenDepDeltaPp, 1, true) + '">' + f.deltaPp(q.dzenDepDeltaPp, 1) + '</span></td>' +
         '<td class="num">' + fmtCellOrNa(q.engagedVisits, v => f.exactNum(v)) + '<span class="ws-sub-num ' + f.deltaCls(q.engagedDeltaPct, 1) + '">' + f.deltaPct(q.engagedDeltaPct, 1) + '</span></td>' +
         '<td class="num">' + fmtCellOrNa(it.depth, v => f.dec(v, 2)) + '<span class="ws-sub-num ' + f.deltaCls(it.depthDeltaPct, 1) + '">' + f.deltaPct(it.depthDeltaPct, 1) + '</span></td>' +
-        '<td class="num">' + fmtCellOrNa(it.bouncePct, v => f.pct(v, 2)) + '<span class="ws-sub-num ' + f.deltaCls(it.bounceDeltaPp, 2) + '">' + f.deltaPp(it.bounceDeltaPp, 2) + '</span></td>' +
+        '<td class="num">' + fmtCellOrNa(it.bouncePct, v => f.pct(v, 2)) + '<span class="ws-sub-num ' + f.deltaCls(it.bounceDeltaPp, 2, true) + '">' + f.deltaPp(it.bounceDeltaPp, 2) + '</span></td>' +
         '<td class="num">' + fmtCellOrNa(it.materialsTotal, v => f.exactNum(v)) + '<span class="ws-sub-num ' + f.deltaCls(it.materialsDeltaAbs, 0) + '">' + (isNum(it.materialsDeltaAbs) ? fmtSignedInt(it.materialsDeltaAbs) : '<span class="na">н/д</span>') + '</span></td>' +
         '<td class="num">' + fmtCellOrNa(it.wellReadCount, v => f.exactNum(v)) + threshBadge + '<span class="ws-sub-num">' + (it.wellReadThreshold ? f.esc(it.wellReadThreshold) : '<span class="na">н/д</span>') + (isNum(it.wellReadDeltaAbs) ? ' (<span class="' + f.deltaCls(it.wellReadDeltaAbs, 0) + '">' + fmtSignedInt(it.wellReadDeltaAbs) + '</span>)' : '') + '</span></td>' +
       '</tr>';
@@ -904,23 +934,90 @@
       '</div>';
     }).join('');
 
-    const municipalArtsHtml = municipalItems.map(it => {
-      const art = it.topArticle;
-      return '<div class="ws-art-row">' +
-        '<div class="ws-art-main">' +
-          '<div class="ws-art-meta"><button type="button" class="ws-site-btn" data-ws-site="' + f.esc(it.id) + '">' + f.esc(it.name) + '</button>' + (art && art.date ? ' · ' + fmtDateRu(art.date) : '') + '</div>' +
-          '<div class="ws-art-title">' + (art && art.title ? f.esc(art.title) : '<span class="na">Топ-материал не выделен в отчёте (н/д)</span>') + '</div>' +
+    const validTopItems = municipalItems
+      .filter(it => it.topArticle && isNum(it.topArticle.views))
+      .slice()
+      .sort((a, b) => (b.topArticle.views - a.topArticle.views) || String(a.name || '').localeCompare(String(b.name || ''), 'ru'));
+    const rankById = Object.create(null);
+    validTopItems.forEach((it, idx) => { rankById[it.id] = idx + 1; });
+
+    const amediaValid = amedia === 'all' || municipalItems.some(x => x.id === amedia);
+    const activeAmedia = amediaValid ? amedia : 'all';
+
+    let filteredArts = municipalItems.slice();
+    if (activeAmedia !== 'all') {
+      filteredArts = filteredArts.filter(it => it.id === activeAmedia);
+    }
+    if (ahide === '1') {
+      filteredArts = filteredArts.filter(it => it.topArticle && isNum(it.topArticle.views));
+    }
+
+    filteredArts.sort((a, b) => {
+      const aa = a.topArticle;
+      const bb = b.topArticle;
+      if (asort === 'name') {
+        return String(a.name || '').localeCompare(String(b.name || ''), 'ru');
+      }
+      if (asort === 'date') {
+        const ad = aa && aa.date ? String(aa.date) : '';
+        const bd = bb && bb.date ? String(bb.date) : '';
+        if (!ad && !bd) return String(a.name || '').localeCompare(String(b.name || ''), 'ru');
+        if (!ad) return 1;
+        if (!bd) return -1;
+        if (ad !== bd) return bd.localeCompare(ad);
+        const av = aa && isNum(aa.views) ? aa.views : -1;
+        const bv = bb && isNum(bb.views) ? bb.views : -1;
+        return (bv - av) || String(a.name || '').localeCompare(String(b.name || ''), 'ru');
+      }
+      const av = aa && isNum(aa.views) ? aa.views : null;
+      const bv = bb && isNum(bb.views) ? bb.views : null;
+      const aOk = isNum(av);
+      const bOk = isNum(bv);
+      if (!aOk && !bOk) return String(a.name || '').localeCompare(String(b.name || ''), 'ru');
+      if (!aOk) return 1;
+      if (!bOk) return -1;
+      return (bv - av) || String(a.name || '').localeCompare(String(b.name || ''), 'ru');
+    });
+
+    const municipalArtsHtml = filteredArts.length
+      ? filteredArts.map(it => {
+          const art = it.topArticle;
+          const rank = rankById[it.id] || null;
+          const rankBadge = '<span class="ws-art-rank' + (rank && rank <= 3 ? ' is-top' : '') + '">' + (rank ? ('#' + rank) : '—') + '</span>';
+          return '<div class="ws-art-row">' +
+            '<div class="ws-art-main">' +
+              '<div class="ws-art-meta">' + rankBadge + '<button type="button" class="ws-site-btn" data-ws-site="' + f.esc(it.id) + '">' + f.esc(it.name) + '</button>' + (art && art.date ? ' · ' + fmtDateRu(art.date) : '') + '</div>' +
+              '<div class="ws-art-title">' + (art && art.title ? f.esc(art.title) : '<span class="na">Топ-материал не выделен в отчёте (н/д)</span>') + '</div>' +
+            '</div>' +
+            '<div class="tnum" style="white-space:nowrap">' + (art && isNum(art.views) ? '<b>' + f.exactNum(art.views) + '</b> просм.' : '<span class="na">н/д</span>') + '</div>' +
+          '</div>';
+        }).join('')
+      : '<div class="ws-info-note">Нет материалов по выбранному фильтру</div>';
+
+    const artControlsHtml =
+      '<div class="ws-art-controls">' +
+        '<div class="tr-seg" role="group" aria-label="Сортировка топ-материалов">' +
+          '<button type="button" data-ws-asort="views" aria-pressed="' + (asort === 'views' ? 'true' : 'false') + '">Просмотры ▼</button>' +
+          '<button type="button" data-ws-asort="date" aria-pressed="' + (asort === 'date' ? 'true' : 'false') + '">Дата ▼</button>' +
+          '<button type="button" data-ws-asort="name" aria-pressed="' + (asort === 'name' ? 'true' : 'false') + '">СМИ А–Я</button>' +
         '</div>' +
-        '<div class="tnum" style="white-space:nowrap">' + (art && isNum(art.views) ? '<b>' + f.exactNum(art.views) + '</b> просм.' : '<span class="na">н/д</span>') + '</div>' +
+        '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
+          '<div class="tr-seg"><button type="button" data-ws-ahide aria-pressed="' + (ahide === '1' ? 'true' : 'false') + '">Скрыть н/д</button></div>' +
+          '<select class="tv-sel" data-ws-amedia aria-label="Фильтр по СМИ">' +
+            '<option value="all"' + (activeAmedia === 'all' ? ' selected' : '') + '>Все СМИ (' + municipalItems.length + ')</option>' +
+            municipalItems.slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ru')).map(m =>
+              '<option value="' + f.esc(m.id) + '"' + (activeAmedia === m.id ? ' selected' : '') + '>' + f.esc(m.name) + '</option>'
+            ).join('') +
+          '</select>' +
+        '</div>' +
       '</div>';
-    }).join('');
 
     const sourcesAndTopsHtml =
       '<details class="bi-acc" data-acc="sources"' + (openAcc.sources ? ' open' : '') + '>' +
         '<summary>' +
           '<div class="bi-acc-left">' +
             '<span class="bi-acc-caret">▶</span>' +
-            '<span class="bi-acc-title">Источники трафика (4 окр. СМИ) и топ-материалы муниципальных сайтов</span>' +
+            '<span class="bi-acc-title">Источники трафика (4 окр. СМИ) и рейтинг топ-материалов муниципальных сайтов</span>' +
             blockABadge +
           '</div>' +
           '<span class="bi-acc-right">клик — развернуть</span>' +
@@ -928,7 +1025,7 @@
         '<div class="bi-acc-body">' +
           '<div class="ws-two-col">' +
             '<div><div style="font-weight:800;font-size:13px;margin-bottom:7px">Источники трафика (4 окружных СМИ · Word)</div><div class="ws-sources-grid">' + sourcesCardsHtml + '</div></div>' +
-            '<div><div style="font-weight:800;font-size:13px;margin-bottom:7px">Топ-материалы муниципальных СМИ (без ПДн)</div><div class="ws-top-articles">' + municipalArtsHtml + '</div></div>' +
+            '<div><div style="font-weight:800;font-size:13px;margin-bottom:7px">Рейтинг топ-материалов муниципальных СМИ (' + filteredArts.length + ' из ' + municipalItems.length + ' · без ПДн)</div>' + artControlsHtml + '<div class="ws-top-articles">' + municipalArtsHtml + '</div></div>' +
           '</div>' +
         '</div>' +
       '</details>';

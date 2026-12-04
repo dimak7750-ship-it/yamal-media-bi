@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  const TABS = ['overview', 'social', 'websites', 'citation'];
+  const TABS = ['overview', 'social', 'websites', 'citation', 'tv'];
   const MINUS = '\u2212';
   const INT_FMT = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
   const THEMES = ['auto', 'light', 'dark'];
@@ -30,7 +30,8 @@
     months: null,
     weeks: null,
     citation: null,
-    websites: null
+    websites: null,
+    tv: null
   };
 
   function isValidNum(v) {
@@ -104,12 +105,12 @@
     return sign + Math.abs(v).toFixed(d).replace('.', ',') + ' п.п.';
   }
 
-  function deltaCls(v, digits) {
+  function deltaCls(v, digits, invert) {
     if (!isValidNum(v)) return 'na';
     const d = digits == null ? 1 : digits;
     const eps = 0.5 * Math.pow(10, -d);
     if (Object.is(v, -0) || Math.abs(v) < eps || Number(v.toFixed(d)) === 0) return 'flat';
-    return v > 0 ? 'up' : 'down';
+    return (invert ? v < 0 : v > 0) ? 'up' : 'down';
   }
 
   const fmt = {
@@ -668,7 +669,8 @@
         './data/months.json',
         './data/weeks.json',
         './data/citation.json',
-        './data/websites.json'
+        './data/websites.json',
+        './data/tv.json'
       ];
       const results = await Promise.all(urls.map(u =>
         fetch(u, { cache: 'no-cache' }).then(res => {
@@ -680,6 +682,7 @@
       data.weeks = results[1];
       data.citation = results[2];
       data.websites = results[3];
+      data.tv = results[4];
       bootstrapped = true;
       const hashM = state.params.get('m');
       if (state.mode === 'month' && hashM && /^\d{4}-\d{2}$/.test(hashM)) {

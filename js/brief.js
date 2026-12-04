@@ -419,7 +419,44 @@
     return { available: false, fullReport: false, isMonth: false, weekLabel: 'нет нед. отчёта', media: [] };
   }
 
-  function buildDetailSections(tab, soc, web, cit) {
+  function tvMetrics(state, data) {
+    const isWeek = state && state.mode === 'week';
+    const selMonth = (state && state.params && state.params.get('tvm')) || (YMApp.getSelectedMonth ? YMApp.getSelectedMonth() : '2026-11');
+    const selWeek = YMApp.getSelectedWeek ? YMApp.getSelectedWeek() : '2026-11-29';
+    const tv = data && data.tv;
+    if (!tv) return { available: false, isMonth: !isWeek };
+
+    const dailyObj = isWeek ? (tv.byWeek && tv.byWeek[selWeek]) : (tv.byMonth && tv.byMonth[selMonth]);
+    const evObj = isWeek ? (tv.eventsByWeek && tv.eventsByWeek[selWeek]) : (tv.eventsByMonth && tv.eventsByMonth[selMonth]);
+    const latestDailyMk = tv.dailyPeriod && tv.dailyPeriod.latestMonthKey;
+    const latestObj = latestDailyMk ? (tv.byMonth && tv.byMonth[latestDailyMk]) : null;
+    const citySrc = (dailyObj && dailyObj.byCityK) || (evObj && evObj.byCityK) || (latestObj && latestObj.byCityK) || null;
+    const citySum = citySrc ? Object.values(citySrc).reduce((s, v) => s + (isNum(v) ? v : 0), 0) : 0;
+    const nurPct = (citySrc && citySum > 0) ? ((citySrc.novy_urengoy || 0) / citySum) * 100 : null;
+    const sxdPct = (citySrc && citySum > 0) ? ((citySrc.salekhard || 0) / citySum) * 100 : null;
+
+    return {
+      available: true,
+      isMonth: !isWeek,
+      dailyAvailable: !!dailyObj,
+      periodLabel: dailyObj ? dailyObj.label : (isWeek ? selWeek : selMonth),
+      reachSumK: dailyObj ? dailyObj.reachSumK : null,
+      reachDeltaPct: dailyObj ? dailyObj.reachDeltaPct : null,
+      avgDailyK: dailyObj ? dailyObj.avgDailyK : null,
+      weekendBoostPct: dailyObj ? dailyObj.weekendBoostPct : null,
+      eventsCount: evObj ? evObj.count : 0,
+      eventsReachK: evObj ? evObj.reachSumK : null,
+      latestObj,
+      quarters: tv.quarters || {},
+      nurPct,
+      sxdPct,
+      otrNote: tv.otrComparisons && tv.otrComparisons[0]
+        ? ('повторы ОТР дают +' + tv.otrComparisons[0].upliftPct + '% к премьере «Ягеля в кляре»')
+        : ''
+    };
+  }
+
+  function buildDetailSections(tab, soc, web, cit, tv) {
     const f = YMApp.fmt;
     const secSocial =
       '<div class="brief-detail-sec">' +
@@ -481,10 +518,25 @@
           '<p>' + (cit.isMonth ? 'За выбранный месяц месячный отчёт по цитируемости не приложен (доступны недельные отчёты в режиме «Неделя»).' : 'За выбранную неделю отчёт Медиалогии не приложен.') + '</p>' +
         '</div>';
 
+    const secTv = (tv && tv.available)
+      ? '<div class="brief-detail-sec">' +
+          '<h4>4. Телевидение (АО «Медиа Хилс», 4+, ≥20 сек.)</h4>' +
+          (tv.dailyAvailable
+            ? '<p>Срез ' + f.esc(tv.periodLabel) + ': сумма суточных охватов KPI <b>' + f.dec(tv.reachSumK, 1) + ' тыс. чел.</b> (' + (isNum(tv.reachDeltaPct) ? f.deltaPct(tv.reachDeltaPct, 1) + ', ' : '') + 'ср./день ' + f.dec(tv.avgDailyK, 1) + ' тыс.' + (isNum(tv.weekendBoostPct) ? ', выходные ' + f.deltaPct(tv.weekendBoostPct, 1) : '') + ').</p>'
+            : '<p>Посуточный срез за ' + f.esc(tv.periodLabel) + ' ещё не поступил (последний полный месяц: ' + (tv.latestObj ? (f.esc(tv.latestObj.label) + ' — <b>' + f.dec(tv.latestObj.reachSumK, 1) + ' тыс. чел.</b>') : 'н/д') + ').</p>') +
+          (tv.eventsCount > 0
+            ? '<p>Спецтрансляции за период: <b>' + tv.eventsCount + '</b> эфиров на сумму <b>' + f.dec(tv.eventsReachK, 1) + ' тыс. чел.</b></p>'
+            : '') +
+          (isNum(tv.nurPct) && isNum(tv.sxdPct)
+            ? '<p>География ЯНАО: Новый Уренгой (<b>' + f.pct(tv.nurPct, 1) + '</b>) + Салехард (<b>' + f.pct(tv.sxdPct, 1) + '</b>) формируют <b>' + f.pct(tv.nurPct + tv.sxdPct, 1) + '</b> охвата; ' + f.esc(tv.otrNote) + '.</p>'
+            : '') +
+        '</div>'
+      : '';
+
     const secGov =
       '<div class="brief-detail-sec">' +
-        '<h4>4. Управленческие акценты и ограничения</h4>' +
-        '<p>Разнородные метрики (просмотры соцсетей, визиты сайтов, ИЦ Медиалогии) показаны раздельно и не суммируются, а месячные и недельные отчёты не смешиваются.' +
+        '<h4>5. Управленческие акценты и ограничения</h4>' +
+        '<p>Разнородные метрики (просмотры соцсетей, визиты сайтов, ИЦ Медиалогии, суточный охват ТВ) показаны раздельно и не суммируются, а месячные и недельные отчёты не смешиваются.' +
           (web.available ? ' Дисбаланс по сайтам: высокие общие визиты (КС, Муравленко) формируются в основном вне ЯНАО и через Дзен, тогда как соцсети удерживают стабильный окружной охват.' : '') +
         '</p>' +
       '</div>';
@@ -492,7 +544,8 @@
     if (tab === 'social') return secSocial + secGov;
     if (tab === 'websites') return secWeb + secGov;
     if (tab === 'citation') return secCit + secGov;
-    return secSocial + secWeb + secCit + secGov;
+    if (tab === 'tv') return secTv + secGov;
+    return secSocial + secWeb + secCit + secTv + secGov;
   }
 
   function generate(state, data) {
@@ -503,6 +556,7 @@
     const soc = socialMetrics(state, data);
     const web = websitesMetrics(state, data);
     const cit = citationMetrics(state, data);
+    const tv = tvMetrics(state, data);
 
     const risks = [];
     if (soc.streaks.length) {
@@ -521,8 +575,11 @@
     } else if (cit.available && cit.isMonth && cit.ks && cit.ks.latest && cit.effKs && isNum(cit.effKs.kpd) && cit.effKs.kpd < 0.25 && cit.effSp && isNum(cit.effSp.kpd)) {
       risks.push('Цитируемость: низкая отдача у Красного Севера — ИЦ ' + f.dec(cit.ks.latest.ic, 3) + ' на ' + f.exactNum(cit.ks.latest.articles) + ' мат. (КПД ' + f.dec(cit.effKs.kpd, 2) + ' против ' + f.dec(cit.effSp.kpd, 2) + ' у СП).');
     }
+    if (tv.available && !tv.dailyAvailable) {
+      risks.push('Телевидение: посуточный срез АО «Медиа Хилс» за ноябрь ожидается от эфирной службы (доступно по 31.10.2026).');
+    }
 
-    const detailedHtml = buildDetailSections(tab, soc, web, cit);
+    const detailedHtml = buildDetailSections(tab, soc, web, cit, tv);
 
     if (tab === 'social') {
       const thirdPart = soc.isWeek
@@ -591,6 +648,30 @@
       };
     }
 
+    if (tab === 'tv') {
+      if (!tv.available) {
+        return { title: 'Сводка: Телевидение', periodBadge: 'нет данных', bullets: ['Данные телесмотрения не загружены.'], risks: [], detailedHtml };
+      }
+      const q3 = tv.quarters && tv.quarters.Q3;
+      return {
+        title: 'Сводка: Телевидение',
+        periodBadge: tv.periodLabel + ' · АО «Медиа Хилс»',
+        bullets: [
+          tv.dailyAvailable
+            ? ('Сумма суточных охватов KPI: <b>' + f.dec(tv.reachSumK, 1) + ' тыс. чел.</b> (ср./день <b>' + f.dec(tv.avgDailyK, 1) + ' тыс.</b>).')
+            : ('Посуточный срез по 31.10 (окт.: <b>' + (tv.latestObj ? f.dec(tv.latestObj.reachSumK, 1) : 'н/д') + ' тыс.</b>; ' + (q3 ? ('III кв.: <b>' + f.dec(q3.reachSumK, 1) + ' тыс.</b>') : '') + ').'),
+          tv.eventsCount > 0
+            ? ('Спецтрансляции периода: <b>' + tv.eventsCount + '</b> эфиров на сумму <b>' + f.dec(tv.eventsReachK, 1) + ' тыс. чел.</b>')
+            : 'Спецтрансляций в выбранном периоде нет.',
+          isNum(tv.nurPct) && isNum(tv.sxdPct)
+            ? ('НУР и Салехард дают <b>' + f.pct(tv.nurPct + tv.sxdPct, 1) + '</b> аудитории 4+; ' + f.esc(tv.otrNote) + '.')
+            : f.esc(tv.otrNote)
+        ].filter(Boolean),
+        risks: risks.filter(r => r.startsWith('Телевидение')),
+        detailedHtml
+      };
+    }
+
     const webBullet = web.available
       ? ('<b>Сайты (' + web.count + ' СМИ' + (web.isWeek && web.sliceLabel.includes('✱') ? ' ✱' : '') + '):</b> ' + f.shortNum(web.viewsSite) + ' просм., но доля ЯНАО <b>' + f.pct(web.ynaoPct, 1) + '</b> при Дзене <b>' + f.pct(web.dzenPct, 1) + '</b>.')
       : ('<b>Сайты:</b> за ' + f.esc(soc.period) + ' отчёт не приложен.');
@@ -601,13 +682,18 @@
       ? ('<b>Цитируемость (' + (cit.isMonth ? '' : '✱ ') + f.esc(cit.weekLabel) + '):</b> ЯМ <b>' + f.dec(cit.ym ? cit.ym.latest.ic : null, 2) + '</b>' + ymOvDelta + ', СП <b>' + f.dec(cit.sp ? cit.sp.latest.ic : null, 2) + '</b>, КС <b>' + f.dec(cit.ks ? cit.ks.latest.ic : null, 2) + '</b>' + spOvKpd + '.')
       : ('<b>Цитируемость:</b> ' + (cit.isMonth ? 'месячный отчёт не приложен (недельные данные — в режиме «Неделя»).' : 'за выбранную неделю отчёт не приложен.'));
 
+    const tvBullet = tv.dailyAvailable
+      ? ('<b>Телевидение (' + f.esc(tv.periodLabel) + '):</b> охват KPI <b>' + f.dec(tv.reachSumK, 1) + ' тыс.</b> (ср./день ' + f.dec(tv.avgDailyK, 1) + ' тыс.' + (tv.eventsCount ? ', трансляции ' + f.dec(tv.eventsReachK, 1) + ' тыс.' : '') + ').')
+      : ('<b>Телевидение:</b> ' + (tv.eventsCount > 0 ? ('<b>' + tv.eventsCount + '</b> эфиров на <b>' + f.dec(tv.eventsReachK, 1) + ' тыс.</b>; ') : '') + 'посуточный KPI ожидается (окт.: ' + (tv.latestObj ? f.dec(tv.latestObj.reachSumK, 1) + ' тыс.' : 'н/д') + ').');
+
     return {
       title: 'Сводка по холдингу',
       periodBadge: isWeek ? ('Неделя · ' + soc.period) : ('Месяц · ' + soc.period),
       bullets: [
         '<b>Соцсети (' + soc.pairCount + ' пл.):</b> ' + f.shortNum(soc.views) + ' просм. (<span class="' + f.deltaCls(soc.viewsPct) + '">' + f.deltaPct(soc.viewsPct, 1) + '</span>), лидер ' + f.esc(soc.topPlat) + ' (' + f.pct(soc.topPlatShare, 1) + ').',
         webBullet,
-        citBullet
+        citBullet,
+        tvBullet
       ],
       risks: risks.slice(0, 3),
       detailedHtml
