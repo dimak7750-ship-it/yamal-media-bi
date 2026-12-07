@@ -402,7 +402,7 @@
       : '';
 
     const contentSectionHtml = cItem
-      ? '<div><strong>Контент-аналитика и Метрика (' + (isWeek ? '✱ Excel 23–29.11.2026' : 'Excel 01–30.11.2026') + ')</strong></div>' +
+      ? '<div><strong>Контент-аналитика и Метрика (' + (isWeek ? '✱ Excel ' + f.esc((excelSlice && excelSlice.label) || '') : 'Excel ' + f.esc((resolved.monthObj && resolved.monthObj.sliceDate) || '01–30.11.2026')) + ')</strong></div>' +
         kssNoteHtml +
         '<div class="d-grid">' +
           '<div class="d-stat"><div class="lbl">Материалы (Excel)</div><div class="val">' + f.exactNum(cItem.articlesCount) + '</div><div class="na">просм. табл.: ' + f.exactNum(cItem.viewsSum) + '</div></div>' +
@@ -411,10 +411,11 @@
         '</div>'
       : '';
 
+    const boEventTitle = (excelSlice && excelSlice.blackout && excelSlice.blackout.event) || 'Спецтема недели';
     const blackoutSectionHtml = bItem
-      ? '<div><strong>ЧП-блэкаут Салехарда (27–28.11.2026 · сегменты не суммируются)</strong></div>' +
+      ? '<div><strong>' + f.esc(boEventTitle) + ' (сегменты не суммируются)</strong></div>' +
         '<div class="d-grid">' +
-          '<div class="d-stat"><div class="lbl">Материалы ЧП</div><div class="val">' + f.exactNum(bItem.articlesCount) + '</div><div class="na">27–28.11.2026</div></div>' +
+          '<div class="d-stat"><div class="lbl">Материалы по теме</div><div class="val">' + f.exactNum(bItem.articlesCount) + '</div><div class="na">' + f.esc((excelSlice && excelSlice.label) || '') + '</div></div>' +
           '<div class="d-stat"><div class="lbl">Федеральный блок</div><div class="val">' + f.exactNum(bItem.federal && bItem.federal.views) + '</div><div class="na">посет.: ' + f.exactNum(bItem.federal && bItem.federal.visitors) + '</div></div>' +
           '<div class="d-stat"><div class="lbl">Сегмент ЯНАО</div><div class="val">' + f.exactNum(bItem.ynao && bItem.ynao.views) + '</div><div class="na">посет.: ' + f.exactNum(bItem.ynao && bItem.ynao.visitors) + '</div></div>' +
         '</div>'
@@ -1176,12 +1177,29 @@
         '</tr>';
       }).join('');
 
+      const boAccTitle = uraRows.length
+        ? ('Спецблок ЧП: ' + f.esc(bo.event || 'Блэкаут Салехарда (27–28.11.2026)') + ' и оперативность к «Ура.ру»')
+        : ('Спецтема недели: ' + f.esc(bo.event || 'Спецтема') + ' (федеральный блок и сегмент ЯНАО)');
+      const uraBlockHtml = uraRows.length
+        ? ('<div class="tr-panel-head" style="margin-top:4px">' +
+            '<div class="tr-panel-title"><h3>Оперативность реакции относительно «Ура.ру» (' + uraRows.length + ' событий)</h3></div>' +
+            '<span class="tr-panel-sub">зелёным отмечено минимальное время реакции в строке; пропуски «н/д» не учитываются в медиане</span>' +
+          '</div>' +
+          '<div class="ws-ura-kpis">' + uraSummaryHtml + '</div>' +
+          '<div class="tr-table-wrap">' +
+            '<table class="tr-table is-compact">' +
+              '<thead><tr><th>Время</th><th>Событие</th><th class="num">КС (мин)</th><th class="num">СП (мин)</th><th class="num">ЯМ (мин)</th><th class="num">МК (мин)</th></tr></thead>' +
+              '<tbody>' + uraTrHtml + '</tbody>' +
+            '</table>' +
+          '</div>')
+        : '';
+
       blockCHtml =
         '<details class="bi-acc" data-acc="blackout"' + (openAcc.blackout ? ' open' : '') + '>' +
           '<summary>' +
             '<div class="bi-acc-left">' +
               '<span class="bi-acc-caret">▶</span>' +
-              '<span class="bi-acc-title">Спецблок ЧП: ' + f.esc(bo.event || 'Блэкаут Салехарда (27–28.11.2026)') + ' и оперативность к «Ура.ру»</span>' +
+              '<span class="bi-acc-title">' + boAccTitle + '</span>' +
               blockBBadge +
             '</div>' +
             '<span class="bi-acc-right">клик — развернуть</span>' +
@@ -1206,17 +1224,7 @@
                 '<tbody>' + boRowsHtml + '</tbody>' +
               '</table>' +
             '</div>' +
-            '<div class="tr-panel-head" style="margin-top:4px">' +
-              '<div class="tr-panel-title"><h3>Оперативность реакции относительно «Ура.ру» (' + uraRows.length + ' событий)</h3></div>' +
-              '<span class="tr-panel-sub">зелёным отмечено минимальное время реакции в строке; пропуски «н/д» не учитываются в медиане</span>' +
-            '</div>' +
-            '<div class="ws-ura-kpis">' + uraSummaryHtml + '</div>' +
-            '<div class="tr-table-wrap">' +
-              '<table class="tr-table is-compact">' +
-                '<thead><tr><th>Время</th><th>Событие</th><th class="num">КС (мин)</th><th class="num">СП (мин)</th><th class="num">ЯМ (мин)</th><th class="num">МК (мин)</th></tr></thead>' +
-                '<tbody>' + uraTrHtml + '</tbody>' +
-              '</table>' +
-            '</div>' +
+            uraBlockHtml +
           '</div>' +
         '</details>';
     }
@@ -1225,10 +1233,11 @@
       const curLbl = isWeek
         ? (YMApp.getSelectedWeekLabel ? YMApp.getSelectedWeekLabel() : resolved.periodKey)
         : (YMApp.getSelectedMonthLabel ? YMApp.getSelectedMonthLabel() : resolved.periodKey);
-      const fullWordWeek = Object.keys(webRoot.byWeek || {}).sort().find(k => {
+      const fullWordWeek = Object.keys(webRoot.byWeek || {}).sort().reverse().find(k => {
         const w = webRoot.byWeek[k];
         return w && w.wordSlice && Array.isArray(w.wordSlice.summary15) && w.wordSlice.summary15.length && !w.wordSlice.laggingByWeek;
-      }) || '2026-11-22';
+      }) || '2026-12-06';
+      const fullWordLbl = String((webRoot.byWeek && webRoot.byWeek[fullWordWeek] && webRoot.byWeek[fullWordWeek].wordSlice && webRoot.byWeek[fullWordWeek].wordSlice.label) || '30.11–06.12').replace(/\.20\d{2}$/, '');
 
       let metViewsSum = 0, metVisSum = 0, metVisitsSum = 0, artSum = 0, tabViewsSum = 0;
       let hasVis = false, hasVisits = false;
@@ -1252,7 +1261,7 @@
             '<span class="tr-pill is-flag">Word-сводка (15 СМИ) не приложена</span>' +
           '</div>' +
           '<div class="tr-ctx-right">' +
-            (isWeek ? '<button type="button" class="ov-link" data-ws-go-period="' + f.esc(fullWordWeek) + '">Перейти к неделе с полным Word (16–22.11) →</button>' : '') +
+            (isWeek ? '<button type="button" class="ov-link" data-ws-go-period="' + f.esc(fullWordWeek) + '">Перейти к неделе с полным Word (' + f.esc(fullWordLbl) + ') →</button>' : '') +
           '</div>' +
         '</div>';
 

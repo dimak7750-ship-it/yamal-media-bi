@@ -426,11 +426,17 @@
     const tv = data && data.tv;
     if (!tv) return { available: false, isMonth: !isWeek };
 
-    const dailyObj = isWeek ? (tv.byWeek && tv.byWeek[selWeek]) : (tv.byMonth && tv.byMonth[selMonth]);
+    const rawDailyObj = isWeek ? (tv.byWeek && tv.byWeek[selWeek]) : (tv.byMonth && tv.byMonth[selMonth]);
+    const dailyObj = (isWeek && rawDailyObj && !rawDailyObj.complete) ? null : rawDailyObj;
     const evObj = isWeek ? (tv.eventsByWeek && tv.eventsByWeek[selWeek]) : (tv.eventsByMonth && tv.eventsByMonth[selMonth]);
-    const latestDailyMk = tv.dailyPeriod && tv.dailyPeriod.latestMonthKey;
+    const dp = tv.dailyPeriod || {};
+    const dpEndFull = dp.end ? dp.end.split('-').reverse().join('.') : '30.11.2026';
+    const dpEndShort = dpEndFull.slice(0, 5);
+    const latestDailyMk = dp.latestMonthKey;
     const latestObj = latestDailyMk ? (tv.byMonth && tv.byMonth[latestDailyMk]) : null;
-    const citySrc = (dailyObj && dailyObj.byCityK) || (evObj && evObj.byCityK) || (latestObj && latestObj.byCityK) || null;
+    const latestShort = latestObj ? (String(latestObj.label || '').split(' ')[0].toLowerCase().slice(0, 4) + '.') : 'нояб.';
+    const latestWObj = (dp.latestCompleteWeekEnd && tv.byWeek) ? tv.byWeek[dp.latestCompleteWeekEnd] : null;
+    const citySrc = (dailyObj && dailyObj.byCityK) || (evObj && evObj.byCityK) || (isWeek && latestWObj && latestWObj.byCityK) || (latestObj && latestObj.byCityK) || null;
     const citySum = citySrc ? Object.values(citySrc).reduce((s, v) => s + (isNum(v) ? v : 0), 0) : 0;
     const nurPct = (citySrc && citySum > 0) ? ((citySrc.novy_urengoy || 0) / citySum) * 100 : null;
     const sxdPct = (citySrc && citySum > 0) ? ((citySrc.salekhard || 0) / citySum) * 100 : null;
@@ -439,7 +445,7 @@
       available: true,
       isMonth: !isWeek,
       dailyAvailable: !!dailyObj,
-      periodLabel: dailyObj ? dailyObj.label : (isWeek ? selWeek : selMonth),
+      periodLabel: dailyObj ? dailyObj.label : (isWeek ? (YMApp.getSelectedWeekLabel ? YMApp.getSelectedWeekLabel() : selWeek) : selMonth),
       reachSumK: dailyObj ? dailyObj.reachSumK : null,
       reachDeltaPct: dailyObj ? dailyObj.reachDeltaPct : null,
       avgDailyK: dailyObj ? dailyObj.avgDailyK : null,
@@ -447,6 +453,10 @@
       eventsCount: evObj ? evObj.count : 0,
       eventsReachK: evObj ? evObj.reachSumK : null,
       latestObj,
+      latestShort,
+      latestWObj,
+      dpEndFull,
+      dpEndShort,
       quarters: tv.quarters || {},
       nurPct,
       sxdPct,
@@ -576,7 +586,7 @@
       risks.push('Цитируемость: низкая отдача у Красного Севера — ИЦ ' + f.dec(cit.ks.latest.ic, 3) + ' на ' + f.exactNum(cit.ks.latest.articles) + ' мат. (КПД ' + f.dec(cit.effKs.kpd, 2) + ' против ' + f.dec(cit.effSp.kpd, 2) + ' у СП).');
     }
     if (tv.available && !tv.dailyAvailable) {
-      risks.push('Телевидение: посуточный срез АО «Медиа Хилс» за ноябрь ожидается от эфирной службы (доступно по 31.10.2026).');
+      risks.push('Телевидение: посуточный срез АО «Медиа Хилс» за ' + tv.periodLabel + ' ожидается от эфирной службы (доступно по ' + tv.dpEndFull + ').');
     }
 
     const detailedHtml = buildDetailSections(tab, soc, web, cit, tv);
@@ -659,7 +669,7 @@
         bullets: [
           tv.dailyAvailable
             ? ('Сумма суточных охватов KPI: <b>' + f.dec(tv.reachSumK, 1) + ' тыс. чел.</b> (ср./день <b>' + f.dec(tv.avgDailyK, 1) + ' тыс.</b>).')
-            : ('Посуточный срез по 31.10 (окт.: <b>' + (tv.latestObj ? f.dec(tv.latestObj.reachSumK, 1) : 'н/д') + ' тыс.</b>; ' + (q3 ? ('III кв.: <b>' + f.dec(q3.reachSumK, 1) + ' тыс.</b>') : '') + ').'),
+            : ('Посуточный срез по ' + tv.dpEndShort + ' (' + tv.latestShort + ': <b>' + (tv.latestObj ? f.dec(tv.latestObj.reachSumK, 1) : 'н/д') + ' тыс.</b>' + (tv.latestWObj ? ('; нед. ' + String(tv.latestWObj.label || '').replace(/\.20\d{2}$/, '') + ': <b>' + f.dec(tv.latestWObj.reachSumK, 1) + ' тыс.</b>') : (q3 ? ('; III кв.: <b>' + f.dec(q3.reachSumK, 1) + ' тыс.</b>') : '')) + ').'),
           tv.eventsCount > 0
             ? ('Спецтрансляции периода: <b>' + tv.eventsCount + '</b> эфиров на сумму <b>' + f.dec(tv.eventsReachK, 1) + ' тыс. чел.</b>')
             : 'Спецтрансляций в выбранном периоде нет.',
@@ -684,7 +694,7 @@
 
     const tvBullet = tv.dailyAvailable
       ? ('<b>Телевидение (' + f.esc(tv.periodLabel) + '):</b> охват KPI <b>' + f.dec(tv.reachSumK, 1) + ' тыс.</b> (ср./день ' + f.dec(tv.avgDailyK, 1) + ' тыс.' + (tv.eventsCount ? ', трансляции ' + f.dec(tv.eventsReachK, 1) + ' тыс.' : '') + ').')
-      : ('<b>Телевидение:</b> ' + (tv.eventsCount > 0 ? ('<b>' + tv.eventsCount + '</b> эфиров на <b>' + f.dec(tv.eventsReachK, 1) + ' тыс.</b>; ') : '') + 'посуточный KPI ожидается (окт.: ' + (tv.latestObj ? f.dec(tv.latestObj.reachSumK, 1) + ' тыс.' : 'н/д') + ').');
+      : ('<b>Телевидение:</b> ' + (tv.eventsCount > 0 ? ('<b>' + tv.eventsCount + '</b> эфиров на <b>' + f.dec(tv.eventsReachK, 1) + ' тыс.</b>; ') : '') + 'посуточный KPI ожидается (по ' + tv.dpEndShort + '; ' + tv.latestShort + ': ' + (tv.latestObj ? f.dec(tv.latestObj.reachSumK, 1) + ' тыс.' : 'н/д') + ').');
 
     return {
       title: 'Сводка по холдингу',

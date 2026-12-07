@@ -499,7 +499,8 @@
     const latestMObj = dp.latestMonthKey ? byM[dp.latestMonthKey] : null;
     const latestWObj = dp.latestCompleteWeekEnd ? byW[dp.latestCompleteWeekEnd] : null;
 
-    const dailyObj = mode !== 'week' ? (byM[monthKey] || null) : (byW[weekEnd] || null);
+    const rawDailyObj = mode !== 'week' ? (byM[monthKey] || null) : (byW[weekEnd] || null);
+    const dailyObj = (mode === 'week' && rawDailyObj && !rawDailyObj.complete) ? null : rawDailyObj;
     const evObj = mode !== 'week' ? (ebM[monthKey] || null) : (ebW[weekEnd] || null);
 
     let citySrc = (dailyObj && dailyObj.byCityK) || null;
@@ -1279,22 +1280,24 @@
             '<div class="ov-kpi-card-foot is-cit"><span>КПД: СП ' + f.dec(kpdSp, 2) + ' · ЯМ ' + f.dec(kpdYm, 2) + ' ИЦ/100</span></div>' +
           '</div>';
       } else {
+        const latestCitLbl = String((data.citation && data.citation.latestWeek && data.citation.latestWeek.label) || '30.11–06.12').replace(/\.26$/, '');
         citCitesCardHtml =
-          '<div class="ov-kpi-card" data-go="citation" data-tip="По предыдущим неделям ноября в книге Медиалогии доступна только динамика ИЦ">' +
+          '<div class="ov-kpi-card" data-go="citation" data-tip="По ранним неделям в книге Медиалогии доступна только динамика ИЦ">' +
             '<div class="ov-kpi-card-top"><span>Цитируемость · Цитаты</span><span class="tr-pill">Динамика ИЦ</span></div>' +
             '<div class="ov-kpi-card-val"><span class="na">н/д</span></div>' +
-            '<div class="ov-kpi-card-foot is-cit"><span>Детализация в отчёте 23–29.11 →</span></div>' +
+            '<div class="ov-kpi-card-foot is-cit"><span>Детализация в отчёте ' + f.esc(latestCitLbl) + ' →</span></div>' +
           '</div>';
       }
     } else {
+      const latestCitEndLbl = String((data.citation && data.citation.latestWeek && data.citation.latestWeek.label) || '06.12.2026');
       const noCitTip = isWeek
-        ? 'За выбранную неделю отчёт Медиалогии не приложен; доступно по 02–29.11.2026'
-        : 'Для режима «Месяц» используются только месячные отчёты. Месячный отчёт Медиалогии не приложен; недельные данные 02–29.11 см. в режиме «Неделя».';
+        ? ('За выбранную неделю отчёт Медиалогии не приложен; доступно по ' + latestCitEndLbl)
+        : 'Для режима «Месяц» используются только месячные отчёты. Месячный отчёт Медиалогии за этот период не приложен.';
       citLeaderCardHtml =
         '<div class="ov-kpi-card" data-go="citation" data-tip="' + f.esc(noCitTip) + '">' +
           '<div class="ov-kpi-card-top"><span>Цитируемость · Лидер ИЦ</span><span class="tr-pill">' + (isWeek ? 'нет нед. отчёта' : 'нет мес. отчёта') + '</span></div>' +
           '<div class="ov-kpi-card-val"><span class="na">н/д</span></div>' +
-          '<div class="ov-kpi-card-foot is-cit"><span>' + (isWeek ? 'Данные только за 02–29.11' : 'Только недельные отчёты →') + '</span></div>' +
+          '<div class="ov-kpi-card-foot is-cit"><span>' + (isWeek ? ('Доступно по ' + f.esc(latestCitEndLbl)) : 'Только недельные отчёты →') + '</span></div>' +
         '</div>';
       citCitesCardHtml =
         '<div class="ov-kpi-card" data-go="citation" data-tip="' + f.esc(noCitTip) + '">' +
@@ -1355,17 +1358,22 @@
           '</div>';
       }
     } else {
+      const tvDpEnd = (data.tv && data.tv.dailyPeriod && data.tv.dailyPeriod.end) || '2026-11-30';
+      const tvDpEndFull = tvDpEnd.split('-').reverse().join('.');
+      const tvDpEndShort = tvDpEndFull.slice(0, 5);
+      const latestWShort = String(tv.latestWeekLabel || '').replace(/\.20\d{2}$/, '') || '23–29.11';
+      const latestMShort = (String(tv.latestMonthLabel || '').split(' ')[0].toLowerCase().slice(0, 4) || 'нояб') + '.';
       const refHint = isWeek
-        ? (tv.latestWeekReachK ? ('19–25.10: ' + f.dec(tv.latestWeekReachK, 1) + ' т.') : 'по окт. ✱')
-        : (tv.latestMonthReachK ? ('окт. ' + f.dec(tv.latestMonthReachK, 1) + ' т.') : 'по окт. ✱');
-      const noDailyTip = 'За выбранный период посуточный отчёт АО «Медиа Хилс» ещё не поступил (доступно 01.01–31.10.2026). Последний полный срез: ' +
+        ? (tv.latestWeekReachK ? (latestWShort + ': ' + f.dec(tv.latestWeekReachK, 1) + ' т.') : ('по ' + tvDpEndShort + ' ✱'))
+        : (tv.latestMonthReachK ? (latestMShort + ' ' + f.dec(tv.latestMonthReachK, 1) + ' т.') : ('по ' + tvDpEndShort + ' ✱'));
+      const noDailyTip = 'За выбранный период полный посуточный отчёт АО «Медиа Хилс» ещё не поступил (доступно 01.01–' + tvDpEndFull + '). Последний полный срез: ' +
         (isWeek ? (tv.latestWeekLabel + ' — ' + f.dec(tv.latestWeekReachK, 1) + ' тыс.') : (tv.latestMonthLabel + ' — ' + f.dec(tv.latestMonthReachK, 1) + ' тыс.'));
 
       tvReachCardHtml =
         '<div class="ov-kpi-card" data-go="tv" data-tip="' + f.esc(noDailyTip) + '">' +
           '<div class="ov-kpi-card-top"><span>ТВ · Охват KPI</span><span class="flag">✱ ' + f.esc(refHint) + '</span></div>' +
           '<div class="ov-kpi-card-val"><span class="na">н/д</span></div>' +
-          '<div class="ov-kpi-card-foot is-tv"><span>Посуточный срез по 31.10 →</span></div>' +
+          '<div class="ov-kpi-card-foot is-tv"><span>Посуточный срез по ' + f.esc(tvDpEndShort) + ' →</span></div>' +
         '</div>';
 
       if (tv.eventsAvailable) {

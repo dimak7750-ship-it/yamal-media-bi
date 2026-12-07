@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T16:48:06+03:00",
+  "generatedAt": "2026-12-07T17:38:09+03:00",
   "periods": {
     "month": {
       "label": "Ноябрь 2026",
@@ -1255,84 +1255,84 @@
     },
     "week": {
       "wordSlice": {
-        "label": "16–22.11.2026",
-        "laggingByWeek": true,
-        "incompleteFlag": "✱ срез на 1 неделю раньше (16–22)",
-        "sourceWord": "Аналитика основных сайтов, 16.11-22.11.docx",
+        "label": "30.11–06.12.2026",
+        "laggingByWeek": false,
+        "incompleteFlag": "",
+        "sourceWord": "Аналитика основных сайтов, 30.11-6.12.docx",
         "summary15": [
           {
             "id": "ks",
             "name": "Красный Север",
             "group": "regional",
-            "visitsTotal": 1565267,
-            "visitsTotalDeltaPct": -7.8,
-            "visitsSite": 254501,
-            "visitsSiteDeltaPct": -6.4,
-            "viewsSite": 573474,
-            "viewsSiteDeltaPct": -5.5,
-            "visitsYnao": 4191,
-            "visitsYnaoDeltaPct": -28.5,
-            "depth": 2.36,
-            "depthDeltaPct": -2.5,
-            "bouncePct": 1.3,
-            "bounceDeltaPp": -0.03,
+            "visitsTotal": 1351293,
+            "visitsTotalDeltaPct": -6.9,
+            "visitsSite": 126977,
+            "visitsSiteDeltaPct": -52.9,
+            "viewsSite": 318512,
+            "viewsSiteDeltaPct": -46.8,
+            "visitsYnao": 4570,
+            "visitsYnaoDeltaPct": 0.4,
+            "depth": 2.64,
+            "depthDeltaPct": 13.8,
+            "bouncePct": 2.61,
+            "bounceDeltaPp": 1.1,
             "quality": {
-              "ynaoSharePct": 1.646752,
-              "prevYnaoSharePct": 2.155748,
-              "ynaoShareDeltaPp": -0.509,
-              "dzenDependencyPct": 83.740729,
-              "prevDzenDependencyPct": 83.983923,
-              "dzenDependencyDeltaPp": -0.2432,
-              "engagedVisits": 251192,
-              "prevEngagedVisits": 268286,
-              "engagedVisitsDeltaPct": -6.3716
+              "ynaoSharePct": 3.599077,
+              "prevYnaoSharePct": 1.688412,
+              "ynaoShareDeltaPp": 1.9107,
+              "dzenDependencyPct": 90.603296,
+              "prevDzenDependencyPct": 81.426048,
+              "dzenDependencyDeltaPp": 9.1772,
+              "engagedVisits": 123663,
+              "prevEngagedVisits": 265519,
+              "engagedVisitsDeltaPct": -53.4259
             },
-            "materialsTotal": 161,
-            "materialsDeltaAbs": -10,
-            "wellReadCount": 42,
-            "wellReadDeltaAbs": -11,
+            "materialsTotal": 126,
+            "materialsDeltaAbs": -39,
+            "wellReadCount": 38,
+            "wellReadDeltaAbs": -27,
             "wellReadThreshold": "500+ просмотров",
             "thresholdNote": null,
             "trafficSources": [
               {
                 "source": "Google",
-                "sharePct": 25.4,
-                "deltaPct": 62.0
+                "sharePct": 62.9,
+                "deltaPct": -25.2
               },
               {
                 "source": "Яндекс",
-                "sharePct": 3.9,
-                "deltaPct": -8.2
+                "sharePct": 9.4,
+                "deltaPct": 12.9
               },
               {
                 "source": "Прямые заходы",
-                "sharePct": 70.2,
-                "deltaPct": -18.6
+                "sharePct": 26.7,
+                "deltaPct": -77.5
               },
               {
                 "source": "news.google.com",
-                "sharePct": 0.05,
-                "deltaPct": -15.4
+                "sharePct": 0.14,
+                "deltaPct": 70.4
               },
               {
                 "source": "ВК",
-                "sharePct": 0.06,
-                "deltaPct": -19.2
+                "sharePct": 0.11,
+                "deltaPct": 2.2
               },
               {
                 "source": "Внутренние переходы",
                 "sharePct": 0.02,
-                "deltaPct": -66.9
+                "deltaPct": -14.2
               },
               {
                 "source": "Яндекс.Директ",
-                "sharePct": 0.1,
-                "deltaPct": -48.3
+                "sharePct": 0.16,
+                "deltaPct": -46.6
               },
               {
                 "source": "Google Discover",
-                "sharePct": 0.03,
-                "deltaPct": 163.3
+                "sharePct": 0.1,
+                "deltaPct": -10.9
               },
               {
                 "source": "chatgpt.com",
@@ -1341,18 +1341,13 @@
               },
               {
                 "source": "24smi",
-                "sharePct": null,
-                "deltaPct": null
+                "sharePct": 0.1,
+                "deltaPct": 100.0
               },
               {
                 "source": "smi2",
                 "sharePct": null,
                 "deltaPct": null
-              },
-              {
-                "source": "aocr.org",
-                "sharePct": null,
-                "deltaPct": -100.0
               }
             ],
             "topArticle": null
@@ -1361,55 +1356,55 @@
             "id": "sp",
             "name": "Север-Пресс",
             "group": "regional",
-            "visitsTotal": 62427,
-            "visitsTotalDeltaPct": -30.3,
-            "visitsSite": 47078,
-            "visitsSiteDeltaPct": -32.8,
-            "viewsSite": 136785,
-            "viewsSiteDeltaPct": -17.9,
-            "visitsYnao": 3763,
-            "visitsYnaoDeltaPct": -38.7,
-            "depth": 3.01,
-            "depthDeltaPct": 16.6,
-            "bouncePct": 5.23,
-            "bounceDeltaPp": -11.8,
+            "visitsTotal": 90399,
+            "visitsTotalDeltaPct": 42.8,
+            "visitsSite": 77514,
+            "visitsSiteDeltaPct": 50.7,
+            "viewsSite": 161977,
+            "viewsSiteDeltaPct": 15.4,
+            "visitsYnao": 3300,
+            "visitsYnaoDeltaPct": -6.9,
+            "depth": 2.2,
+            "depthDeltaPct": -21.5,
+            "bouncePct": 27.21,
+            "bounceDeltaPp": 9.6,
             "quality": {
-              "ynaoSharePct": 7.993118,
-              "prevYnaoSharePct": 8.762439,
-              "ynaoShareDeltaPp": -0.7693,
-              "dzenDependencyPct": 24.587118,
-              "prevDzenDependencyPct": 21.781579,
-              "dzenDependencyDeltaPp": 2.8055,
-              "engagedVisits": 44616,
-              "prevEngagedVisits": 58126,
-              "engagedVisitsDeltaPct": -23.2426
+              "ynaoSharePct": 4.257295,
+              "prevYnaoSharePct": 6.89124,
+              "ynaoShareDeltaPp": -2.6339,
+              "dzenDependencyPct": 14.253476,
+              "prevDzenDependencyPct": 18.748483,
+              "dzenDependencyDeltaPp": -4.495,
+              "engagedVisits": 56422,
+              "prevEngagedVisits": 42378,
+              "engagedVisitsDeltaPct": 33.1398
             },
-            "materialsTotal": 330,
-            "materialsDeltaAbs": 12,
-            "wellReadCount": 8,
-            "wellReadDeltaAbs": -6,
+            "materialsTotal": 354,
+            "materialsDeltaAbs": -3,
+            "wellReadCount": 30,
+            "wellReadDeltaAbs": -3,
             "wellReadThreshold": "500+ просмотров",
             "thresholdNote": null,
             "trafficSources": [
               {
                 "source": "Яндекс",
-                "sharePct": 64.4,
-                "deltaPct": -4.6
+                "sharePct": 40.8,
+                "deltaPct": 9.6
               },
               {
                 "source": "Google",
-                "sharePct": 19.1,
-                "deltaPct": 1.5
+                "sharePct": 51.9,
+                "deltaPct": 151.1
               },
               {
                 "source": "Прямые заходы",
-                "sharePct": 10.7,
-                "deltaPct": -79.7
+                "sharePct": 5.6,
+                "deltaPct": -6.9
               },
               {
                 "source": "Яндекс.Директ",
-                "sharePct": 2.0,
-                "deltaPct": -65.7
+                "sharePct": 0.3,
+                "deltaPct": -32.4
               },
               {
                 "source": "widget.sparrow.ru",
@@ -1423,8 +1418,8 @@
               },
               {
                 "source": "ВК",
-                "sharePct": 0.6,
-                "deltaPct": 30.4
+                "sharePct": 0.2,
+                "deltaPct": -5.8
               },
               {
                 "source": "chatgpt.com",
@@ -1433,18 +1428,18 @@
               },
               {
                 "source": "Внутренние переходы",
-                "sharePct": 0.2,
-                "deltaPct": 3.8
+                "sharePct": 0.08,
+                "deltaPct": 8.6
               },
               {
                 "source": "24smi.press",
-                "sharePct": 0.06,
-                "deltaPct": 92.8
+                "sharePct": null,
+                "deltaPct": null
               },
               {
                 "source": "24smi.info",
-                "sharePct": 1.5,
-                "deltaPct": 21.2
+                "sharePct": 0.1,
+                "deltaPct": -84.9
               },
               {
                 "source": "stories-ru.apexnews-global.com",
@@ -1457,9 +1452,14 @@
                 "deltaPct": null
               },
               {
+                "source": "instagram.com *",
+                "sharePct": null,
+                "deltaPct": null
+              },
+              {
                 "source": "aocr.org",
                 "sharePct": null,
-                "deltaPct": -100.0
+                "deltaPct": null
               }
             ],
             "topArticle": null
@@ -1468,55 +1468,55 @@
             "id": "ym",
             "name": "Ямал-Медиа",
             "group": "regional",
-            "visitsTotal": 392732,
-            "visitsTotalDeltaPct": -27.7,
-            "visitsSite": 319197,
-            "visitsSiteDeltaPct": -5.2,
-            "viewsSite": 634249,
-            "viewsSiteDeltaPct": 0.8,
-            "visitsYnao": 4101,
-            "visitsYnaoDeltaPct": 27.2,
-            "depth": 2.06,
-            "depthDeltaPct": 3.7,
-            "bouncePct": 77.98,
-            "bounceDeltaPp": -2.0,
+            "visitsTotal": 358513,
+            "visitsTotalDeltaPct": -22.9,
+            "visitsSite": 274048,
+            "visitsSiteDeltaPct": -20.2,
+            "viewsSite": 564370,
+            "viewsSiteDeltaPct": -10.5,
+            "visitsYnao": 4077,
+            "visitsYnaoDeltaPct": 20.9,
+            "depth": 2.19,
+            "depthDeltaPct": 15.5,
+            "bouncePct": 82.58,
+            "bounceDeltaPp": -3.3,
             "quality": {
-              "ynaoSharePct": 1.284787,
-              "prevYnaoSharePct": 0.95753,
-              "ynaoShareDeltaPp": 0.3273,
-              "dzenDependencyPct": 18.723964,
-              "prevDzenDependencyPct": 38.014163,
-              "dzenDependencyDeltaPp": -19.2902,
-              "engagedVisits": 70287,
-              "prevEngagedVisits": 67408,
-              "engagedVisitsDeltaPct": 4.271
+              "ynaoSharePct": 1.487696,
+              "prevYnaoSharePct": 0.981953,
+              "ynaoShareDeltaPp": 0.5057,
+              "dzenDependencyPct": 23.559815,
+              "prevDzenDependencyPct": 26.146137,
+              "dzenDependencyDeltaPp": -2.5863,
+              "engagedVisits": 47739,
+              "prevEngagedVisits": 48491,
+              "engagedVisitsDeltaPct": -1.5508
             },
-            "materialsTotal": 881,
-            "materialsDeltaAbs": -14,
-            "wellReadCount": 6,
-            "wellReadDeltaAbs": 2,
-            "wellReadThreshold": "500+ визитов",
+            "materialsTotal": 903,
+            "materialsDeltaAbs": 25,
+            "wellReadCount": 32,
+            "wellReadDeltaAbs": 11,
+            "wellReadThreshold": "500+ просмотров",
             "thresholdNote": null,
             "trafficSources": [
               {
                 "source": "Яндекс",
-                "sharePct": 12.8,
-                "deltaPct": 5.3
+                "sharePct": 13.1,
+                "deltaPct": 2.0
               },
               {
                 "source": "Google",
-                "sharePct": 3.0,
-                "deltaPct": -0.7
+                "sharePct": 3.1,
+                "deltaPct": -5.4
               },
               {
                 "source": "Прямые заходы",
-                "sharePct": 83.0,
-                "deltaPct": -6.5
+                "sharePct": 82.7,
+                "deltaPct": -23.8
               },
               {
                 "source": "Внутренние переходы",
-                "sharePct": 0.05,
-                "deltaPct": 1.1
+                "sharePct": 0.07,
+                "deltaPct": 4.6
               },
               {
                 "source": "widget.sparrow.ru",
@@ -1530,8 +1530,8 @@
               },
               {
                 "source": "Яндекс.Директ",
-                "sharePct": 0.2,
-                "deltaPct": 100.0
+                "sharePct": 0.1,
+                "deltaPct": 70.6
               },
               {
                 "source": "sparrow.press",
@@ -1540,8 +1540,8 @@
               },
               {
                 "source": "ВК",
-                "sharePct": 0.06,
-                "deltaPct": 0.0
+                "sharePct": 0.1,
+                "deltaPct": 112.3
               },
               {
                 "source": "Пикабу",
@@ -1550,33 +1550,28 @@
               },
               {
                 "source": "Одноклассники",
-                "sharePct": null,
-                "deltaPct": null
+                "sharePct": 0.0066,
+                "deltaPct": 80.0
               },
               {
                 "source": "24smi",
-                "sharePct": 0.1,
-                "deltaPct": -50.8
-              },
-              {
-                "source": "volleybolist.ru",
-                "sharePct": 0.03,
-                "deltaPct": -94.7
-              },
-              {
-                "source": "smi2",
-                "sharePct": 0.12,
-                "deltaPct": -46.5
-              },
-              {
-                "source": "sport24",
                 "sharePct": 0.05,
                 "deltaPct": 100.0
               },
               {
-                "source": "aocr.org",
+                "source": "volleybolist.ru",
                 "sharePct": null,
-                "deltaPct": -100.0
+                "deltaPct": null
+              },
+              {
+                "source": "smi2",
+                "sharePct": 0.2,
+                "deltaPct": 307.2
+              },
+              {
+                "source": "tg",
+                "sharePct": 0.02,
+                "deltaPct": 100.0
               }
             ],
             "topArticle": null
@@ -1585,65 +1580,65 @@
             "id": "mk",
             "name": "МК-Ямал",
             "group": "regional",
-            "visitsTotal": 9537,
-            "visitsTotalDeltaPct": 11.4,
-            "visitsSite": 5293,
-            "visitsSiteDeltaPct": -25.7,
-            "viewsSite": 10259,
-            "viewsSiteDeltaPct": -21.6,
-            "visitsYnao": 1100,
-            "visitsYnaoDeltaPct": -21.9,
-            "depth": 1.96,
-            "depthDeltaPct": 3.8,
-            "bouncePct": 36.86,
-            "bounceDeltaPp": -2.9,
+            "visitsTotal": 8012,
+            "visitsTotalDeltaPct": -38.8,
+            "visitsSite": 5319,
+            "visitsSiteDeltaPct": 1.3,
+            "viewsSite": 10335,
+            "viewsSiteDeltaPct": 2.2,
+            "visitsYnao": 1320,
+            "visitsYnaoDeltaPct": 9.8,
+            "depth": 2.02,
+            "depthDeltaPct": 3.7,
+            "bouncePct": 30.78,
+            "bounceDeltaPp": -5.6,
             "quality": {
-              "ynaoSharePct": 20.782165,
-              "prevYnaoSharePct": 19.770997,
-              "ynaoShareDeltaPp": 1.0112,
-              "dzenDependencyPct": 44.500367,
-              "prevDzenDependencyPct": 16.787899,
-              "dzenDependencyDeltaPp": 27.7125,
-              "engagedVisits": 3342,
-              "prevEngagedVisits": 4291,
-              "engagedVisitsDeltaPct": -22.1161
+              "ynaoSharePct": 24.816695,
+              "prevYnaoSharePct": 22.895548,
+              "ynaoShareDeltaPp": 1.9211,
+              "dzenDependencyPct": 33.612082,
+              "prevDzenDependencyPct": 59.891998,
+              "dzenDependencyDeltaPp": -26.2799,
+              "engagedVisits": 3682,
+              "prevEngagedVisits": 3341,
+              "engagedVisitsDeltaPct": 10.2065
             },
-            "materialsTotal": 229,
-            "materialsDeltaAbs": 2,
-            "wellReadCount": 0,
-            "wellReadDeltaAbs": -6,
+            "materialsTotal": 232,
+            "materialsDeltaAbs": -9,
+            "wellReadCount": 2,
+            "wellReadDeltaAbs": 2,
             "wellReadThreshold": "100+ просмотров*",
             "thresholdNote": "Порог снижен со стандартных 500+ до 100+ просмотров (пометка «*» в отчёте).",
             "trafficSources": [
               {
                 "source": "Прямые заходы",
-                "sharePct": 34.0,
-                "deltaPct": -28.3
+                "sharePct": 21.5,
+                "deltaPct": -17.9
               },
               {
                 "source": "Яндекс",
-                "sharePct": 48.0,
-                "deltaPct": -19.6
+                "sharePct": 52.6,
+                "deltaPct": 6.2
               },
               {
                 "source": "ВК",
-                "sharePct": 1.8,
-                "deltaPct": 7.7
+                "sharePct": 3.5,
+                "deltaPct": 102.1
               },
               {
                 "source": "Google",
-                "sharePct": 7.5,
-                "deltaPct": -41.8
+                "sharePct": 12.1,
+                "deltaPct": -3.4
               },
               {
                 "source": "mk.ru",
-                "sharePct": 5.5,
-                "deltaPct": -25.5
+                "sharePct": 6.2,
+                "deltaPct": 8.2
               },
               {
                 "source": "smi2",
-                "sharePct": null,
-                "deltaPct": null
+                "sharePct": 0.3,
+                "deltaPct": 100.0
               },
               {
                 "source": "stories-ru.apexnews-global.com",
@@ -1651,9 +1646,14 @@
                 "deltaPct": null
               },
               {
+                "source": "Одноклассники",
+                "sharePct": 0.6,
+                "deltaPct": 112.5
+              },
+              {
                 "source": "Внутренние переходы",
-                "sharePct": 0.3,
-                "deltaPct": -23.0
+                "sharePct": 0.7,
+                "deltaPct": 127.7
               }
             ],
             "topArticle": null
@@ -1662,31 +1662,31 @@
             "id": "krasnoselkup",
             "name": "Красноселькуп",
             "group": "municipal",
-            "visitsTotal": 304,
-            "visitsTotalDeltaPct": -84.8,
-            "visitsSite": 239,
-            "visitsSiteDeltaPct": 11.1,
-            "viewsSite": 400,
-            "viewsSiteDeltaPct": 37.4,
-            "visitsYnao": 49,
-            "visitsYnaoDeltaPct": 40.0,
-            "depth": 1.68,
-            "depthDeltaPct": 11.2,
-            "bouncePct": 18.41,
-            "bounceDeltaPp": -4.8,
+            "visitsTotal": 328,
+            "visitsTotalDeltaPct": 6.1,
+            "visitsSite": 295,
+            "visitsSiteDeltaPct": 13.4,
+            "viewsSite": 627,
+            "viewsSiteDeltaPct": 23.9,
+            "visitsYnao": 68,
+            "visitsYnaoDeltaPct": 25.9,
+            "depth": 2.15,
+            "depthDeltaPct": 10.0,
+            "bouncePct": 24.75,
+            "bounceDeltaPp": -4.4,
             "quality": {
-              "ynaoSharePct": 20.502092,
-              "prevYnaoSharePct": 16.269874,
-              "ynaoShareDeltaPp": 4.2322,
-              "dzenDependencyPct": 21.381579,
-              "prevDzenDependencyPct": 89.243924,
-              "dzenDependencyDeltaPp": -67.8623,
-              "engagedVisits": 195,
-              "prevEngagedVisits": 165,
-              "engagedVisitsDeltaPct": 18.1818
+              "ynaoSharePct": 23.050847,
+              "prevYnaoSharePct": 20.762241,
+              "ynaoShareDeltaPp": 2.2886,
+              "dzenDependencyPct": 10.060976,
+              "prevDzenDependencyPct": 15.850701,
+              "dzenDependencyDeltaPp": -5.7897,
+              "engagedVisits": 222,
+              "prevEngagedVisits": 184,
+              "engagedVisitsDeltaPct": 20.6522
             },
-            "materialsTotal": 37,
-            "materialsDeltaAbs": 13,
+            "materialsTotal": null,
+            "materialsDeltaAbs": null,
             "wellReadCount": 0,
             "wellReadDeltaAbs": 0,
             "wellReadThreshold": "50+ просмотров",
@@ -1698,193 +1698,189 @@
             "id": "priurale",
             "name": "Приуралье",
             "group": "municipal",
-            "visitsTotal": 425,
-            "visitsTotalDeltaPct": -12.0,
-            "visitsSite": 352,
-            "visitsSiteDeltaPct": 9.6,
-            "viewsSite": 562,
-            "viewsSiteDeltaPct": -6.8,
-            "visitsYnao": 128,
-            "visitsYnaoDeltaPct": 11.3,
-            "depth": 1.63,
-            "depthDeltaPct": -17.4,
-            "bouncePct": 20.17,
-            "bounceDeltaPp": -9.4,
+            "visitsTotal": 763,
+            "visitsTotalDeltaPct": 87.4,
+            "visitsSite": 595,
+            "visitsSiteDeltaPct": 78.6,
+            "viewsSite": 936,
+            "viewsSiteDeltaPct": 70.4,
+            "visitsYnao": 221,
+            "visitsYnaoDeltaPct": 154.0,
+            "depth": 1.59,
+            "depthDeltaPct": -8.8,
+            "bouncePct": 14.45,
+            "bounceDeltaPp": -9.5,
             "quality": {
-              "ynaoSharePct": 36.363636,
-              "prevYnaoSharePct": 35.808217,
-              "ynaoShareDeltaPp": 0.5554,
-              "dzenDependencyPct": 17.176471,
-              "prevDzenDependencyPct": 33.499356,
-              "dzenDependencyDeltaPp": -16.3229,
-              "engagedVisits": 281,
-              "prevEngagedVisits": 226,
-              "engagedVisitsDeltaPct": 24.3363
+              "ynaoSharePct": 37.142857,
+              "prevYnaoSharePct": 26.116985,
+              "ynaoShareDeltaPp": 11.0259,
+              "dzenDependencyPct": 22.018349,
+              "prevDzenDependencyPct": 18.176028,
+              "dzenDependencyDeltaPp": 3.8423,
+              "engagedVisits": 509,
+              "prevEngagedVisits": 253,
+              "engagedVisitsDeltaPct": 101.1858
             },
-            "materialsTotal": 50,
-            "materialsDeltaAbs": -2,
-            "wellReadCount": 1,
-            "wellReadDeltaAbs": 0,
+            "materialsTotal": null,
+            "materialsDeltaAbs": null,
+            "wellReadCount": 0,
+            "wellReadDeltaAbs": -1,
             "wellReadThreshold": "50+ просмотров",
             "thresholdNote": null,
             "trafficSources": [],
             "topArticle": {
-              "date": "2026-11-18",
-              "title": "В Лабытнанги состоялся финал конкурса «Мисс УИС 2026». Фото",
-              "views": 58
+              "date": "2026-12-01",
+              "title": "Названа дата запуска судов на воздушной подушке между Салехардом и Лабытнанги",
+              "views": 21
             }
           },
           {
             "id": "salekhard",
             "name": "Салехард",
             "group": "municipal",
-            "visitsTotal": 3239,
-            "visitsTotalDeltaPct": -13.0,
-            "visitsSite": 2664,
-            "visitsSiteDeltaPct": -25.4,
-            "viewsSite": 3306,
-            "viewsSiteDeltaPct": -15.4,
-            "visitsYnao": 1065,
-            "visitsYnaoDeltaPct": 93.2,
-            "depth": 1.21,
-            "depthDeltaPct": 9.9,
-            "bouncePct": 25.19,
-            "bounceDeltaPp": -31.8,
+            "visitsTotal": 3032,
+            "visitsTotalDeltaPct": 15.5,
+            "visitsSite": 2281,
+            "visitsSiteDeltaPct": -1.2,
+            "viewsSite": 2913,
+            "viewsSiteDeltaPct": -2.9,
+            "visitsYnao": 939,
+            "visitsYnaoDeltaPct": 14.0,
+            "depth": 1.28,
+            "depthDeltaPct": -0.9,
+            "bouncePct": 24.38,
+            "bounceDeltaPp": -0.007,
             "quality": {
-              "ynaoSharePct": 39.977477,
-              "prevYnaoSharePct": 15.436438,
-              "ynaoShareDeltaPp": 24.541,
-              "dzenDependencyPct": 17.752393,
-              "prevDzenDependencyPct": 4.081209,
-              "dzenDependencyDeltaPp": 13.6712,
-              "engagedVisits": 1993,
-              "prevEngagedVisits": 1536,
-              "engagedVisitsDeltaPct": 29.7526
+              "ynaoSharePct": 41.166155,
+              "prevYnaoSharePct": 35.677335,
+              "ynaoShareDeltaPp": 5.4888,
+              "dzenDependencyPct": 24.769129,
+              "prevDzenDependencyPct": 12.05298,
+              "dzenDependencyDeltaPp": 12.7161,
+              "engagedVisits": 1725,
+              "prevEngagedVisits": 1746,
+              "engagedVisitsDeltaPct": -1.2027
             },
-            "materialsTotal": 70,
-            "materialsDeltaAbs": 10,
+            "materialsTotal": null,
+            "materialsDeltaAbs": null,
             "wellReadCount": 5,
             "wellReadDeltaAbs": 3,
             "wellReadThreshold": "50+ просмотров",
             "thresholdNote": null,
             "trafficSources": [],
             "topArticle": {
-              "date": "2026-11-17",
-              "title": "На переправе Салехард — Лабытнанги сократили паромы и обновили расписание",
-              "views": 100
+              "date": "2026-12-03",
+              "title": "Салехард простился с погибшей при пожаре семьей Гераськиных",
+              "views": 120
             }
           },
           {
             "id": "gubkinskiy",
             "name": "Губкинский",
             "group": "municipal",
-            "visitsTotal": 424,
-            "visitsTotalDeltaPct": 89.2,
-            "visitsSite": 304,
-            "visitsSiteDeltaPct": 97.4,
-            "viewsSite": 560,
-            "viewsSiteDeltaPct": 62.3,
-            "visitsYnao": 106,
-            "visitsYnaoDeltaPct": 60.6,
-            "depth": 1.81,
-            "depthDeltaPct": -27.1,
-            "bouncePct": 28.29,
-            "bounceDeltaPp": 10.7,
+            "visitsTotal": 682,
+            "visitsTotalDeltaPct": 21.7,
+            "visitsSite": 521,
+            "visitsSiteDeltaPct": 21.1,
+            "viewsSite": 829,
+            "viewsSiteDeltaPct": 21.9,
+            "visitsYnao": 216,
+            "visitsYnaoDeltaPct": 16.1,
+            "depth": 1.63,
+            "depthDeltaPct": 1.9,
+            "bouncePct": 18.43,
+            "bounceDeltaPp": -13.6,
             "quality": {
-              "ynaoSharePct": 34.868421,
-              "prevYnaoSharePct": 42.858196,
-              "ynaoShareDeltaPp": -7.9898,
-              "dzenDependencyPct": 28.301887,
-              "prevDzenDependencyPct": 31.280228,
-              "dzenDependencyDeltaPp": -2.9783,
-              "engagedVisits": 218,
-              "prevEngagedVisits": 127,
-              "engagedVisitsDeltaPct": 71.6535
+              "ynaoSharePct": 41.458733,
+              "prevYnaoSharePct": 43.244208,
+              "ynaoShareDeltaPp": -1.7855,
+              "dzenDependencyPct": 23.607038,
+              "prevDzenDependencyPct": 23.228543,
+              "dzenDependencyDeltaPp": 0.3785,
+              "engagedVisits": 425,
+              "prevEngagedVisits": 292,
+              "engagedVisitsDeltaPct": 45.5479
             },
-            "materialsTotal": 36,
-            "materialsDeltaAbs": 0,
+            "materialsTotal": null,
+            "materialsDeltaAbs": null,
             "wellReadCount": 1,
             "wellReadDeltaAbs": 1,
             "wellReadThreshold": "50+ просмотров",
             "thresholdNote": null,
             "trafficSources": [],
             "topArticle": {
-              "date": "2026-11-17",
-              "title": "Многодетная мама из Губкинского Татьяна Дротик рассказала свою историю",
-              "views": 109
+              "date": "2026-12-01",
+              "title": "Глава Губкинского Андрей Бандурко покидает пост",
+              "views": 119
             }
           },
           {
             "id": "muravlenko",
             "name": "Муравленко",
             "group": "municipal",
-            "visitsTotal": 116580,
-            "visitsTotalDeltaPct": -32.4,
-            "visitsSite": 272,
-            "visitsSiteDeltaPct": 48.6,
-            "viewsSite": 416,
-            "viewsSiteDeltaPct": 31.6,
-            "visitsYnao": 97,
-            "visitsYnaoDeltaPct": 61.6,
-            "depth": 1.56,
-            "depthDeltaPct": -11.2,
-            "bouncePct": 27.57,
-            "bounceDeltaPp": -0.8,
+            "visitsTotal": 21779,
+            "visitsTotalDeltaPct": -60.3,
+            "visitsSite": 270,
+            "visitsSiteDeltaPct": -15.8,
+            "viewsSite": 547,
+            "viewsSiteDeltaPct": 9.4,
+            "visitsYnao": 118,
+            "visitsYnaoDeltaPct": -22.3,
+            "depth": 2.03,
+            "depthDeltaPct": 23.1,
+            "bouncePct": 24.81,
+            "bounceDeltaPp": -1.0,
             "quality": {
-              "ynaoSharePct": 35.661765,
-              "prevYnaoSharePct": 32.792935,
-              "ynaoShareDeltaPp": 2.8688,
-              "dzenDependencyPct": 99.766684,
-              "prevDzenDependencyPct": 99.893862,
-              "dzenDependencyDeltaPp": -0.1272,
-              "engagedVisits": 197,
-              "prevEngagedVisits": 131,
-              "engagedVisitsDeltaPct": 50.3817
+              "ynaoSharePct": 43.703704,
+              "prevYnaoSharePct": 47.359741,
+              "ynaoShareDeltaPp": -3.656,
+              "dzenDependencyPct": 98.760274,
+              "prevDzenDependencyPct": 99.415473,
+              "dzenDependencyDeltaPp": -0.6552,
+              "engagedVisits": 203,
+              "prevEngagedVisits": 238,
+              "engagedVisitsDeltaPct": -14.7059
             },
-            "materialsTotal": 57,
-            "materialsDeltaAbs": 7,
+            "materialsTotal": null,
+            "materialsDeltaAbs": null,
             "wellReadCount": 0,
             "wellReadDeltaAbs": 0,
             "wellReadThreshold": "50+ просмотров",
             "thresholdNote": null,
             "trafficSources": [],
-            "topArticle": {
-              "date": "2026-11-16",
-              "title": "Телеведущий Александр Гордон признался в любви Муравленко",
-              "views": 20
-            }
+            "topArticle": null
           },
           {
             "id": "nadym",
             "name": "Надым",
             "group": "municipal",
-            "visitsTotal": 713,
-            "visitsTotalDeltaPct": 142.5,
-            "visitsSite": 294,
-            "visitsSiteDeltaPct": 23.0,
-            "viewsSite": 466,
-            "viewsSiteDeltaPct": 27.6,
-            "visitsYnao": 154,
-            "visitsYnaoDeltaPct": 10.7,
-            "depth": 1.59,
-            "depthDeltaPct": 1.9,
-            "bouncePct": 18.37,
-            "bounceDeltaPp": -0.04,
+            "visitsTotal": 822,
+            "visitsTotalDeltaPct": -11.0,
+            "visitsSite": 668,
+            "visitsSiteDeltaPct": 38.5,
+            "viewsSite": 1066,
+            "viewsSiteDeltaPct": 52.5,
+            "visitsYnao": 325,
+            "visitsYnaoDeltaPct": 68.3,
+            "depth": 1.51,
+            "depthDeltaPct": 3.0,
+            "bouncePct": 32.04,
+            "bounceDeltaPp": 11.0,
             "quality": {
-              "ynaoSharePct": 52.380952,
-              "prevYnaoSharePct": 58.201058,
-              "ynaoShareDeltaPp": -5.8201,
-              "dzenDependencyPct": 58.765778,
-              "prevDzenDependencyPct": 18.704888,
-              "dzenDependencyDeltaPp": 40.0609,
-              "engagedVisits": 240,
-              "prevEngagedVisits": 195,
-              "engagedVisitsDeltaPct": 23.0769
+              "ynaoSharePct": 48.652695,
+              "prevYnaoSharePct": 40.038017,
+              "ynaoShareDeltaPp": 8.6147,
+              "dzenDependencyPct": 18.734793,
+              "prevDzenDependencyPct": 47.779037,
+              "dzenDependencyDeltaPp": -29.0442,
+              "engagedVisits": 454,
+              "prevEngagedVisits": 381,
+              "engagedVisitsDeltaPct": 19.1601
             },
-            "materialsTotal": 58,
-            "materialsDeltaAbs": 15,
+            "materialsTotal": null,
+            "materialsDeltaAbs": null,
             "wellReadCount": 0,
-            "wellReadDeltaAbs": 0,
+            "wellReadDeltaAbs": -1,
             "wellReadThreshold": "50+ просмотров",
             "thresholdNote": null,
             "trafficSources": [],
@@ -1894,151 +1890,147 @@
             "id": "nur",
             "name": "Новый Уренгой",
             "group": "municipal",
-            "visitsTotal": 684,
-            "visitsTotalDeltaPct": 71.4,
-            "visitsSite": 351,
-            "visitsSiteDeltaPct": 116.6,
-            "viewsSite": 573,
-            "viewsSiteDeltaPct": 196.8,
-            "visitsYnao": 105,
-            "visitsYnaoDeltaPct": 64.0,
-            "depth": 1.65,
-            "depthDeltaPct": 37.1,
-            "bouncePct": 21.94,
-            "bounceDeltaPp": -3.3,
+            "visitsTotal": 1125,
+            "visitsTotalDeltaPct": 181.2,
+            "visitsSite": 1002,
+            "visitsSiteDeltaPct": 265.6,
+            "viewsSite": 1424,
+            "viewsSiteDeltaPct": 280.7,
+            "visitsYnao": 295,
+            "visitsYnaoDeltaPct": 268.7,
+            "depth": 1.23,
+            "depthDeltaPct": -10.7,
+            "bouncePct": 47.9,
+            "bounceDeltaPp": 28.2,
             "quality": {
-              "ynaoSharePct": 29.91453,
-              "prevYnaoSharePct": 39.509068,
-              "ynaoShareDeltaPp": -9.5945,
-              "dzenDependencyPct": 48.684211,
-              "prevDzenDependencyPct": 59.392769,
-              "dzenDependencyDeltaPp": -10.7086,
-              "engagedVisits": 274,
-              "prevEngagedVisits": 121,
-              "engagedVisitsDeltaPct": 126.4463
+              "ynaoSharePct": 29.441118,
+              "prevYnaoSharePct": 29.193579,
+              "ynaoShareDeltaPp": 0.2475,
+              "dzenDependencyPct": 10.933333,
+              "prevDzenDependencyPct": 31.494675,
+              "dzenDependencyDeltaPp": -20.5613,
+              "engagedVisits": 522,
+              "prevEngagedVisits": 220,
+              "engagedVisitsDeltaPct": 137.2727
             },
-            "materialsTotal": 63,
-            "materialsDeltaAbs": 14,
-            "wellReadCount": 1,
-            "wellReadDeltaAbs": 1,
+            "materialsTotal": null,
+            "materialsDeltaAbs": null,
+            "wellReadCount": 0,
+            "wellReadDeltaAbs": -1,
             "wellReadThreshold": "50+ просмотров",
             "thresholdNote": null,
             "trafficSources": [],
             "topArticle": {
-              "date": "2026-11-17",
-              "title": "«Она сама меня нашла»: в Новом Уренгое спасли собаку с огнестрельным ранением",
-              "views": 60
+              "date": "2026-12-01",
+              "title": "Педагоги из Нового Уренгоя взяли две награды окружного конкурса «Спортивный Олимп — 2026»",
+              "views": 32
             }
           },
           {
             "id": "noyabrsk",
             "name": "Ноябрьск",
             "group": "municipal",
-            "visitsTotal": 2279,
-            "visitsTotalDeltaPct": -40.9,
-            "visitsSite": 1292,
-            "visitsSiteDeltaPct": -39.2,
-            "viewsSite": 1581,
-            "viewsSiteDeltaPct": -35.8,
-            "visitsYnao": 343,
-            "visitsYnaoDeltaPct": 18.6,
-            "depth": 1.18,
-            "depthDeltaPct": 0.8,
-            "bouncePct": 51.08,
-            "bounceDeltaPp": -15.9,
+            "visitsTotal": 2236,
+            "visitsTotalDeltaPct": -12.5,
+            "visitsSite": 1264,
+            "visitsSiteDeltaPct": -11.6,
+            "viewsSite": 1728,
+            "viewsSiteDeltaPct": -11.1,
+            "visitsYnao": 480,
+            "visitsYnaoDeltaPct": 6.1,
+            "depth": 1.23,
+            "depthDeltaPct": 1.2,
+            "bouncePct": 37.5,
+            "bounceDeltaPp": -2.8,
             "quality": {
-              "ynaoSharePct": 26.547988,
-              "prevYnaoSharePct": 13.609761,
-              "ynaoShareDeltaPp": 12.9382,
-              "dzenDependencyPct": 43.308469,
-              "prevDzenDependencyPct": 44.893594,
-              "dzenDependencyDeltaPp": -1.5851,
-              "engagedVisits": 632,
-              "prevEngagedVisits": 702,
-              "engagedVisitsDeltaPct": -9.9715
+              "ynaoSharePct": 37.974684,
+              "prevYnaoSharePct": 31.639604,
+              "ynaoShareDeltaPp": 6.3351,
+              "dzenDependencyPct": 43.470483,
+              "prevDzenDependencyPct": 44.04601,
+              "dzenDependencyDeltaPp": -0.5755,
+              "engagedVisits": 790,
+              "prevEngagedVisits": 854,
+              "engagedVisitsDeltaPct": -7.4941
             },
-            "materialsTotal": 56,
-            "materialsDeltaAbs": -13,
-            "wellReadCount": 1,
+            "materialsTotal": null,
+            "materialsDeltaAbs": null,
+            "wellReadCount": 0,
             "wellReadDeltaAbs": -1,
             "wellReadThreshold": "50+ просмотров",
             "thresholdNote": null,
             "trafficSources": [],
             "topArticle": {
-              "date": "2026-11-18",
-              "title": "Основан на реальных событиях: ноябрянам показали спектакль про отца и дочь на СВО. Фото",
-              "views": 68
+              "date": "2026-12-03",
+              "title": "«Один из лучших опытов в стране»: депутат Госдумы оценил приют для животных Ноябрьска",
+              "views": 42
             }
           },
           {
             "id": "purovskiy",
             "name": "Пуровский",
             "group": "municipal",
-            "visitsTotal": 382,
-            "visitsTotalDeltaPct": 14.0,
-            "visitsSite": 336,
-            "visitsSiteDeltaPct": 33.8,
-            "viewsSite": 510,
-            "viewsSiteDeltaPct": 44.0,
-            "visitsYnao": 110,
-            "visitsYnaoDeltaPct": 22.2,
-            "depth": 1.56,
-            "depthDeltaPct": 5.6,
-            "bouncePct": 34.23,
-            "bounceDeltaPp": -14.7,
+            "visitsTotal": 612,
+            "visitsTotalDeltaPct": -28.1,
+            "visitsSite": 400,
+            "visitsSiteDeltaPct": 23.8,
+            "viewsSite": 741,
+            "viewsSiteDeltaPct": 40.0,
+            "visitsYnao": 133,
+            "visitsYnaoDeltaPct": 33.0,
+            "depth": 1.86,
+            "depthDeltaPct": 8.1,
+            "bouncePct": 47.75,
+            "bounceDeltaPp": 8.4,
             "quality": {
-              "ynaoSharePct": 32.738095,
-              "prevYnaoSharePct": 35.845803,
-              "ynaoShareDeltaPp": -3.1077,
-              "dzenDependencyPct": 12.041885,
-              "prevDzenDependencyPct": 25.058108,
-              "dzenDependencyDeltaPp": -13.0162,
-              "engagedVisits": 221,
-              "prevEngagedVisits": 128,
-              "engagedVisitsDeltaPct": 72.6562
+              "ynaoSharePct": 33.25,
+              "prevYnaoSharePct": 30.95,
+              "ynaoShareDeltaPp": 2.3,
+              "dzenDependencyPct": 34.640523,
+              "prevDzenDependencyPct": 62.040821,
+              "dzenDependencyDeltaPp": -27.4003,
+              "engagedVisits": 209,
+              "prevEngagedVisits": 196,
+              "engagedVisitsDeltaPct": 6.6327
             },
-            "materialsTotal": 74,
-            "materialsDeltaAbs": 23,
+            "materialsTotal": null,
+            "materialsDeltaAbs": null,
             "wellReadCount": 0,
             "wellReadDeltaAbs": 0,
             "wellReadThreshold": "50+ просмотров",
             "thresholdNote": null,
             "trafficSources": [],
-            "topArticle": {
-              "date": "2026-11-21",
-              "title": "В Тарко-Сале стартует всероссийский турнир по греко-римской борьбе",
-              "views": 20
-            }
+            "topArticle": null
           },
           {
             "id": "tazovskiy",
             "name": "Тазовский",
             "group": "municipal",
-            "visitsTotal": 115,
-            "visitsTotalDeltaPct": 32.1,
-            "visitsSite": 100,
-            "visitsSiteDeltaPct": 40.8,
-            "viewsSite": 139,
-            "viewsSiteDeltaPct": 13.9,
-            "visitsYnao": 40,
-            "visitsYnaoDeltaPct": 25.0,
-            "depth": 1.45,
-            "depthDeltaPct": -16.5,
-            "bouncePct": 21.0,
-            "bounceDeltaPp": 15.3,
+            "visitsTotal": 193,
+            "visitsTotalDeltaPct": 94.9,
+            "visitsSite": 160,
+            "visitsSiteDeltaPct": 116.2,
+            "viewsSite": 324,
+            "viewsSiteDeltaPct": 224.0,
+            "visitsYnao": 80,
+            "visitsYnaoDeltaPct": 77.7,
+            "depth": 2.05,
+            "depthDeltaPct": 48.6,
+            "bouncePct": 18.13,
+            "bounceDeltaPp": -6.2,
             "quality": {
-              "ynaoSharePct": 40.0,
-              "prevYnaoSharePct": 45.056,
-              "ynaoShareDeltaPp": -5.056,
-              "dzenDependencyPct": 13.043478,
-              "prevDzenDependencyPct": 18.416502,
-              "dzenDependencyDeltaPp": -5.373,
-              "engagedVisits": 79,
-              "prevEngagedVisits": 67,
-              "engagedVisitsDeltaPct": 17.9104
+              "ynaoSharePct": 50.0,
+              "prevYnaoSharePct": 60.832864,
+              "ynaoShareDeltaPp": -10.8329,
+              "dzenDependencyPct": 17.098446,
+              "prevDzenDependencyPct": 25.265898,
+              "dzenDependencyDeltaPp": -8.1675,
+              "engagedVisits": 131,
+              "prevEngagedVisits": 56,
+              "engagedVisitsDeltaPct": 133.9286
             },
-            "materialsTotal": 43,
-            "materialsDeltaAbs": 3,
+            "materialsTotal": null,
+            "materialsDeltaAbs": null,
             "wellReadCount": 0,
             "wellReadDeltaAbs": 0,
             "wellReadThreshold": "50+ просмотров",
@@ -2050,31 +2042,31 @@
             "id": "yarsale",
             "name": "Яр-Сале",
             "group": "municipal",
-            "visitsTotal": 95,
-            "visitsTotalDeltaPct": -20.1,
-            "visitsSite": 89,
-            "visitsSiteDeltaPct": 3.4,
-            "viewsSite": 137,
-            "viewsSiteDeltaPct": -6.1,
-            "visitsYnao": 66,
-            "visitsYnaoDeltaPct": 26.9,
-            "depth": 1.55,
-            "depthDeltaPct": -10.5,
-            "bouncePct": 14.61,
-            "bounceDeltaPp": 4.1,
+            "visitsTotal": 113,
+            "visitsTotalDeltaPct": 8.6,
+            "visitsSite": 109,
+            "visitsSiteDeltaPct": 19.7,
+            "viewsSite": 187,
+            "viewsSiteDeltaPct": 48.4,
+            "visitsYnao": 76,
+            "visitsYnaoDeltaPct": 28.8,
+            "depth": 1.73,
+            "depthDeltaPct": 23.2,
+            "bouncePct": 8.26,
+            "bounceDeltaPp": -7.1,
             "quality": {
-              "ynaoSharePct": 74.157303,
-              "prevYnaoSharePct": 60.424469,
-              "ynaoShareDeltaPp": 13.7328,
-              "dzenDependencyPct": 6.315789,
-              "prevDzenDependencyPct": 27.607656,
-              "dzenDependencyDeltaPp": -21.2919,
-              "engagedVisits": 76,
+              "ynaoSharePct": 69.724771,
+              "prevYnaoSharePct": 64.798564,
+              "ynaoShareDeltaPp": 4.9262,
+              "dzenDependencyPct": 3.539823,
+              "prevDzenDependencyPct": 12.484752,
+              "dzenDependencyDeltaPp": -8.9449,
+              "engagedVisits": 100,
               "prevEngagedVisits": 77,
-              "engagedVisitsDeltaPct": -1.2987
+              "engagedVisitsDeltaPct": 29.8701
             },
-            "materialsTotal": 36,
-            "materialsDeltaAbs": 5,
+            "materialsTotal": null,
+            "materialsDeltaAbs": null,
             "wellReadCount": 0,
             "wellReadDeltaAbs": 0,
             "wellReadThreshold": "50+ просмотров",
@@ -2085,105 +2077,105 @@
         ]
       },
       "excelSlice": {
-        "label": "23–29.11.2026",
+        "label": "30.11–06.12.2026",
         "incompleteFlag": "✱ 4 окружных СМИ (муниципальные в книге не заполнены)",
-        "sourceExcel": "По сайтам 23.11-29.11.xlsx",
+        "sourceExcel": "По сайтам 30.11-6.12.xlsx",
         "content4": [
           {
             "id": "ks",
             "name": "Красный Север",
-            "articlesCount": 165,
-            "viewsSum": 325415,
-            "viewsMedian": 289.0,
-            "viewsMean": 1972.21,
+            "articlesCount": 126,
+            "viewsSum": 209356,
+            "viewsMedian": 321.5,
+            "viewsMean": 1661.56,
             "byFormat": {
               "Лонгрид": {
-                "count": 28,
-                "views": 221365
+                "count": 27,
+                "views": 150054
               },
               "Новость": {
-                "count": 137,
-                "views": 104050
+                "count": 99,
+                "views": 59302
               }
             },
             "byScope": {
               "Федералка": {
-                "count": 36,
-                "views": 224666
+                "count": 17,
+                "views": 147955
               },
               "Регион": {
-                "count": 129,
-                "views": 100749
+                "count": 109,
+                "views": 61401
               }
             },
             "byType": {
               "Сбойка": {
-                "count": 19,
-                "views": 215093
+                "count": 21,
+                "views": 149834
               },
               "Рерайт": {
-                "count": 122,
-                "views": 100608
+                "count": 83,
+                "views": 54889
               },
               "Эксклюзив": {
-                "count": 15,
-                "views": 8643
+                "count": 13,
+                "views": 2765
               },
               "Не ясно": {
                 "count": 9,
-                "views": 1071
+                "views": 1868
               }
             },
             "topTopics": [
               {
                 "topic": "Гороскоп",
-                "count": 8,
-                "views": 210459
+                "count": 7,
+                "views": 145707
               },
               {
-                "topic": "ЖКХ",
-                "count": 8,
-                "views": 22371
-              },
-              {
-                "topic": "Пожар",
-                "count": 9,
-                "views": 12133
-              },
-              {
-                "topic": "Авиасообщение",
-                "count": 6,
-                "views": 11782
-              },
-              {
-                "topic": "Медицина",
-                "count": 12,
-                "views": 7169
-              },
-              {
-                "topic": "Погода",
-                "count": 6,
-                "views": 6862
+                "topic": "Артюхов",
+                "count": 7,
+                "views": 10821
               },
               {
                 "topic": "Культура, наука",
-                "count": 9,
-                "views": 6635
+                "count": 17,
+                "views": 8046
               },
               {
-                "topic": "Потребрынки",
-                "count": 16,
-                "views": 6561
-              },
-              {
-                "topic": "Природа, животные",
-                "count": 9,
-                "views": 4969
+                "topic": "Дороги, зимники, переправы",
+                "count": 7,
+                "views": 5024
               },
               {
                 "topic": "Развлечения",
+                "count": 4,
+                "views": 4650
+              },
+              {
+                "topic": "Силовики, криминал",
+                "count": 8,
+                "views": 4315
+              },
+              {
+                "topic": "Погода",
+                "count": 3,
+                "views": 3897
+              },
+              {
+                "topic": "Знаменитости",
+                "count": 2,
+                "views": 3001
+              },
+              {
+                "topic": "Конкурсы, форумы, акции",
+                "count": 8,
+                "views": 2937
+              },
+              {
+                "topic": "Потребрынки",
                 "count": 6,
-                "views": 4075
+                "views": 2638
               }
             ],
             "unspecifiedTopic": {
@@ -2191,115 +2183,107 @@
               "views": 0
             },
             "metrica": {
-              "allViews": 598935,
-              "allVisitors": 225761,
-              "ynaoViews": 29986,
-              "ynaoVisitors": 3217
+              "allViews": 318512,
+              "allVisitors": 100233,
+              "ynaoViews": 29028,
+              "ynaoVisitors": 3330
             }
           },
           {
             "id": "sp",
             "name": "Север-Пресс",
-            "articlesCount": 357,
-            "viewsSum": 81318,
-            "viewsMedian": 46.0,
-            "viewsMean": 227.78,
+            "articlesCount": 354,
+            "viewsSum": 76103,
+            "viewsMedian": 36.5,
+            "viewsMean": 214.98,
             "byFormat": {
               "Новость": {
-                "count": 329,
-                "views": 68628
+                "count": 326,
+                "views": 60763
               },
               "Лонгрид": {
                 "count": 28,
-                "views": 12690
+                "views": 15340
               }
             },
             "byScope": {
-              "Регион": {
-                "count": 300,
-                "views": 43656
-              },
               "Федералка": {
-                "count": 57,
-                "views": 37662
+                "count": 51,
+                "views": 38784
+              },
+              "Регион": {
+                "count": 303,
+                "views": 37319
               }
             },
             "byType": {
-              "Рерайт": {
-                "count": 313,
-                "views": 42858
-              },
               "Сбойка": {
-                "count": 19,
-                "views": 29700
+                "count": 18,
+                "views": 35673
+              },
+              "Рерайт": {
+                "count": 298,
+                "views": 31018
               },
               "Эксклюзив": {
-                "count": 20,
-                "views": 7038
-              },
-              "Онлайн": {
-                "count": 1,
-                "views": 1442
-              },
-              "С места событий": {
-                "count": 2,
-                "views": 190
+                "count": 32,
+                "views": 8965
               },
               "Фоторепортаж": {
-                "count": 2,
-                "views": 90
+                "count": 6,
+                "views": 447
               }
             },
             "topTopics": [
               {
                 "topic": "БПЛА",
                 "count": 7,
-                "views": 29435
-              },
-              {
-                "topic": "Дороги, зимники, переправы",
-                "count": 17,
-                "views": 7652
-              },
-              {
-                "topic": "ЖКХ",
-                "count": 21,
-                "views": 6797
-              },
-              {
-                "topic": "Погода",
-                "count": 11,
-                "views": 6468
+                "views": 27942
               },
               {
                 "topic": "Потребрынки",
-                "count": 36,
-                "views": 5695
+                "count": 24,
+                "views": 12881
+              },
+              {
+                "topic": "Погода",
+                "count": 10,
+                "views": 8170
+              },
+              {
+                "topic": "Медицина",
+                "count": 30,
+                "views": 5513
+              },
+              {
+                "topic": "Культура, наука",
+                "count": 37,
+                "views": 4375
               },
               {
                 "topic": "Силовики, криминал",
-                "count": 49,
-                "views": 3756
+                "count": 42,
+                "views": 2186
               },
               {
-                "topic": "Природа, животные",
-                "count": 22,
-                "views": 3428
+                "topic": "Дороги, зимники, переправы",
+                "count": 16,
+                "views": 1946
+              },
+              {
+                "topic": "Политика",
+                "count": 11,
+                "views": 1858
               },
               {
                 "topic": "Выплаты, пенсии, льготы",
-                "count": 12,
-                "views": 2049
+                "count": 13,
+                "views": 1151
               },
               {
-                "topic": "Пожар",
-                "count": 7,
-                "views": 1886
-              },
-              {
-                "topic": "Семья, люди, отношения",
-                "count": 8,
-                "views": 1684
+                "topic": "Конкурсы, форумы, акции",
+                "count": 24,
+                "views": 1028
               }
             ],
             "unspecifiedTopic": {
@@ -2307,450 +2291,273 @@
               "views": 0
             },
             "metrica": {
-              "allViews": 140292,
-              "allVisitors": 44341,
-              "ynaoViews": 12414,
-              "ynaoVisitors": 2250
+              "allViews": 161977,
+              "allVisitors": 69721,
+              "ynaoViews": 9860,
+              "ynaoVisitors": 2039
             }
           },
           {
             "id": "ym",
             "name": "Ямал-Медиа",
-            "articlesCount": 878,
-            "viewsSum": 103506,
-            "viewsMedian": 44.0,
-            "viewsMean": 117.89,
+            "articlesCount": 903,
+            "viewsSum": 114276,
+            "viewsMedian": 42.0,
+            "viewsMean": 126.55,
             "byFormat": {
               "Новость": {
-                "count": 854,
-                "views": 66307
+                "count": 885,
+                "views": 90675
               },
               "Лонгрид": {
-                "count": 24,
-                "views": 37199
+                "count": 18,
+                "views": 23601
               }
             },
             "byScope": {
               "Федералка": {
-                "count": 474,
-                "views": 71058
+                "count": 583,
+                "views": 69521
               },
               "Регион": {
-                "count": 302,
-                "views": 29180
-              },
-              "Не указано": {
-                "count": 102,
-                "views": 3268
+                "count": 320,
+                "views": 44755
               }
             },
             "byType": {
               "Не указано": {
-                "count": 563,
-                "views": 34067
+                "count": 576,
+                "views": 43063
               },
               "Эксклюзив": {
-                "count": 28,
-                "views": 29326
+                "count": 30,
+                "views": 29799
               },
               "Рерайт": {
-                "count": 269,
-                "views": 21993
+                "count": 286,
+                "views": 24383
               },
               "Сбойка": {
-                "count": 12,
-                "views": 17777
+                "count": 8,
+                "views": 16736
               },
               "С места событий": {
-                "count": 5,
-                "views": 226
-              },
-              "Фоторепортаж": {
-                "count": 1,
-                "views": 117
+                "count": 3,
+                "views": 295
               }
             },
             "topTopics": [
               {
-                "topic": "Потребрынки",
-                "count": 14,
-                "views": 22026
+                "topic": "Культура, наука",
+                "count": 32,
+                "views": 17646
               },
               {
                 "topic": "БПЛА",
-                "count": 7,
-                "views": 12049
-              },
-              {
-                "topic": "Семья, люди, отношения",
-                "count": 6,
-                "views": 7042
-              },
-              {
-                "topic": "Силовики, криминал",
-                "count": 44,
-                "views": 5508
-              },
-              {
-                "topic": "ЖКХ",
-                "count": 24,
-                "views": 3886
-              },
-              {
-                "topic": "Развлечения",
-                "count": 9,
-                "views": 2147
+                "count": 4,
+                "views": 14304
               },
               {
                 "topic": "Спорт",
-                "count": 27,
-                "views": 1875
+                "count": 17,
+                "views": 11280
               },
               {
-                "topic": "Знаменитости",
-                "count": 1,
-                "views": 1831
-              },
-              {
-                "topic": "Пожар",
+                "topic": "Интернет и ТВ",
                 "count": 4,
-                "views": 1662
+                "views": 5758
+              },
+              {
+                "topic": "Происшествия",
+                "count": 3,
+                "views": 5500
+              },
+              {
+                "topic": "ЖКХ",
+                "count": 11,
+                "views": 2339
+              },
+              {
+                "topic": "Школы и детсады",
+                "count": 15,
+                "views": 1748
+              },
+              {
+                "topic": "Силовики, криминал",
+                "count": 31,
+                "views": 1302
               },
               {
                 "topic": "Медицина",
-                "count": 18,
-                "views": 1133
+                "count": 23,
+                "views": 1188
+              },
+              {
+                "topic": "Конкурсы, форумы, акции",
+                "count": 24,
+                "views": 1183
               }
             ],
             "unspecifiedTopic": {
-              "count": 563,
-              "views": 34067
+              "count": 576,
+              "views": 43063
             },
             "metrica": {
-              "allViews": 631182,
-              "allVisitors": 337911,
-              "ynaoViews": 22039,
-              "ynaoVisitors": 2198
+              "allViews": 564370,
+              "allVisitors": 267570,
+              "ynaoViews": 23102,
+              "ynaoVisitors": 2756
             }
           },
           {
             "id": "mk",
             "name": "МК-Ямал",
-            "articlesCount": 241,
-            "viewsSum": 2216,
+            "articlesCount": 232,
+            "viewsSum": 1905,
             "viewsMedian": 0.0,
-            "viewsMean": 9.2,
+            "viewsMean": 8.21,
             "byFormat": {},
             "byScope": {
               "Регион": {
-                "count": 241,
-                "views": 2216
+                "count": 232,
+                "views": 1905
               }
             },
             "byType": {
               "Рерайт": {
-                "count": 173,
-                "views": 2019
+                "count": 227,
+                "views": 1875
               },
-              "Не указано": {
-                "count": 65,
-                "views": 143
+              "Эксклюзив": {
+                "count": 4,
+                "views": 30
               },
               "Сбойка": {
-                "count": 3,
-                "views": 54
+                "count": 1,
+                "views": 0
               }
             },
             "topTopics": [
               {
-                "topic": "ЖКХ",
-                "count": 16,
-                "views": 429
-              },
-              {
                 "topic": "Силовики, криминал",
-                "count": 25,
-                "views": 228
+                "count": 39,
+                "views": 389
               },
               {
-                "topic": "Природа, животные",
-                "count": 9,
-                "views": 207
+                "topic": "Смерть",
+                "count": 4,
+                "views": 229
               },
               {
                 "topic": "Дороги, зимники, переправы",
-                "count": 12,
-                "views": 174
-              },
-              {
-                "topic": "Авиасообщение",
-                "count": 9,
-                "views": 143
-              },
-              {
-                "topic": "Спорт",
                 "count": 15,
-                "views": 129
+                "views": 165
               },
               {
-                "topic": "Пожар",
-                "count": 5,
-                "views": 129
+                "topic": "Медицина",
+                "count": 19,
+                "views": 159
               },
               {
-                "topic": "Интернет и ТВ",
-                "count": 1,
-                "views": 94
+                "topic": "Культура, наука",
+                "count": 20,
+                "views": 121
+              },
+              {
+                "topic": "ДТП",
+                "count": 11,
+                "views": 113
+              },
+              {
+                "topic": "Конкурсы, форумы, акции",
+                "count": 16,
+                "views": 82
+              },
+              {
+                "topic": "Развлечения",
+                "count": 8,
+                "views": 81
               },
               {
                 "topic": "Политика",
-                "count": 6,
-                "views": 67
+                "count": 5,
+                "views": 65
               },
               {
-                "topic": "Потребрынки",
-                "count": 6,
-                "views": 57
+                "topic": "Артюхов",
+                "count": 13,
+                "views": 61
               }
             ],
             "unspecifiedTopic": {
-              "count": 65,
-              "views": 143
+              "count": 0,
+              "views": 0
             },
             "metrica": {
-              "allViews": 10106,
-              "allVisitors": 4241,
-              "ynaoViews": 2058,
-              "ynaoVisitors": 810
+              "allViews": 10334,
+              "allVisitors": 4145,
+              "ynaoViews": 2825,
+              "ynaoVisitors": 837
             }
           }
         ],
         "blackout": {
-          "event": "Блэкаут Салехарда (27–28.11.2026)",
+          "event": "Открытие арт-центра «Газ» в Новом Уренгое (30.11–06.12.2026)",
           "byMedia": [
             {
               "id": "ks",
               "name": "Красный Север",
-              "articlesCount": 10,
+              "articlesCount": 8,
               "federal": {
-                "visitors": 7066,
-                "views": 17366
+                "visitors": 951,
+                "views": 4122
               },
               "ynao": {
-                "visitors": 442,
-                "views": 1952
+                "visitors": 320,
+                "views": 1319
               }
             },
             {
               "id": "sp",
               "name": "Север-Пресс",
-              "articlesCount": 38,
+              "articlesCount": 27,
               "federal": {
-                "visitors": 3821,
-                "views": 8074
+                "visitors": 1144,
+                "views": 2452
               },
               "ynao": {
-                "visitors": 603,
-                "views": 1402
+                "visitors": 123,
+                "views": 229
               }
             },
             {
               "id": "ym",
               "name": "Ямал-Медиа",
-              "articlesCount": 39,
+              "articlesCount": 22,
               "federal": {
-                "visitors": 1173,
-                "views": 5606
+                "visitors": 1133,
+                "views": 5892
               },
               "ynao": {
-                "visitors": 105,
-                "views": 551
+                "visitors": 81,
+                "views": 474
               }
             },
             {
               "id": "mk",
               "name": "МК-Ямал",
-              "articlesCount": 23,
+              "articlesCount": 15,
               "federal": {
-                "visitors": 407,
-                "views": 602
+                "visitors": 95,
+                "views": 117
               },
               "ynao": {
-                "visitors": 25,
-                "views": 28
+                "visitors": 12,
+                "views": 12
               }
             }
           ],
-          "responseTimingUra": [
-            {
-              "timestamp": "2026-11-27T08:16:00+05:00",
-              "timeLabel": "27.11 08:16",
-              "title": "В Салехарде ночью аварийно отключили свет, детей просят оставить дома",
-              "isFirstEvent": true,
-              "delaysMin": {
-                "ks": 6,
-                "sp": 17,
-                "ym": 57,
-                "mk": 22
-              }
-            },
-            {
-              "timestamp": "2026-11-27T08:50:00+05:00",
-              "timeLabel": "27.11 08:50",
-              "title": "«Россети Тюмень» назвали причину блэкаута в Салехарде",
-              "isFirstEvent": false,
-              "delaysMin": {
-                "ks": 70,
-                "sp": 54,
-                "ym": 90,
-                "mk": 48
-              }
-            },
-            {
-              "timestamp": "2026-11-27T09:33:00+05:00",
-              "timeLabel": "27.11 09:33",
-              "title": "В школе столицы Ямала на фоне блэкаута загорелись провода",
-              "isFirstEvent": false,
-              "delaysMin": {
-                "ks": null,
-                "sp": 82,
-                "ym": 172,
-                "mk": 83
-              }
-            },
-            {
-              "timestamp": "2026-11-27T10:10:00+05:00",
-              "timeLabel": "27.11 10:10",
-              "title": "Школы и детсады закрыли после масштабного блэкаута в столице ЯНАО",
-              "isFirstEvent": false,
-              "delaysMin": {
-                "ks": null,
-                "sp": null,
-                "ym": 54,
-                "mk": null
-              }
-            },
-            {
-              "timestamp": "2026-11-27T10:57:00+05:00",
-              "timeLabel": "27.11 10:57",
-              "title": "Работа аэропорта Салехарда парализована из-за отключения света",
-              "isFirstEvent": false,
-              "delaysMin": {
-                "ks": 9,
-                "sp": 13,
-                "ym": 9,
-                "mk": 13
-              }
-            },
-            {
-              "timestamp": "2026-11-27T11:28:00+05:00",
-              "timeLabel": "27.11 11:28",
-              "title": "Глава Салехарда пообещал постепенное возвращение света в дома после аварии",
-              "isFirstEvent": false,
-              "delaysMin": {
-                "ks": 25,
-                "sp": 22,
-                "ym": 23,
-                "mk": 3
-              }
-            },
-            {
-              "timestamp": "2026-11-27T11:54:00+05:00",
-              "timeLabel": "27.11 11:54",
-              "title": "Школьников второй смены в Салехарде попросили оставаться дома",
-              "isFirstEvent": false,
-              "delaysMin": {
-                "ks": 10,
-                "sp": 12,
-                "ym": 6,
-                "mk": 30
-              }
-            },
-            {
-              "timestamp": "2026-11-27T12:33:00+05:00",
-              "timeLabel": "27.11 12:33",
-              "title": "Из-за блэкаута в домах жителей столицы ЯНАО может пойти грязная вода",
-              "isFirstEvent": false,
-              "delaysMin": {
-                "ks": null,
-                "sp": 76,
-                "ym": 54,
-                "mk": 58
-              }
-            },
-            {
-              "timestamp": "2026-11-27T12:34:00+05:00",
-              "timeLabel": "27.11 12:34",
-              "title": "Приемы пациентов в Салехарде перенесут из-за аварии на электросетях",
-              "isFirstEvent": false,
-              "delaysMin": {
-                "ks": null,
-                "sp": null,
-                "ym": null,
-                "mk": null
-              }
-            },
-            {
-              "timestamp": "2026-11-27T13:05:00+05:00",
-              "timeLabel": "27.11 13:05",
-              "title": "Крупнейшие спорткомплексы закрыли в столице ЯНАО из-за блэкаута",
-              "isFirstEvent": false,
-              "delaysMin": {
-                "ks": null,
-                "sp": 6,
-                "ym": 21,
-                "mk": 12
-              }
-            },
-            {
-              "timestamp": "2026-11-27T13:11:00+05:00",
-              "timeLabel": "27.11 13:11",
-              "title": "Аварийный участок на электросетях Салехарда пока не нашли",
-              "isFirstEvent": false,
-              "delaysMin": {
-                "ks": null,
-                "sp": 2,
-                "ym": 4,
-                "mk": 61
-              }
-            },
-            {
-              "timestamp": "2026-11-27T17:56:00+05:00",
-              "timeLabel": "27.11 17:56",
-              "title": "Власти объявили об установлении причины блэкаута в Салехарде",
-              "isFirstEvent": false,
-              "delaysMin": {
-                "ks": 21,
-                "sp": 37,
-                "ym": 50,
-                "mk": 23
-              }
-            },
-            {
-              "timestamp": "2026-11-27T19:42:00+05:00",
-              "timeLabel": "27.11 19:42",
-              "title": "Аэропорт Салехарда закрыли второй раз за день из-за блэкаута",
-              "isFirstEvent": false,
-              "delaysMin": {
-                "ks": null,
-                "sp": 51,
-                "ym": 49,
-                "mk": 41
-              }
-            },
-            {
-              "timestamp": "2026-11-27T20:32:00+05:00",
-              "timeLabel": "27.11 20:32",
-              "title": "Улицы столицы Ямала перестанут освещать из-за нехватки электричества",
-              "isFirstEvent": false,
-              "delaysMin": {
-                "ks": null,
-                "sp": 32,
-                "ym": 33,
-                "mk": null
-              }
-            }
-          ]
+          "responseTimingUra": []
         }
       }
     }
@@ -7655,6 +7462,1314 @@
               }
             }
           ]
+        }
+      }
+    },
+    "2026-12-06": {
+      "wordSlice": {
+        "label": "30.11–06.12.2026",
+        "laggingByWeek": false,
+        "incompleteFlag": "",
+        "sourceWord": "Аналитика основных сайтов, 30.11-6.12.docx",
+        "summary15": [
+          {
+            "id": "ks",
+            "name": "Красный Север",
+            "group": "regional",
+            "visitsTotal": 1351293,
+            "visitsTotalDeltaPct": -6.9,
+            "visitsSite": 126977,
+            "visitsSiteDeltaPct": -52.9,
+            "viewsSite": 318512,
+            "viewsSiteDeltaPct": -46.8,
+            "visitsYnao": 4570,
+            "visitsYnaoDeltaPct": 0.4,
+            "depth": 2.64,
+            "depthDeltaPct": 13.8,
+            "bouncePct": 2.61,
+            "bounceDeltaPp": 1.1,
+            "quality": {
+              "ynaoSharePct": 3.599077,
+              "prevYnaoSharePct": 1.688412,
+              "ynaoShareDeltaPp": 1.9107,
+              "dzenDependencyPct": 90.603296,
+              "prevDzenDependencyPct": 81.426048,
+              "dzenDependencyDeltaPp": 9.1772,
+              "engagedVisits": 123663,
+              "prevEngagedVisits": 265519,
+              "engagedVisitsDeltaPct": -53.4259
+            },
+            "materialsTotal": 126,
+            "materialsDeltaAbs": -39,
+            "wellReadCount": 38,
+            "wellReadDeltaAbs": -27,
+            "wellReadThreshold": "500+ просмотров",
+            "thresholdNote": null,
+            "trafficSources": [
+              {
+                "source": "Google",
+                "sharePct": 62.9,
+                "deltaPct": -25.2
+              },
+              {
+                "source": "Яндекс",
+                "sharePct": 9.4,
+                "deltaPct": 12.9
+              },
+              {
+                "source": "Прямые заходы",
+                "sharePct": 26.7,
+                "deltaPct": -77.5
+              },
+              {
+                "source": "news.google.com",
+                "sharePct": 0.14,
+                "deltaPct": 70.4
+              },
+              {
+                "source": "ВК",
+                "sharePct": 0.11,
+                "deltaPct": 2.2
+              },
+              {
+                "source": "Внутренние переходы",
+                "sharePct": 0.02,
+                "deltaPct": -14.2
+              },
+              {
+                "source": "Яндекс.Директ",
+                "sharePct": 0.16,
+                "deltaPct": -46.6
+              },
+              {
+                "source": "Google Discover",
+                "sharePct": 0.1,
+                "deltaPct": -10.9
+              },
+              {
+                "source": "chatgpt.com",
+                "sharePct": null,
+                "deltaPct": null
+              },
+              {
+                "source": "24smi",
+                "sharePct": 0.1,
+                "deltaPct": 100.0
+              },
+              {
+                "source": "smi2",
+                "sharePct": null,
+                "deltaPct": null
+              }
+            ],
+            "topArticle": null
+          },
+          {
+            "id": "sp",
+            "name": "Север-Пресс",
+            "group": "regional",
+            "visitsTotal": 90399,
+            "visitsTotalDeltaPct": 42.8,
+            "visitsSite": 77514,
+            "visitsSiteDeltaPct": 50.7,
+            "viewsSite": 161977,
+            "viewsSiteDeltaPct": 15.4,
+            "visitsYnao": 3300,
+            "visitsYnaoDeltaPct": -6.9,
+            "depth": 2.2,
+            "depthDeltaPct": -21.5,
+            "bouncePct": 27.21,
+            "bounceDeltaPp": 9.6,
+            "quality": {
+              "ynaoSharePct": 4.257295,
+              "prevYnaoSharePct": 6.89124,
+              "ynaoShareDeltaPp": -2.6339,
+              "dzenDependencyPct": 14.253476,
+              "prevDzenDependencyPct": 18.748483,
+              "dzenDependencyDeltaPp": -4.495,
+              "engagedVisits": 56422,
+              "prevEngagedVisits": 42378,
+              "engagedVisitsDeltaPct": 33.1398
+            },
+            "materialsTotal": 354,
+            "materialsDeltaAbs": -3,
+            "wellReadCount": 30,
+            "wellReadDeltaAbs": -3,
+            "wellReadThreshold": "500+ просмотров",
+            "thresholdNote": null,
+            "trafficSources": [
+              {
+                "source": "Яндекс",
+                "sharePct": 40.8,
+                "deltaPct": 9.6
+              },
+              {
+                "source": "Google",
+                "sharePct": 51.9,
+                "deltaPct": 151.1
+              },
+              {
+                "source": "Прямые заходы",
+                "sharePct": 5.6,
+                "deltaPct": -6.9
+              },
+              {
+                "source": "Яндекс.Директ",
+                "sharePct": 0.3,
+                "deltaPct": -32.4
+              },
+              {
+                "source": "widget.sparrow.ru",
+                "sharePct": null,
+                "deltaPct": null
+              },
+              {
+                "source": "sparrow.press",
+                "sharePct": null,
+                "deltaPct": null
+              },
+              {
+                "source": "ВК",
+                "sharePct": 0.2,
+                "deltaPct": -5.8
+              },
+              {
+                "source": "chatgpt.com",
+                "sharePct": null,
+                "deltaPct": null
+              },
+              {
+                "source": "Внутренние переходы",
+                "sharePct": 0.08,
+                "deltaPct": 8.6
+              },
+              {
+                "source": "24smi.press",
+                "sharePct": null,
+                "deltaPct": null
+              },
+              {
+                "source": "24smi.info",
+                "sharePct": 0.1,
+                "deltaPct": -84.9
+              },
+              {
+                "source": "stories-ru.apexnews-global.com",
+                "sharePct": null,
+                "deltaPct": null
+              },
+              {
+                "source": "smi2.ru",
+                "sharePct": null,
+                "deltaPct": null
+              },
+              {
+                "source": "instagram.com *",
+                "sharePct": null,
+                "deltaPct": null
+              },
+              {
+                "source": "aocr.org",
+                "sharePct": null,
+                "deltaPct": null
+              }
+            ],
+            "topArticle": null
+          },
+          {
+            "id": "ym",
+            "name": "Ямал-Медиа",
+            "group": "regional",
+            "visitsTotal": 358513,
+            "visitsTotalDeltaPct": -22.9,
+            "visitsSite": 274048,
+            "visitsSiteDeltaPct": -20.2,
+            "viewsSite": 564370,
+            "viewsSiteDeltaPct": -10.5,
+            "visitsYnao": 4077,
+            "visitsYnaoDeltaPct": 20.9,
+            "depth": 2.19,
+            "depthDeltaPct": 15.5,
+            "bouncePct": 82.58,
+            "bounceDeltaPp": -3.3,
+            "quality": {
+              "ynaoSharePct": 1.487696,
+              "prevYnaoSharePct": 0.981953,
+              "ynaoShareDeltaPp": 0.5057,
+              "dzenDependencyPct": 23.559815,
+              "prevDzenDependencyPct": 26.146137,
+              "dzenDependencyDeltaPp": -2.5863,
+              "engagedVisits": 47739,
+              "prevEngagedVisits": 48491,
+              "engagedVisitsDeltaPct": -1.5508
+            },
+            "materialsTotal": 903,
+            "materialsDeltaAbs": 25,
+            "wellReadCount": 32,
+            "wellReadDeltaAbs": 11,
+            "wellReadThreshold": "500+ просмотров",
+            "thresholdNote": null,
+            "trafficSources": [
+              {
+                "source": "Яндекс",
+                "sharePct": 13.1,
+                "deltaPct": 2.0
+              },
+              {
+                "source": "Google",
+                "sharePct": 3.1,
+                "deltaPct": -5.4
+              },
+              {
+                "source": "Прямые заходы",
+                "sharePct": 82.7,
+                "deltaPct": -23.8
+              },
+              {
+                "source": "Внутренние переходы",
+                "sharePct": 0.07,
+                "deltaPct": 4.6
+              },
+              {
+                "source": "widget.sparrow.ru",
+                "sharePct": null,
+                "deltaPct": null
+              },
+              {
+                "source": "chatgpt.com",
+                "sharePct": null,
+                "deltaPct": null
+              },
+              {
+                "source": "Яндекс.Директ",
+                "sharePct": 0.1,
+                "deltaPct": 70.6
+              },
+              {
+                "source": "sparrow.press",
+                "sharePct": null,
+                "deltaPct": null
+              },
+              {
+                "source": "ВК",
+                "sharePct": 0.1,
+                "deltaPct": 112.3
+              },
+              {
+                "source": "Пикабу",
+                "sharePct": null,
+                "deltaPct": null
+              },
+              {
+                "source": "Одноклассники",
+                "sharePct": 0.0066,
+                "deltaPct": 80.0
+              },
+              {
+                "source": "24smi",
+                "sharePct": 0.05,
+                "deltaPct": 100.0
+              },
+              {
+                "source": "volleybolist.ru",
+                "sharePct": null,
+                "deltaPct": null
+              },
+              {
+                "source": "smi2",
+                "sharePct": 0.2,
+                "deltaPct": 307.2
+              },
+              {
+                "source": "tg",
+                "sharePct": 0.02,
+                "deltaPct": 100.0
+              }
+            ],
+            "topArticle": null
+          },
+          {
+            "id": "mk",
+            "name": "МК-Ямал",
+            "group": "regional",
+            "visitsTotal": 8012,
+            "visitsTotalDeltaPct": -38.8,
+            "visitsSite": 5319,
+            "visitsSiteDeltaPct": 1.3,
+            "viewsSite": 10335,
+            "viewsSiteDeltaPct": 2.2,
+            "visitsYnao": 1320,
+            "visitsYnaoDeltaPct": 9.8,
+            "depth": 2.02,
+            "depthDeltaPct": 3.7,
+            "bouncePct": 30.78,
+            "bounceDeltaPp": -5.6,
+            "quality": {
+              "ynaoSharePct": 24.816695,
+              "prevYnaoSharePct": 22.895548,
+              "ynaoShareDeltaPp": 1.9211,
+              "dzenDependencyPct": 33.612082,
+              "prevDzenDependencyPct": 59.891998,
+              "dzenDependencyDeltaPp": -26.2799,
+              "engagedVisits": 3682,
+              "prevEngagedVisits": 3341,
+              "engagedVisitsDeltaPct": 10.2065
+            },
+            "materialsTotal": 232,
+            "materialsDeltaAbs": -9,
+            "wellReadCount": 2,
+            "wellReadDeltaAbs": 2,
+            "wellReadThreshold": "100+ просмотров*",
+            "thresholdNote": "Порог снижен со стандартных 500+ до 100+ просмотров (пометка «*» в отчёте).",
+            "trafficSources": [
+              {
+                "source": "Прямые заходы",
+                "sharePct": 21.5,
+                "deltaPct": -17.9
+              },
+              {
+                "source": "Яндекс",
+                "sharePct": 52.6,
+                "deltaPct": 6.2
+              },
+              {
+                "source": "ВК",
+                "sharePct": 3.5,
+                "deltaPct": 102.1
+              },
+              {
+                "source": "Google",
+                "sharePct": 12.1,
+                "deltaPct": -3.4
+              },
+              {
+                "source": "mk.ru",
+                "sharePct": 6.2,
+                "deltaPct": 8.2
+              },
+              {
+                "source": "smi2",
+                "sharePct": 0.3,
+                "deltaPct": 100.0
+              },
+              {
+                "source": "stories-ru.apexnews-global.com",
+                "sharePct": null,
+                "deltaPct": null
+              },
+              {
+                "source": "Одноклассники",
+                "sharePct": 0.6,
+                "deltaPct": 112.5
+              },
+              {
+                "source": "Внутренние переходы",
+                "sharePct": 0.7,
+                "deltaPct": 127.7
+              }
+            ],
+            "topArticle": null
+          },
+          {
+            "id": "krasnoselkup",
+            "name": "Красноселькуп",
+            "group": "municipal",
+            "visitsTotal": 328,
+            "visitsTotalDeltaPct": 6.1,
+            "visitsSite": 295,
+            "visitsSiteDeltaPct": 13.4,
+            "viewsSite": 627,
+            "viewsSiteDeltaPct": 23.9,
+            "visitsYnao": 68,
+            "visitsYnaoDeltaPct": 25.9,
+            "depth": 2.15,
+            "depthDeltaPct": 10.0,
+            "bouncePct": 24.75,
+            "bounceDeltaPp": -4.4,
+            "quality": {
+              "ynaoSharePct": 23.050847,
+              "prevYnaoSharePct": 20.762241,
+              "ynaoShareDeltaPp": 2.2886,
+              "dzenDependencyPct": 10.060976,
+              "prevDzenDependencyPct": 15.850701,
+              "dzenDependencyDeltaPp": -5.7897,
+              "engagedVisits": 222,
+              "prevEngagedVisits": 184,
+              "engagedVisitsDeltaPct": 20.6522
+            },
+            "materialsTotal": null,
+            "materialsDeltaAbs": null,
+            "wellReadCount": 0,
+            "wellReadDeltaAbs": 0,
+            "wellReadThreshold": "50+ просмотров",
+            "thresholdNote": null,
+            "trafficSources": [],
+            "topArticle": null
+          },
+          {
+            "id": "priurale",
+            "name": "Приуралье",
+            "group": "municipal",
+            "visitsTotal": 763,
+            "visitsTotalDeltaPct": 87.4,
+            "visitsSite": 595,
+            "visitsSiteDeltaPct": 78.6,
+            "viewsSite": 936,
+            "viewsSiteDeltaPct": 70.4,
+            "visitsYnao": 221,
+            "visitsYnaoDeltaPct": 154.0,
+            "depth": 1.59,
+            "depthDeltaPct": -8.8,
+            "bouncePct": 14.45,
+            "bounceDeltaPp": -9.5,
+            "quality": {
+              "ynaoSharePct": 37.142857,
+              "prevYnaoSharePct": 26.116985,
+              "ynaoShareDeltaPp": 11.0259,
+              "dzenDependencyPct": 22.018349,
+              "prevDzenDependencyPct": 18.176028,
+              "dzenDependencyDeltaPp": 3.8423,
+              "engagedVisits": 509,
+              "prevEngagedVisits": 253,
+              "engagedVisitsDeltaPct": 101.1858
+            },
+            "materialsTotal": null,
+            "materialsDeltaAbs": null,
+            "wellReadCount": 0,
+            "wellReadDeltaAbs": -1,
+            "wellReadThreshold": "50+ просмотров",
+            "thresholdNote": null,
+            "trafficSources": [],
+            "topArticle": {
+              "date": "2026-12-01",
+              "title": "Названа дата запуска судов на воздушной подушке между Салехардом и Лабытнанги",
+              "views": 21
+            }
+          },
+          {
+            "id": "salekhard",
+            "name": "Салехард",
+            "group": "municipal",
+            "visitsTotal": 3032,
+            "visitsTotalDeltaPct": 15.5,
+            "visitsSite": 2281,
+            "visitsSiteDeltaPct": -1.2,
+            "viewsSite": 2913,
+            "viewsSiteDeltaPct": -2.9,
+            "visitsYnao": 939,
+            "visitsYnaoDeltaPct": 14.0,
+            "depth": 1.28,
+            "depthDeltaPct": -0.9,
+            "bouncePct": 24.38,
+            "bounceDeltaPp": -0.007,
+            "quality": {
+              "ynaoSharePct": 41.166155,
+              "prevYnaoSharePct": 35.677335,
+              "ynaoShareDeltaPp": 5.4888,
+              "dzenDependencyPct": 24.769129,
+              "prevDzenDependencyPct": 12.05298,
+              "dzenDependencyDeltaPp": 12.7161,
+              "engagedVisits": 1725,
+              "prevEngagedVisits": 1746,
+              "engagedVisitsDeltaPct": -1.2027
+            },
+            "materialsTotal": null,
+            "materialsDeltaAbs": null,
+            "wellReadCount": 5,
+            "wellReadDeltaAbs": 3,
+            "wellReadThreshold": "50+ просмотров",
+            "thresholdNote": null,
+            "trafficSources": [],
+            "topArticle": {
+              "date": "2026-12-03",
+              "title": "Салехард простился с погибшей при пожаре семьей Гераськиных",
+              "views": 120
+            }
+          },
+          {
+            "id": "gubkinskiy",
+            "name": "Губкинский",
+            "group": "municipal",
+            "visitsTotal": 682,
+            "visitsTotalDeltaPct": 21.7,
+            "visitsSite": 521,
+            "visitsSiteDeltaPct": 21.1,
+            "viewsSite": 829,
+            "viewsSiteDeltaPct": 21.9,
+            "visitsYnao": 216,
+            "visitsYnaoDeltaPct": 16.1,
+            "depth": 1.63,
+            "depthDeltaPct": 1.9,
+            "bouncePct": 18.43,
+            "bounceDeltaPp": -13.6,
+            "quality": {
+              "ynaoSharePct": 41.458733,
+              "prevYnaoSharePct": 43.244208,
+              "ynaoShareDeltaPp": -1.7855,
+              "dzenDependencyPct": 23.607038,
+              "prevDzenDependencyPct": 23.228543,
+              "dzenDependencyDeltaPp": 0.3785,
+              "engagedVisits": 425,
+              "prevEngagedVisits": 292,
+              "engagedVisitsDeltaPct": 45.5479
+            },
+            "materialsTotal": null,
+            "materialsDeltaAbs": null,
+            "wellReadCount": 1,
+            "wellReadDeltaAbs": 1,
+            "wellReadThreshold": "50+ просмотров",
+            "thresholdNote": null,
+            "trafficSources": [],
+            "topArticle": {
+              "date": "2026-12-01",
+              "title": "Глава Губкинского Андрей Бандурко покидает пост",
+              "views": 119
+            }
+          },
+          {
+            "id": "muravlenko",
+            "name": "Муравленко",
+            "group": "municipal",
+            "visitsTotal": 21779,
+            "visitsTotalDeltaPct": -60.3,
+            "visitsSite": 270,
+            "visitsSiteDeltaPct": -15.8,
+            "viewsSite": 547,
+            "viewsSiteDeltaPct": 9.4,
+            "visitsYnao": 118,
+            "visitsYnaoDeltaPct": -22.3,
+            "depth": 2.03,
+            "depthDeltaPct": 23.1,
+            "bouncePct": 24.81,
+            "bounceDeltaPp": -1.0,
+            "quality": {
+              "ynaoSharePct": 43.703704,
+              "prevYnaoSharePct": 47.359741,
+              "ynaoShareDeltaPp": -3.656,
+              "dzenDependencyPct": 98.760274,
+              "prevDzenDependencyPct": 99.415473,
+              "dzenDependencyDeltaPp": -0.6552,
+              "engagedVisits": 203,
+              "prevEngagedVisits": 238,
+              "engagedVisitsDeltaPct": -14.7059
+            },
+            "materialsTotal": null,
+            "materialsDeltaAbs": null,
+            "wellReadCount": 0,
+            "wellReadDeltaAbs": 0,
+            "wellReadThreshold": "50+ просмотров",
+            "thresholdNote": null,
+            "trafficSources": [],
+            "topArticle": null
+          },
+          {
+            "id": "nadym",
+            "name": "Надым",
+            "group": "municipal",
+            "visitsTotal": 822,
+            "visitsTotalDeltaPct": -11.0,
+            "visitsSite": 668,
+            "visitsSiteDeltaPct": 38.5,
+            "viewsSite": 1066,
+            "viewsSiteDeltaPct": 52.5,
+            "visitsYnao": 325,
+            "visitsYnaoDeltaPct": 68.3,
+            "depth": 1.51,
+            "depthDeltaPct": 3.0,
+            "bouncePct": 32.04,
+            "bounceDeltaPp": 11.0,
+            "quality": {
+              "ynaoSharePct": 48.652695,
+              "prevYnaoSharePct": 40.038017,
+              "ynaoShareDeltaPp": 8.6147,
+              "dzenDependencyPct": 18.734793,
+              "prevDzenDependencyPct": 47.779037,
+              "dzenDependencyDeltaPp": -29.0442,
+              "engagedVisits": 454,
+              "prevEngagedVisits": 381,
+              "engagedVisitsDeltaPct": 19.1601
+            },
+            "materialsTotal": null,
+            "materialsDeltaAbs": null,
+            "wellReadCount": 0,
+            "wellReadDeltaAbs": -1,
+            "wellReadThreshold": "50+ просмотров",
+            "thresholdNote": null,
+            "trafficSources": [],
+            "topArticle": null
+          },
+          {
+            "id": "nur",
+            "name": "Новый Уренгой",
+            "group": "municipal",
+            "visitsTotal": 1125,
+            "visitsTotalDeltaPct": 181.2,
+            "visitsSite": 1002,
+            "visitsSiteDeltaPct": 265.6,
+            "viewsSite": 1424,
+            "viewsSiteDeltaPct": 280.7,
+            "visitsYnao": 295,
+            "visitsYnaoDeltaPct": 268.7,
+            "depth": 1.23,
+            "depthDeltaPct": -10.7,
+            "bouncePct": 47.9,
+            "bounceDeltaPp": 28.2,
+            "quality": {
+              "ynaoSharePct": 29.441118,
+              "prevYnaoSharePct": 29.193579,
+              "ynaoShareDeltaPp": 0.2475,
+              "dzenDependencyPct": 10.933333,
+              "prevDzenDependencyPct": 31.494675,
+              "dzenDependencyDeltaPp": -20.5613,
+              "engagedVisits": 522,
+              "prevEngagedVisits": 220,
+              "engagedVisitsDeltaPct": 137.2727
+            },
+            "materialsTotal": null,
+            "materialsDeltaAbs": null,
+            "wellReadCount": 0,
+            "wellReadDeltaAbs": -1,
+            "wellReadThreshold": "50+ просмотров",
+            "thresholdNote": null,
+            "trafficSources": [],
+            "topArticle": {
+              "date": "2026-12-01",
+              "title": "Педагоги из Нового Уренгоя взяли две награды окружного конкурса «Спортивный Олимп — 2026»",
+              "views": 32
+            }
+          },
+          {
+            "id": "noyabrsk",
+            "name": "Ноябрьск",
+            "group": "municipal",
+            "visitsTotal": 2236,
+            "visitsTotalDeltaPct": -12.5,
+            "visitsSite": 1264,
+            "visitsSiteDeltaPct": -11.6,
+            "viewsSite": 1728,
+            "viewsSiteDeltaPct": -11.1,
+            "visitsYnao": 480,
+            "visitsYnaoDeltaPct": 6.1,
+            "depth": 1.23,
+            "depthDeltaPct": 1.2,
+            "bouncePct": 37.5,
+            "bounceDeltaPp": -2.8,
+            "quality": {
+              "ynaoSharePct": 37.974684,
+              "prevYnaoSharePct": 31.639604,
+              "ynaoShareDeltaPp": 6.3351,
+              "dzenDependencyPct": 43.470483,
+              "prevDzenDependencyPct": 44.04601,
+              "dzenDependencyDeltaPp": -0.5755,
+              "engagedVisits": 790,
+              "prevEngagedVisits": 854,
+              "engagedVisitsDeltaPct": -7.4941
+            },
+            "materialsTotal": null,
+            "materialsDeltaAbs": null,
+            "wellReadCount": 0,
+            "wellReadDeltaAbs": -1,
+            "wellReadThreshold": "50+ просмотров",
+            "thresholdNote": null,
+            "trafficSources": [],
+            "topArticle": {
+              "date": "2026-12-03",
+              "title": "«Один из лучших опытов в стране»: депутат Госдумы оценил приют для животных Ноябрьска",
+              "views": 42
+            }
+          },
+          {
+            "id": "purovskiy",
+            "name": "Пуровский",
+            "group": "municipal",
+            "visitsTotal": 612,
+            "visitsTotalDeltaPct": -28.1,
+            "visitsSite": 400,
+            "visitsSiteDeltaPct": 23.8,
+            "viewsSite": 741,
+            "viewsSiteDeltaPct": 40.0,
+            "visitsYnao": 133,
+            "visitsYnaoDeltaPct": 33.0,
+            "depth": 1.86,
+            "depthDeltaPct": 8.1,
+            "bouncePct": 47.75,
+            "bounceDeltaPp": 8.4,
+            "quality": {
+              "ynaoSharePct": 33.25,
+              "prevYnaoSharePct": 30.95,
+              "ynaoShareDeltaPp": 2.3,
+              "dzenDependencyPct": 34.640523,
+              "prevDzenDependencyPct": 62.040821,
+              "dzenDependencyDeltaPp": -27.4003,
+              "engagedVisits": 209,
+              "prevEngagedVisits": 196,
+              "engagedVisitsDeltaPct": 6.6327
+            },
+            "materialsTotal": null,
+            "materialsDeltaAbs": null,
+            "wellReadCount": 0,
+            "wellReadDeltaAbs": 0,
+            "wellReadThreshold": "50+ просмотров",
+            "thresholdNote": null,
+            "trafficSources": [],
+            "topArticle": null
+          },
+          {
+            "id": "tazovskiy",
+            "name": "Тазовский",
+            "group": "municipal",
+            "visitsTotal": 193,
+            "visitsTotalDeltaPct": 94.9,
+            "visitsSite": 160,
+            "visitsSiteDeltaPct": 116.2,
+            "viewsSite": 324,
+            "viewsSiteDeltaPct": 224.0,
+            "visitsYnao": 80,
+            "visitsYnaoDeltaPct": 77.7,
+            "depth": 2.05,
+            "depthDeltaPct": 48.6,
+            "bouncePct": 18.13,
+            "bounceDeltaPp": -6.2,
+            "quality": {
+              "ynaoSharePct": 50.0,
+              "prevYnaoSharePct": 60.832864,
+              "ynaoShareDeltaPp": -10.8329,
+              "dzenDependencyPct": 17.098446,
+              "prevDzenDependencyPct": 25.265898,
+              "dzenDependencyDeltaPp": -8.1675,
+              "engagedVisits": 131,
+              "prevEngagedVisits": 56,
+              "engagedVisitsDeltaPct": 133.9286
+            },
+            "materialsTotal": null,
+            "materialsDeltaAbs": null,
+            "wellReadCount": 0,
+            "wellReadDeltaAbs": 0,
+            "wellReadThreshold": "50+ просмотров",
+            "thresholdNote": null,
+            "trafficSources": [],
+            "topArticle": null
+          },
+          {
+            "id": "yarsale",
+            "name": "Яр-Сале",
+            "group": "municipal",
+            "visitsTotal": 113,
+            "visitsTotalDeltaPct": 8.6,
+            "visitsSite": 109,
+            "visitsSiteDeltaPct": 19.7,
+            "viewsSite": 187,
+            "viewsSiteDeltaPct": 48.4,
+            "visitsYnao": 76,
+            "visitsYnaoDeltaPct": 28.8,
+            "depth": 1.73,
+            "depthDeltaPct": 23.2,
+            "bouncePct": 8.26,
+            "bounceDeltaPp": -7.1,
+            "quality": {
+              "ynaoSharePct": 69.724771,
+              "prevYnaoSharePct": 64.798564,
+              "ynaoShareDeltaPp": 4.9262,
+              "dzenDependencyPct": 3.539823,
+              "prevDzenDependencyPct": 12.484752,
+              "dzenDependencyDeltaPp": -8.9449,
+              "engagedVisits": 100,
+              "prevEngagedVisits": 77,
+              "engagedVisitsDeltaPct": 29.8701
+            },
+            "materialsTotal": null,
+            "materialsDeltaAbs": null,
+            "wellReadCount": 0,
+            "wellReadDeltaAbs": 0,
+            "wellReadThreshold": "50+ просмотров",
+            "thresholdNote": null,
+            "trafficSources": [],
+            "topArticle": null
+          }
+        ]
+      },
+      "excelSlice": {
+        "label": "30.11–06.12.2026",
+        "incompleteFlag": "✱ 4 окружных СМИ (муниципальные в книге не заполнены)",
+        "sourceExcel": "По сайтам 30.11-6.12.xlsx",
+        "content4": [
+          {
+            "id": "ks",
+            "name": "Красный Север",
+            "articlesCount": 126,
+            "viewsSum": 209356,
+            "viewsMedian": 321.5,
+            "viewsMean": 1661.56,
+            "byFormat": {
+              "Лонгрид": {
+                "count": 27,
+                "views": 150054
+              },
+              "Новость": {
+                "count": 99,
+                "views": 59302
+              }
+            },
+            "byScope": {
+              "Федералка": {
+                "count": 17,
+                "views": 147955
+              },
+              "Регион": {
+                "count": 109,
+                "views": 61401
+              }
+            },
+            "byType": {
+              "Сбойка": {
+                "count": 21,
+                "views": 149834
+              },
+              "Рерайт": {
+                "count": 83,
+                "views": 54889
+              },
+              "Эксклюзив": {
+                "count": 13,
+                "views": 2765
+              },
+              "Не ясно": {
+                "count": 9,
+                "views": 1868
+              }
+            },
+            "topTopics": [
+              {
+                "topic": "Гороскоп",
+                "count": 7,
+                "views": 145707
+              },
+              {
+                "topic": "Артюхов",
+                "count": 7,
+                "views": 10821
+              },
+              {
+                "topic": "Культура, наука",
+                "count": 17,
+                "views": 8046
+              },
+              {
+                "topic": "Дороги, зимники, переправы",
+                "count": 7,
+                "views": 5024
+              },
+              {
+                "topic": "Развлечения",
+                "count": 4,
+                "views": 4650
+              },
+              {
+                "topic": "Силовики, криминал",
+                "count": 8,
+                "views": 4315
+              },
+              {
+                "topic": "Погода",
+                "count": 3,
+                "views": 3897
+              },
+              {
+                "topic": "Знаменитости",
+                "count": 2,
+                "views": 3001
+              },
+              {
+                "topic": "Конкурсы, форумы, акции",
+                "count": 8,
+                "views": 2937
+              },
+              {
+                "topic": "Потребрынки",
+                "count": 6,
+                "views": 2638
+              }
+            ],
+            "unspecifiedTopic": {
+              "count": 0,
+              "views": 0
+            },
+            "metrica": {
+              "allViews": 318512,
+              "allVisitors": 100233,
+              "ynaoViews": 29028,
+              "ynaoVisitors": 3330
+            }
+          },
+          {
+            "id": "sp",
+            "name": "Север-Пресс",
+            "articlesCount": 354,
+            "viewsSum": 76103,
+            "viewsMedian": 36.5,
+            "viewsMean": 214.98,
+            "byFormat": {
+              "Новость": {
+                "count": 326,
+                "views": 60763
+              },
+              "Лонгрид": {
+                "count": 28,
+                "views": 15340
+              }
+            },
+            "byScope": {
+              "Федералка": {
+                "count": 51,
+                "views": 38784
+              },
+              "Регион": {
+                "count": 303,
+                "views": 37319
+              }
+            },
+            "byType": {
+              "Сбойка": {
+                "count": 18,
+                "views": 35673
+              },
+              "Рерайт": {
+                "count": 298,
+                "views": 31018
+              },
+              "Эксклюзив": {
+                "count": 32,
+                "views": 8965
+              },
+              "Фоторепортаж": {
+                "count": 6,
+                "views": 447
+              }
+            },
+            "topTopics": [
+              {
+                "topic": "БПЛА",
+                "count": 7,
+                "views": 27942
+              },
+              {
+                "topic": "Потребрынки",
+                "count": 24,
+                "views": 12881
+              },
+              {
+                "topic": "Погода",
+                "count": 10,
+                "views": 8170
+              },
+              {
+                "topic": "Медицина",
+                "count": 30,
+                "views": 5513
+              },
+              {
+                "topic": "Культура, наука",
+                "count": 37,
+                "views": 4375
+              },
+              {
+                "topic": "Силовики, криминал",
+                "count": 42,
+                "views": 2186
+              },
+              {
+                "topic": "Дороги, зимники, переправы",
+                "count": 16,
+                "views": 1946
+              },
+              {
+                "topic": "Политика",
+                "count": 11,
+                "views": 1858
+              },
+              {
+                "topic": "Выплаты, пенсии, льготы",
+                "count": 13,
+                "views": 1151
+              },
+              {
+                "topic": "Конкурсы, форумы, акции",
+                "count": 24,
+                "views": 1028
+              }
+            ],
+            "unspecifiedTopic": {
+              "count": 0,
+              "views": 0
+            },
+            "metrica": {
+              "allViews": 161977,
+              "allVisitors": 69721,
+              "ynaoViews": 9860,
+              "ynaoVisitors": 2039
+            }
+          },
+          {
+            "id": "ym",
+            "name": "Ямал-Медиа",
+            "articlesCount": 903,
+            "viewsSum": 114276,
+            "viewsMedian": 42.0,
+            "viewsMean": 126.55,
+            "byFormat": {
+              "Новость": {
+                "count": 885,
+                "views": 90675
+              },
+              "Лонгрид": {
+                "count": 18,
+                "views": 23601
+              }
+            },
+            "byScope": {
+              "Федералка": {
+                "count": 583,
+                "views": 69521
+              },
+              "Регион": {
+                "count": 320,
+                "views": 44755
+              }
+            },
+            "byType": {
+              "Не указано": {
+                "count": 576,
+                "views": 43063
+              },
+              "Эксклюзив": {
+                "count": 30,
+                "views": 29799
+              },
+              "Рерайт": {
+                "count": 286,
+                "views": 24383
+              },
+              "Сбойка": {
+                "count": 8,
+                "views": 16736
+              },
+              "С места событий": {
+                "count": 3,
+                "views": 295
+              }
+            },
+            "topTopics": [
+              {
+                "topic": "Культура, наука",
+                "count": 32,
+                "views": 17646
+              },
+              {
+                "topic": "БПЛА",
+                "count": 4,
+                "views": 14304
+              },
+              {
+                "topic": "Спорт",
+                "count": 17,
+                "views": 11280
+              },
+              {
+                "topic": "Интернет и ТВ",
+                "count": 4,
+                "views": 5758
+              },
+              {
+                "topic": "Происшествия",
+                "count": 3,
+                "views": 5500
+              },
+              {
+                "topic": "ЖКХ",
+                "count": 11,
+                "views": 2339
+              },
+              {
+                "topic": "Школы и детсады",
+                "count": 15,
+                "views": 1748
+              },
+              {
+                "topic": "Силовики, криминал",
+                "count": 31,
+                "views": 1302
+              },
+              {
+                "topic": "Медицина",
+                "count": 23,
+                "views": 1188
+              },
+              {
+                "topic": "Конкурсы, форумы, акции",
+                "count": 24,
+                "views": 1183
+              }
+            ],
+            "unspecifiedTopic": {
+              "count": 576,
+              "views": 43063
+            },
+            "metrica": {
+              "allViews": 564370,
+              "allVisitors": 267570,
+              "ynaoViews": 23102,
+              "ynaoVisitors": 2756
+            }
+          },
+          {
+            "id": "mk",
+            "name": "МК-Ямал",
+            "articlesCount": 232,
+            "viewsSum": 1905,
+            "viewsMedian": 0.0,
+            "viewsMean": 8.21,
+            "byFormat": {},
+            "byScope": {
+              "Регион": {
+                "count": 232,
+                "views": 1905
+              }
+            },
+            "byType": {
+              "Рерайт": {
+                "count": 227,
+                "views": 1875
+              },
+              "Эксклюзив": {
+                "count": 4,
+                "views": 30
+              },
+              "Сбойка": {
+                "count": 1,
+                "views": 0
+              }
+            },
+            "topTopics": [
+              {
+                "topic": "Силовики, криминал",
+                "count": 39,
+                "views": 389
+              },
+              {
+                "topic": "Смерть",
+                "count": 4,
+                "views": 229
+              },
+              {
+                "topic": "Дороги, зимники, переправы",
+                "count": 15,
+                "views": 165
+              },
+              {
+                "topic": "Медицина",
+                "count": 19,
+                "views": 159
+              },
+              {
+                "topic": "Культура, наука",
+                "count": 20,
+                "views": 121
+              },
+              {
+                "topic": "ДТП",
+                "count": 11,
+                "views": 113
+              },
+              {
+                "topic": "Конкурсы, форумы, акции",
+                "count": 16,
+                "views": 82
+              },
+              {
+                "topic": "Развлечения",
+                "count": 8,
+                "views": 81
+              },
+              {
+                "topic": "Политика",
+                "count": 5,
+                "views": 65
+              },
+              {
+                "topic": "Артюхов",
+                "count": 13,
+                "views": 61
+              }
+            ],
+            "unspecifiedTopic": {
+              "count": 0,
+              "views": 0
+            },
+            "metrica": {
+              "allViews": 10334,
+              "allVisitors": 4145,
+              "ynaoViews": 2825,
+              "ynaoVisitors": 837
+            }
+          }
+        ],
+        "blackout": {
+          "event": "Открытие арт-центра «Газ» в Новом Уренгое (30.11–06.12.2026)",
+          "byMedia": [
+            {
+              "id": "ks",
+              "name": "Красный Север",
+              "articlesCount": 8,
+              "federal": {
+                "visitors": 951,
+                "views": 4122
+              },
+              "ynao": {
+                "visitors": 320,
+                "views": 1319
+              }
+            },
+            {
+              "id": "sp",
+              "name": "Север-Пресс",
+              "articlesCount": 27,
+              "federal": {
+                "visitors": 1144,
+                "views": 2452
+              },
+              "ynao": {
+                "visitors": 123,
+                "views": 229
+              }
+            },
+            {
+              "id": "ym",
+              "name": "Ямал-Медиа",
+              "articlesCount": 22,
+              "federal": {
+                "visitors": 1133,
+                "views": 5892
+              },
+              "ynao": {
+                "visitors": 81,
+                "views": 474
+              }
+            },
+            {
+              "id": "mk",
+              "name": "МК-Ямал",
+              "articlesCount": 15,
+              "federal": {
+                "visitors": 95,
+                "views": 117
+              },
+              "ynao": {
+                "visitors": 12,
+                "views": 12
+              }
+            }
+          ],
+          "responseTimingUra": []
         }
       }
     }

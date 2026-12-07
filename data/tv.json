@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-04T16:48:10+03:00",
+  "generatedAt": "2026-12-07T17:38:12+03:00",
   "sourceFiles": [
-    "телесмотрение Ямал охват 2026.xlsx",
+    "данные ноябрь 2026.xlsx",
     "ТЕЛЕСМОТРЕНИЕ_волейбол_2026.xlsx",
     "Медиа Хилс_аналитика_06.11.2026.docx"
   ],
@@ -9,10 +9,10 @@
   "methodology": "Охват (тыс. чел.): городское население 4+, контакт ≥ 20 сек; месячный и квартальный KPI = сумма суточных охватов",
   "dailyPeriod": {
     "start": "2026-01-01",
-    "end": "2026-10-31",
-    "daysCount": 304,
-    "latestMonthKey": "2026-10",
-    "latestCompleteWeekEnd": "2026-10-25"
+    "end": "2026-11-30",
+    "daysCount": 334,
+    "latestMonthKey": "2026-11",
+    "latestCompleteWeekEnd": "2026-11-29"
   },
   "cities": [
     {
@@ -108,19 +108,20 @@
       "id": "Q4",
       "label": "4 кв. 2026",
       "months": [
-        "2026-10"
+        "2026-10",
+        "2026-11"
       ],
-      "daysCount": 31,
+      "daysCount": 61,
       "complete": false,
-      "reachSumK": 824.748,
-      "avgDailyK": 26.605,
+      "reachSumK": 1706.234,
+      "avgDailyK": 27.971,
       "byCityK": {
-        "novy_urengoy": 213.585,
-        "salekhard": 188.48,
-        "other": 136.059,
-        "noyabrsk": 129.906,
-        "nadym": 107.074,
-        "muravlenko": 49.644
+        "novy_urengoy": 453.023,
+        "salekhard": 388.5,
+        "other": 275.292,
+        "noyabrsk": 270.379,
+        "nadym": 219.756,
+        "muravlenko": 99.284
       }
     }
   },
@@ -4667,6 +4668,455 @@
             "noyabrsk": 4.492,
             "nadym": 3.837,
             "muravlenko": 1.682
+          }
+        }
+      ]
+    },
+    "2026-11": {
+      "monthKey": "2026-11",
+      "label": "Ноябрь 2026",
+      "daysCount": 30,
+      "expectedDays": 30,
+      "complete": true,
+      "reachSumK": 881.486,
+      "prevReachSumK": 824.748,
+      "reachDeltaPct": 6.8794,
+      "avgDailyK": 29.383,
+      "weekdayAvgK": 27.841,
+      "weekendAvgK": 32.98,
+      "weekendBoostPct": 18.46,
+      "peakDay": {
+        "date": "2026-11-04",
+        "dow": "ср",
+        "totalK": 39.047
+      },
+      "byCityK": {
+        "novy_urengoy": 239.438,
+        "salekhard": 200.02,
+        "other": 139.233,
+        "noyabrsk": 140.473,
+        "nadym": 112.682,
+        "muravlenko": 49.64
+      },
+      "days": [
+        {
+          "date": "2026-11-01",
+          "dow": "вс",
+          "isWeekend": true,
+          "totalK": 29.142,
+          "byCityK": {
+            "novy_urengoy": 8.337,
+            "salekhard": 4.8,
+            "other": 4.4,
+            "noyabrsk": 5.346,
+            "nadym": 4.152,
+            "muravlenko": 2.107
+          }
+        },
+        {
+          "date": "2026-11-02",
+          "dow": "пн",
+          "isWeekend": false,
+          "totalK": 26.754,
+          "byCityK": {
+            "novy_urengoy": 6.535,
+            "salekhard": 6.19,
+            "other": 4.329,
+            "noyabrsk": 4.106,
+            "nadym": 4.152,
+            "muravlenko": 1.442
+          }
+        },
+        {
+          "date": "2026-11-03",
+          "dow": "вт",
+          "isWeekend": false,
+          "totalK": 29.733,
+          "byCityK": {
+            "novy_urengoy": 7.718,
+            "salekhard": 7.074,
+            "other": 4.4,
+            "noyabrsk": 5.0,
+            "nadym": 4.099,
+            "muravlenko": 1.442
+          }
+        },
+        {
+          "date": "2026-11-04",
+          "dow": "ср",
+          "isWeekend": false,
+          "totalK": 39.047,
+          "byCityK": {
+            "novy_urengoy": 11.548,
+            "salekhard": 8.843,
+            "other": 6.316,
+            "noyabrsk": 6.118,
+            "nadym": 4.152,
+            "muravlenko": 2.07
+          }
+        },
+        {
+          "date": "2026-11-05",
+          "dow": "чт",
+          "isWeekend": false,
+          "totalK": 28.579,
+          "byCityK": {
+            "novy_urengoy": 7.38,
+            "salekhard": 6.695,
+            "other": 4.755,
+            "noyabrsk": 4.777,
+            "nadym": 3.364,
+            "muravlenko": 1.608
+          }
+        },
+        {
+          "date": "2026-11-06",
+          "dow": "пт",
+          "isWeekend": false,
+          "totalK": 29.03,
+          "byCityK": {
+            "novy_urengoy": 7.38,
+            "salekhard": 6.885,
+            "other": 4.684,
+            "noyabrsk": 5.143,
+            "nadym": 3.311,
+            "muravlenko": 1.627
+          }
+        },
+        {
+          "date": "2026-11-07",
+          "dow": "сб",
+          "isWeekend": true,
+          "totalK": 34.433,
+          "byCityK": {
+            "novy_urengoy": 7.943,
+            "salekhard": 7.959,
+            "other": 6.245,
+            "noyabrsk": 5.671,
+            "nadym": 4.73,
+            "muravlenko": 1.885
+          }
+        },
+        {
+          "date": "2026-11-08",
+          "dow": "вс",
+          "isWeekend": true,
+          "totalK": 37.698,
+          "byCityK": {
+            "novy_urengoy": 10.76,
+            "salekhard": 7.201,
+            "other": 6.316,
+            "noyabrsk": 6.179,
+            "nadym": 5.098,
+            "muravlenko": 2.144
+          }
+        },
+        {
+          "date": "2026-11-09",
+          "dow": "пн",
+          "isWeekend": false,
+          "totalK": 25.805,
+          "byCityK": {
+            "novy_urengoy": 6.523,
+            "salekhard": 6.885,
+            "other": 3.974,
+            "noyabrsk": 3.984,
+            "nadym": 3.311,
+            "muravlenko": 1.128
+          }
+        },
+        {
+          "date": "2026-11-10",
+          "dow": "вт",
+          "isWeekend": false,
+          "totalK": 29.535,
+          "byCityK": {
+            "novy_urengoy": 6.36,
+            "salekhard": 7.516,
+            "other": 5.677,
+            "noyabrsk": 4.574,
+            "nadym": 3.837,
+            "muravlenko": 1.571
+          }
+        },
+        {
+          "date": "2026-11-11",
+          "dow": "ср",
+          "isWeekend": false,
+          "totalK": 28.128,
+          "byCityK": {
+            "novy_urengoy": 6.578,
+            "salekhard": 6.822,
+            "other": 5.18,
+            "noyabrsk": 4.411,
+            "nadym": 3.732,
+            "muravlenko": 1.405
+          }
+        },
+        {
+          "date": "2026-11-12",
+          "dow": "чт",
+          "isWeekend": false,
+          "totalK": 26.387,
+          "byCityK": {
+            "novy_urengoy": 5.817,
+            "salekhard": 6.253,
+            "other": 4.471,
+            "noyabrsk": 4.025,
+            "nadym": 4.047,
+            "muravlenko": 1.774
+          }
+        },
+        {
+          "date": "2026-11-13",
+          "dow": "пт",
+          "isWeekend": false,
+          "totalK": 24.741,
+          "byCityK": {
+            "novy_urengoy": 6.686,
+            "salekhard": 6.127,
+            "other": 3.619,
+            "noyabrsk": 3.862,
+            "nadym": 3.153,
+            "muravlenko": 1.294
+          }
+        },
+        {
+          "date": "2026-11-14",
+          "dow": "сб",
+          "isWeekend": true,
+          "totalK": 31.854,
+          "byCityK": {
+            "novy_urengoy": 10.437,
+            "salekhard": 7.011,
+            "other": 4.471,
+            "noyabrsk": 4.635,
+            "nadym": 3.784,
+            "muravlenko": 1.516
+          }
+        },
+        {
+          "date": "2026-11-15",
+          "dow": "вс",
+          "isWeekend": true,
+          "totalK": 37.111,
+          "byCityK": {
+            "novy_urengoy": 9.785,
+            "salekhard": 8.148,
+            "other": 5.677,
+            "noyabrsk": 6.362,
+            "nadym": 4.625,
+            "muravlenko": 2.514
+          }
+        },
+        {
+          "date": "2026-11-16",
+          "dow": "пн",
+          "isWeekend": false,
+          "totalK": 27.16,
+          "byCityK": {
+            "novy_urengoy": 7.502,
+            "salekhard": 5.558,
+            "other": 4.4,
+            "noyabrsk": 4.553,
+            "nadym": 3.206,
+            "muravlenko": 1.941
+          }
+        },
+        {
+          "date": "2026-11-17",
+          "dow": "вт",
+          "isWeekend": false,
+          "totalK": 27.286,
+          "byCityK": {
+            "novy_urengoy": 6.306,
+            "salekhard": 7.39,
+            "other": 4.116,
+            "noyabrsk": 4.289,
+            "nadym": 3.521,
+            "muravlenko": 1.664
+          }
+        },
+        {
+          "date": "2026-11-18",
+          "dow": "ср",
+          "isWeekend": false,
+          "totalK": 16.192,
+          "byCityK": {
+            "novy_urengoy": 3.099,
+            "salekhard": 3.664,
+            "other": 2.98,
+            "noyabrsk": 3.13,
+            "nadym": 2.155,
+            "muravlenko": 1.164
+          }
+        },
+        {
+          "date": "2026-11-19",
+          "dow": "чт",
+          "isWeekend": false,
+          "totalK": 26.838,
+          "byCityK": {
+            "novy_urengoy": 9.513,
+            "salekhard": 5.811,
+            "other": 3.69,
+            "noyabrsk": 3.456,
+            "nadym": 3.259,
+            "muravlenko": 1.109
+          }
+        },
+        {
+          "date": "2026-11-20",
+          "dow": "пт",
+          "isWeekend": false,
+          "totalK": 29.015,
+          "byCityK": {
+            "novy_urengoy": 10.057,
+            "salekhard": 6.38,
+            "other": 3.477,
+            "noyabrsk": 4.126,
+            "nadym": 3.626,
+            "muravlenko": 1.349
+          }
+        },
+        {
+          "date": "2026-11-21",
+          "dow": "сб",
+          "isWeekend": true,
+          "totalK": 31.404,
+          "byCityK": {
+            "novy_urengoy": 12.721,
+            "salekhard": 5.179,
+            "other": 4.116,
+            "noyabrsk": 4.513,
+            "nadym": 3.101,
+            "muravlenko": 1.774
+          }
+        },
+        {
+          "date": "2026-11-22",
+          "dow": "вс",
+          "isWeekend": true,
+          "totalK": 34.384,
+          "byCityK": {
+            "novy_urengoy": 9.133,
+            "salekhard": 7.074,
+            "other": 5.393,
+            "noyabrsk": 6.017,
+            "nadym": 4.678,
+            "muravlenko": 2.089
+          }
+        },
+        {
+          "date": "2026-11-23",
+          "dow": "пн",
+          "isWeekend": false,
+          "totalK": 25.576,
+          "byCityK": {
+            "novy_urengoy": 6.686,
+            "salekhard": 6.695,
+            "other": 3.903,
+            "noyabrsk": 4.086,
+            "nadym": 2.838,
+            "muravlenko": 1.368
+          }
+        },
+        {
+          "date": "2026-11-24",
+          "dow": "вт",
+          "isWeekend": false,
+          "totalK": 30.857,
+          "byCityK": {
+            "novy_urengoy": 7.611,
+            "salekhard": 7.643,
+            "other": 5.393,
+            "noyabrsk": 4.553,
+            "nadym": 3.679,
+            "muravlenko": 1.978
+          }
+        },
+        {
+          "date": "2026-11-25",
+          "dow": "ср",
+          "isWeekend": false,
+          "totalK": 26.479,
+          "byCityK": {
+            "novy_urengoy": 6.034,
+            "salekhard": 6.064,
+            "other": 5.038,
+            "noyabrsk": 4.025,
+            "nadym": 3.784,
+            "muravlenko": 1.534
+          }
+        },
+        {
+          "date": "2026-11-26",
+          "dow": "чт",
+          "isWeekend": false,
+          "totalK": 27.932,
+          "byCityK": {
+            "novy_urengoy": 6.85,
+            "salekhard": 6.759,
+            "other": 4.613,
+            "noyabrsk": 4.289,
+            "nadym": 3.942,
+            "muravlenko": 1.479
+          }
+        },
+        {
+          "date": "2026-11-27",
+          "dow": "пт",
+          "isWeekend": false,
+          "totalK": 28.352,
+          "byCityK": {
+            "novy_urengoy": 6.741,
+            "salekhard": 7.453,
+            "other": 4.471,
+            "noyabrsk": 4.35,
+            "nadym": 3.784,
+            "muravlenko": 1.553
+          }
+        },
+        {
+          "date": "2026-11-28",
+          "dow": "сб",
+          "isWeekend": true,
+          "totalK": 30.766,
+          "byCityK": {
+            "novy_urengoy": 8.426,
+            "salekhard": 6.695,
+            "other": 4.826,
+            "noyabrsk": 5.082,
+            "nadym": 3.889,
+            "muravlenko": 1.848
+          }
+        },
+        {
+          "date": "2026-11-29",
+          "dow": "вс",
+          "isWeekend": true,
+          "totalK": 30.024,
+          "byCityK": {
+            "novy_urengoy": 9.622,
+            "salekhard": 6.316,
+            "other": 3.832,
+            "noyabrsk": 5.183,
+            "nadym": 3.574,
+            "muravlenko": 1.497
+          }
+        },
+        {
+          "date": "2026-11-30",
+          "dow": "пн",
+          "isWeekend": false,
+          "totalK": 31.244,
+          "byCityK": {
+            "novy_urengoy": 9.35,
+            "salekhard": 6.93,
+            "other": 4.471,
+            "noyabrsk": 4.628,
+            "nadym": 4.099,
+            "muravlenko": 1.766
           }
         }
       ]
@@ -9967,24 +10417,24 @@
       "start": "2026-10-26",
       "end": "2026-11-01",
       "label": "26.10–01.11.2026",
-      "daysCount": 6,
-      "complete": false,
-      "reachSumK": 165.47,
-      "prevReachSumK": null,
-      "reachDeltaPct": null,
-      "avgDailyK": 27.578,
+      "daysCount": 7,
+      "complete": true,
+      "reachSumK": 194.612,
+      "prevReachSumK": 197.6,
+      "reachDeltaPct": -1.5121,
+      "avgDailyK": 27.802,
       "peakDay": {
-        "date": "2026-10-27",
-        "dow": "вт",
-        "totalK": 28.489
+        "date": "2026-11-01",
+        "dow": "вс",
+        "totalK": 29.142
       },
       "byCityK": {
-        "novy_urengoy": 41.913,
-        "salekhard": 39.667,
-        "other": 27.392,
-        "noyabrsk": 24.839,
-        "nadym": 21.548,
-        "muravlenko": 10.111
+        "novy_urengoy": 50.25,
+        "salekhard": 44.467,
+        "other": 31.792,
+        "noyabrsk": 30.185,
+        "nadym": 25.7,
+        "muravlenko": 12.218
       },
       "days": [
         {
@@ -10069,6 +10519,556 @@
             "noyabrsk": 4.492,
             "nadym": 3.837,
             "muravlenko": 1.682
+          }
+        },
+        {
+          "date": "2026-11-01",
+          "dow": "вс",
+          "isWeekend": true,
+          "totalK": 29.142,
+          "byCityK": {
+            "novy_urengoy": 8.337,
+            "salekhard": 4.8,
+            "other": 4.4,
+            "noyabrsk": 5.346,
+            "nadym": 4.152,
+            "muravlenko": 2.107
+          }
+        }
+      ]
+    },
+    "2026-11-08": {
+      "start": "2026-11-02",
+      "end": "2026-11-08",
+      "label": "02.11–08.11.2026",
+      "daysCount": 7,
+      "complete": true,
+      "reachSumK": 225.274,
+      "prevReachSumK": 194.612,
+      "reachDeltaPct": 15.7555,
+      "avgDailyK": 32.182,
+      "peakDay": {
+        "date": "2026-11-04",
+        "dow": "ср",
+        "totalK": 39.047
+      },
+      "byCityK": {
+        "novy_urengoy": 59.264,
+        "salekhard": 50.847,
+        "other": 37.045,
+        "noyabrsk": 36.994,
+        "nadym": 28.906,
+        "muravlenko": 12.218
+      },
+      "days": [
+        {
+          "date": "2026-11-02",
+          "dow": "пн",
+          "isWeekend": false,
+          "totalK": 26.754,
+          "byCityK": {
+            "novy_urengoy": 6.535,
+            "salekhard": 6.19,
+            "other": 4.329,
+            "noyabrsk": 4.106,
+            "nadym": 4.152,
+            "muravlenko": 1.442
+          }
+        },
+        {
+          "date": "2026-11-03",
+          "dow": "вт",
+          "isWeekend": false,
+          "totalK": 29.733,
+          "byCityK": {
+            "novy_urengoy": 7.718,
+            "salekhard": 7.074,
+            "other": 4.4,
+            "noyabrsk": 5.0,
+            "nadym": 4.099,
+            "muravlenko": 1.442
+          }
+        },
+        {
+          "date": "2026-11-04",
+          "dow": "ср",
+          "isWeekend": false,
+          "totalK": 39.047,
+          "byCityK": {
+            "novy_urengoy": 11.548,
+            "salekhard": 8.843,
+            "other": 6.316,
+            "noyabrsk": 6.118,
+            "nadym": 4.152,
+            "muravlenko": 2.07
+          }
+        },
+        {
+          "date": "2026-11-05",
+          "dow": "чт",
+          "isWeekend": false,
+          "totalK": 28.579,
+          "byCityK": {
+            "novy_urengoy": 7.38,
+            "salekhard": 6.695,
+            "other": 4.755,
+            "noyabrsk": 4.777,
+            "nadym": 3.364,
+            "muravlenko": 1.608
+          }
+        },
+        {
+          "date": "2026-11-06",
+          "dow": "пт",
+          "isWeekend": false,
+          "totalK": 29.03,
+          "byCityK": {
+            "novy_urengoy": 7.38,
+            "salekhard": 6.885,
+            "other": 4.684,
+            "noyabrsk": 5.143,
+            "nadym": 3.311,
+            "muravlenko": 1.627
+          }
+        },
+        {
+          "date": "2026-11-07",
+          "dow": "сб",
+          "isWeekend": true,
+          "totalK": 34.433,
+          "byCityK": {
+            "novy_urengoy": 7.943,
+            "salekhard": 7.959,
+            "other": 6.245,
+            "noyabrsk": 5.671,
+            "nadym": 4.73,
+            "muravlenko": 1.885
+          }
+        },
+        {
+          "date": "2026-11-08",
+          "dow": "вс",
+          "isWeekend": true,
+          "totalK": 37.698,
+          "byCityK": {
+            "novy_urengoy": 10.76,
+            "salekhard": 7.201,
+            "other": 6.316,
+            "noyabrsk": 6.179,
+            "nadym": 5.098,
+            "muravlenko": 2.144
+          }
+        }
+      ]
+    },
+    "2026-11-15": {
+      "start": "2026-11-09",
+      "end": "2026-11-15",
+      "label": "09.11–15.11.2026",
+      "daysCount": 7,
+      "complete": true,
+      "reachSumK": 203.561,
+      "prevReachSumK": 225.274,
+      "reachDeltaPct": -9.6385,
+      "avgDailyK": 29.08,
+      "peakDay": {
+        "date": "2026-11-15",
+        "dow": "вс",
+        "totalK": 37.111
+      },
+      "byCityK": {
+        "novy_urengoy": 52.186,
+        "salekhard": 48.762,
+        "other": 33.069,
+        "noyabrsk": 31.853,
+        "nadym": 26.489,
+        "muravlenko": 11.202
+      },
+      "days": [
+        {
+          "date": "2026-11-09",
+          "dow": "пн",
+          "isWeekend": false,
+          "totalK": 25.805,
+          "byCityK": {
+            "novy_urengoy": 6.523,
+            "salekhard": 6.885,
+            "other": 3.974,
+            "noyabrsk": 3.984,
+            "nadym": 3.311,
+            "muravlenko": 1.128
+          }
+        },
+        {
+          "date": "2026-11-10",
+          "dow": "вт",
+          "isWeekend": false,
+          "totalK": 29.535,
+          "byCityK": {
+            "novy_urengoy": 6.36,
+            "salekhard": 7.516,
+            "other": 5.677,
+            "noyabrsk": 4.574,
+            "nadym": 3.837,
+            "muravlenko": 1.571
+          }
+        },
+        {
+          "date": "2026-11-11",
+          "dow": "ср",
+          "isWeekend": false,
+          "totalK": 28.128,
+          "byCityK": {
+            "novy_urengoy": 6.578,
+            "salekhard": 6.822,
+            "other": 5.18,
+            "noyabrsk": 4.411,
+            "nadym": 3.732,
+            "muravlenko": 1.405
+          }
+        },
+        {
+          "date": "2026-11-12",
+          "dow": "чт",
+          "isWeekend": false,
+          "totalK": 26.387,
+          "byCityK": {
+            "novy_urengoy": 5.817,
+            "salekhard": 6.253,
+            "other": 4.471,
+            "noyabrsk": 4.025,
+            "nadym": 4.047,
+            "muravlenko": 1.774
+          }
+        },
+        {
+          "date": "2026-11-13",
+          "dow": "пт",
+          "isWeekend": false,
+          "totalK": 24.741,
+          "byCityK": {
+            "novy_urengoy": 6.686,
+            "salekhard": 6.127,
+            "other": 3.619,
+            "noyabrsk": 3.862,
+            "nadym": 3.153,
+            "muravlenko": 1.294
+          }
+        },
+        {
+          "date": "2026-11-14",
+          "dow": "сб",
+          "isWeekend": true,
+          "totalK": 31.854,
+          "byCityK": {
+            "novy_urengoy": 10.437,
+            "salekhard": 7.011,
+            "other": 4.471,
+            "noyabrsk": 4.635,
+            "nadym": 3.784,
+            "muravlenko": 1.516
+          }
+        },
+        {
+          "date": "2026-11-15",
+          "dow": "вс",
+          "isWeekend": true,
+          "totalK": 37.111,
+          "byCityK": {
+            "novy_urengoy": 9.785,
+            "salekhard": 8.148,
+            "other": 5.677,
+            "noyabrsk": 6.362,
+            "nadym": 4.625,
+            "muravlenko": 2.514
+          }
+        }
+      ]
+    },
+    "2026-11-22": {
+      "start": "2026-11-16",
+      "end": "2026-11-22",
+      "label": "16.11–22.11.2026",
+      "daysCount": 7,
+      "complete": true,
+      "reachSumK": 192.279,
+      "prevReachSumK": 203.561,
+      "reachDeltaPct": -5.5423,
+      "avgDailyK": 27.468,
+      "peakDay": {
+        "date": "2026-11-22",
+        "dow": "вс",
+        "totalK": 34.384
+      },
+      "byCityK": {
+        "novy_urengoy": 58.331,
+        "salekhard": 41.056,
+        "other": 28.172,
+        "noyabrsk": 30.084,
+        "nadym": 23.546,
+        "muravlenko": 11.09
+      },
+      "days": [
+        {
+          "date": "2026-11-16",
+          "dow": "пн",
+          "isWeekend": false,
+          "totalK": 27.16,
+          "byCityK": {
+            "novy_urengoy": 7.502,
+            "salekhard": 5.558,
+            "other": 4.4,
+            "noyabrsk": 4.553,
+            "nadym": 3.206,
+            "muravlenko": 1.941
+          }
+        },
+        {
+          "date": "2026-11-17",
+          "dow": "вт",
+          "isWeekend": false,
+          "totalK": 27.286,
+          "byCityK": {
+            "novy_urengoy": 6.306,
+            "salekhard": 7.39,
+            "other": 4.116,
+            "noyabrsk": 4.289,
+            "nadym": 3.521,
+            "muravlenko": 1.664
+          }
+        },
+        {
+          "date": "2026-11-18",
+          "dow": "ср",
+          "isWeekend": false,
+          "totalK": 16.192,
+          "byCityK": {
+            "novy_urengoy": 3.099,
+            "salekhard": 3.664,
+            "other": 2.98,
+            "noyabrsk": 3.13,
+            "nadym": 2.155,
+            "muravlenko": 1.164
+          }
+        },
+        {
+          "date": "2026-11-19",
+          "dow": "чт",
+          "isWeekend": false,
+          "totalK": 26.838,
+          "byCityK": {
+            "novy_urengoy": 9.513,
+            "salekhard": 5.811,
+            "other": 3.69,
+            "noyabrsk": 3.456,
+            "nadym": 3.259,
+            "muravlenko": 1.109
+          }
+        },
+        {
+          "date": "2026-11-20",
+          "dow": "пт",
+          "isWeekend": false,
+          "totalK": 29.015,
+          "byCityK": {
+            "novy_urengoy": 10.057,
+            "salekhard": 6.38,
+            "other": 3.477,
+            "noyabrsk": 4.126,
+            "nadym": 3.626,
+            "muravlenko": 1.349
+          }
+        },
+        {
+          "date": "2026-11-21",
+          "dow": "сб",
+          "isWeekend": true,
+          "totalK": 31.404,
+          "byCityK": {
+            "novy_urengoy": 12.721,
+            "salekhard": 5.179,
+            "other": 4.116,
+            "noyabrsk": 4.513,
+            "nadym": 3.101,
+            "muravlenko": 1.774
+          }
+        },
+        {
+          "date": "2026-11-22",
+          "dow": "вс",
+          "isWeekend": true,
+          "totalK": 34.384,
+          "byCityK": {
+            "novy_urengoy": 9.133,
+            "salekhard": 7.074,
+            "other": 5.393,
+            "noyabrsk": 6.017,
+            "nadym": 4.678,
+            "muravlenko": 2.089
+          }
+        }
+      ]
+    },
+    "2026-11-29": {
+      "start": "2026-11-23",
+      "end": "2026-11-29",
+      "label": "23.11–29.11.2026",
+      "daysCount": 7,
+      "complete": true,
+      "reachSumK": 199.986,
+      "prevReachSumK": 192.279,
+      "reachDeltaPct": 4.0082,
+      "avgDailyK": 28.569,
+      "peakDay": {
+        "date": "2026-11-24",
+        "dow": "вт",
+        "totalK": 30.857
+      },
+      "byCityK": {
+        "novy_urengoy": 51.97,
+        "salekhard": 47.625,
+        "other": 32.076,
+        "noyabrsk": 31.568,
+        "nadym": 25.49,
+        "muravlenko": 11.257
+      },
+      "days": [
+        {
+          "date": "2026-11-23",
+          "dow": "пн",
+          "isWeekend": false,
+          "totalK": 25.576,
+          "byCityK": {
+            "novy_urengoy": 6.686,
+            "salekhard": 6.695,
+            "other": 3.903,
+            "noyabrsk": 4.086,
+            "nadym": 2.838,
+            "muravlenko": 1.368
+          }
+        },
+        {
+          "date": "2026-11-24",
+          "dow": "вт",
+          "isWeekend": false,
+          "totalK": 30.857,
+          "byCityK": {
+            "novy_urengoy": 7.611,
+            "salekhard": 7.643,
+            "other": 5.393,
+            "noyabrsk": 4.553,
+            "nadym": 3.679,
+            "muravlenko": 1.978
+          }
+        },
+        {
+          "date": "2026-11-25",
+          "dow": "ср",
+          "isWeekend": false,
+          "totalK": 26.479,
+          "byCityK": {
+            "novy_urengoy": 6.034,
+            "salekhard": 6.064,
+            "other": 5.038,
+            "noyabrsk": 4.025,
+            "nadym": 3.784,
+            "muravlenko": 1.534
+          }
+        },
+        {
+          "date": "2026-11-26",
+          "dow": "чт",
+          "isWeekend": false,
+          "totalK": 27.932,
+          "byCityK": {
+            "novy_urengoy": 6.85,
+            "salekhard": 6.759,
+            "other": 4.613,
+            "noyabrsk": 4.289,
+            "nadym": 3.942,
+            "muravlenko": 1.479
+          }
+        },
+        {
+          "date": "2026-11-27",
+          "dow": "пт",
+          "isWeekend": false,
+          "totalK": 28.352,
+          "byCityK": {
+            "novy_urengoy": 6.741,
+            "salekhard": 7.453,
+            "other": 4.471,
+            "noyabrsk": 4.35,
+            "nadym": 3.784,
+            "muravlenko": 1.553
+          }
+        },
+        {
+          "date": "2026-11-28",
+          "dow": "сб",
+          "isWeekend": true,
+          "totalK": 30.766,
+          "byCityK": {
+            "novy_urengoy": 8.426,
+            "salekhard": 6.695,
+            "other": 4.826,
+            "noyabrsk": 5.082,
+            "nadym": 3.889,
+            "muravlenko": 1.848
+          }
+        },
+        {
+          "date": "2026-11-29",
+          "dow": "вс",
+          "isWeekend": true,
+          "totalK": 30.024,
+          "byCityK": {
+            "novy_urengoy": 9.622,
+            "salekhard": 6.316,
+            "other": 3.832,
+            "noyabrsk": 5.183,
+            "nadym": 3.574,
+            "muravlenko": 1.497
+          }
+        }
+      ]
+    },
+    "2026-12-06": {
+      "start": "2026-11-30",
+      "end": "2026-12-06",
+      "label": "30.11–06.12.2026",
+      "daysCount": 1,
+      "complete": false,
+      "reachSumK": 31.244,
+      "prevReachSumK": null,
+      "reachDeltaPct": null,
+      "avgDailyK": 31.244,
+      "peakDay": {
+        "date": "2026-11-30",
+        "dow": "пн",
+        "totalK": 31.244
+      },
+      "byCityK": {
+        "novy_urengoy": 9.35,
+        "salekhard": 6.93,
+        "other": 4.471,
+        "noyabrsk": 4.628,
+        "nadym": 4.099,
+        "muravlenko": 1.766
+      },
+      "days": [
+        {
+          "date": "2026-11-30",
+          "dow": "пн",
+          "isWeekend": false,
+          "totalK": 31.244,
+          "byCityK": {
+            "novy_urengoy": 9.35,
+            "salekhard": 6.93,
+            "other": 4.471,
+            "noyabrsk": 4.628,
+            "nadym": 4.099,
+            "muravlenko": 1.766
           }
         }
       ]
