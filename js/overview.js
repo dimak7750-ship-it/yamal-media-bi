@@ -391,6 +391,7 @@
       };
     }
 
+    const byW = citData.byWeek || {};
     const wkEntry = byW[weekEnd] || null;
     const isLatestFull = (wkEntry && wkEntry.fullReport) ||
       (!wkEntry && citData.latestWeek && citData.latestWeek.end === weekEnd);
