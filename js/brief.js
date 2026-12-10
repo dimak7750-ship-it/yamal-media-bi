@@ -441,11 +441,15 @@
     const nurPct = (citySrc && citySum > 0) ? ((citySrc.novy_urengoy || 0) / citySum) * 100 : null;
     const sxdPct = (citySrc && citySum > 0) ? ((citySrc.salekhard || 0) / citySum) * 100 : null;
 
+    const periodLbl = dailyObj
+      ? (dailyObj.label + (!isWeek && dailyObj.complete === false ? (' (1–' + dailyObj.daysCount + ' дн. ✱)') : ''))
+      : (isWeek ? (YMApp.getSelectedWeekLabel ? YMApp.getSelectedWeekLabel() : selWeek) : selMonth);
+
     return {
       available: true,
       isMonth: !isWeek,
       dailyAvailable: !!dailyObj,
-      periodLabel: dailyObj ? dailyObj.label : (isWeek ? (YMApp.getSelectedWeekLabel ? YMApp.getSelectedWeekLabel() : selWeek) : selMonth),
+      periodLabel: periodLbl,
       reachSumK: dailyObj ? dailyObj.reachSumK : null,
       reachDeltaPct: dailyObj ? dailyObj.reachDeltaPct : null,
       avgDailyK: dailyObj ? dailyObj.avgDailyK : null,

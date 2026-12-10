@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-07T17:38:12+03:00",
+  "generatedAt": "2026-12-10T12:49:40+03:00",
   "sourceFiles": [
-    "данные ноябрь 2026.xlsx",
+    "ТЕЛЕСМОТРЕНИЕ_ЯМАЛ_по дням_2026.xlsx",
     "ТЕЛЕСМОТРЕНИЕ_волейбол_2026.xlsx",
     "Медиа Хилс_аналитика_06.11.2026.docx"
   ],
@@ -9,10 +9,11 @@
   "methodology": "Охват (тыс. чел.): городское население 4+, контакт ≥ 20 сек; месячный и квартальный KPI = сумма суточных охватов",
   "dailyPeriod": {
     "start": "2026-01-01",
-    "end": "2026-11-30",
-    "daysCount": 334,
+    "end": "2026-12-06",
+    "daysCount": 340,
     "latestMonthKey": "2026-11",
-    "latestCompleteWeekEnd": "2026-11-29"
+    "latestAnyMonthKey": "2026-12",
+    "latestCompleteWeekEnd": "2026-12-06"
   },
   "cities": [
     {
@@ -109,19 +110,20 @@
       "label": "4 кв. 2026",
       "months": [
         "2026-10",
-        "2026-11"
+        "2026-11",
+        "2026-12"
       ],
-      "daysCount": 61,
+      "daysCount": 67,
       "complete": false,
-      "reachSumK": 1706.234,
-      "avgDailyK": 27.971,
+      "reachSumK": 1860.045,
+      "avgDailyK": 27.762,
       "byCityK": {
-        "novy_urengoy": 453.023,
-        "salekhard": 388.5,
-        "other": 275.292,
-        "noyabrsk": 270.379,
-        "nadym": 219.756,
-        "muravlenko": 99.284
+        "novy_urengoy": 496.404,
+        "salekhard": 421.906,
+        "other": 300.412,
+        "noyabrsk": 295.289,
+        "nadym": 237.783,
+        "muravlenko": 108.251
       }
     }
   },
@@ -5120,6 +5122,119 @@
           }
         }
       ]
+    },
+    "2026-12": {
+      "monthKey": "2026-12",
+      "label": "Декабрь 2026",
+      "daysCount": 6,
+      "expectedDays": 31,
+      "complete": false,
+      "reachSumK": 153.811,
+      "prevReachSumK": null,
+      "reachDeltaPct": null,
+      "avgDailyK": 25.635,
+      "weekdayAvgK": 22.015,
+      "weekendAvgK": 32.876,
+      "weekendBoostPct": 49.33,
+      "peakDay": {
+        "date": "2026-12-06",
+        "dow": "вс",
+        "totalK": 37.009
+      },
+      "byCityK": {
+        "novy_urengoy": 43.381,
+        "salekhard": 33.406,
+        "other": 25.12,
+        "noyabrsk": 24.91,
+        "nadym": 18.027,
+        "muravlenko": 8.967
+      },
+      "days": [
+        {
+          "date": "2026-12-01",
+          "dow": "вт",
+          "isWeekend": false,
+          "totalK": 32.219,
+          "byCityK": {
+            "novy_urengoy": 7.882,
+            "salekhard": 7.453,
+            "other": 5.464,
+            "noyabrsk": 5.764,
+            "nadym": 3.521,
+            "muravlenko": 2.135
+          }
+        },
+        {
+          "date": "2026-12-02",
+          "dow": "ср",
+          "isWeekend": false,
+          "totalK": 21.132,
+          "byCityK": {
+            "novy_urengoy": 5.436,
+            "salekhard": 4.903,
+            "other": 3.619,
+            "noyabrsk": 3.598,
+            "nadym": 2.47,
+            "muravlenko": 1.106
+          }
+        },
+        {
+          "date": "2026-12-03",
+          "dow": "чт",
+          "isWeekend": false,
+          "totalK": 4.855,
+          "byCityK": {
+            "novy_urengoy": 1.033,
+            "salekhard": 1.046,
+            "other": 0.923,
+            "noyabrsk": 0.989,
+            "nadym": 0.631,
+            "muravlenko": 0.233
+          }
+        },
+        {
+          "date": "2026-12-04",
+          "dow": "пт",
+          "isWeekend": false,
+          "totalK": 29.854,
+          "byCityK": {
+            "novy_urengoy": 6.578,
+            "salekhard": 7.91,
+            "other": 5.038,
+            "noyabrsk": 4.376,
+            "nadym": 4.205,
+            "muravlenko": 1.747
+          }
+        },
+        {
+          "date": "2026-12-05",
+          "dow": "сб",
+          "isWeekend": true,
+          "totalK": 28.742,
+          "byCityK": {
+            "novy_urengoy": 7.774,
+            "salekhard": 5.426,
+            "other": 4.896,
+            "noyabrsk": 5.386,
+            "nadym": 3.416,
+            "muravlenko": 1.844
+          }
+        },
+        {
+          "date": "2026-12-06",
+          "dow": "вс",
+          "isWeekend": true,
+          "totalK": 37.009,
+          "byCityK": {
+            "novy_urengoy": 14.678,
+            "salekhard": 6.668,
+            "other": 5.18,
+            "noyabrsk": 4.797,
+            "nadym": 3.784,
+            "muravlenko": 1.902
+          }
+        }
+      ]
     }
   },
   "byWeek": {
@@ -5133,6 +5248,9 @@
       "prevReachSumK": null,
       "reachDeltaPct": null,
       "avgDailyK": 41.629,
+      "weekdayAvgK": 48.221,
+      "weekendAvgK": 35.035,
+      "weekendBoostPct": -27.34,
       "peakDay": {
         "date": "2026-01-01",
         "dow": "чт",
@@ -5215,6 +5333,9 @@
       "prevReachSumK": null,
       "reachDeltaPct": null,
       "avgDailyK": 29.371,
+      "weekdayAvgK": 29.576,
+      "weekendAvgK": 28.858,
+      "weekendBoostPct": -2.43,
       "peakDay": {
         "date": "2026-01-07",
         "dow": "ср",
@@ -5339,6 +5460,9 @@
       "prevReachSumK": 205.594,
       "reachDeltaPct": -8.1248,
       "avgDailyK": 26.984,
+      "weekdayAvgK": 25.214,
+      "weekendAvgK": 31.41,
+      "weekendBoostPct": 24.57,
       "peakDay": {
         "date": "2026-01-18",
         "dow": "вс",
@@ -5463,6 +5587,9 @@
       "prevReachSumK": 188.89,
       "reachDeltaPct": -4.2639,
       "avgDailyK": 25.834,
+      "weekdayAvgK": 24.848,
+      "weekendAvgK": 28.297,
+      "weekendBoostPct": 13.88,
       "peakDay": {
         "date": "2026-01-25",
         "dow": "вс",
@@ -5587,6 +5714,9 @@
       "prevReachSumK": 180.836,
       "reachDeltaPct": -1.5124,
       "avgDailyK": 25.443,
+      "weekdayAvgK": 22.986,
+      "weekendAvgK": 31.586,
+      "weekendBoostPct": 37.41,
       "peakDay": {
         "date": "2026-02-01",
         "dow": "вс",
@@ -5711,6 +5841,9 @@
       "prevReachSumK": 178.101,
       "reachDeltaPct": -8.2363,
       "avgDailyK": 23.347,
+      "weekdayAvgK": 20.814,
+      "weekendAvgK": 29.68,
+      "weekendBoostPct": 42.6,
       "peakDay": {
         "date": "2026-02-08",
         "dow": "вс",
@@ -5835,6 +5968,9 @@
       "prevReachSumK": 163.432,
       "reachDeltaPct": -3.0991,
       "avgDailyK": 22.624,
+      "weekdayAvgK": 20.694,
+      "weekendAvgK": 27.448,
+      "weekendBoostPct": 32.64,
       "peakDay": {
         "date": "2026-02-15",
         "dow": "вс",
@@ -5959,6 +6095,9 @@
       "prevReachSumK": 158.367,
       "reachDeltaPct": 10.415,
       "avgDailyK": 24.98,
+      "weekdayAvgK": 20.83,
+      "weekendAvgK": 35.356,
+      "weekendBoostPct": 69.74,
       "peakDay": {
         "date": "2026-02-21",
         "dow": "сб",
@@ -6083,6 +6222,9 @@
       "prevReachSumK": 174.861,
       "reachDeltaPct": 9.2748,
       "avgDailyK": 27.297,
+      "weekdayAvgK": 25.365,
+      "weekendAvgK": 32.127,
+      "weekendBoostPct": 26.66,
       "peakDay": {
         "date": "2026-02-23",
         "dow": "пн",
@@ -6207,6 +6349,9 @@
       "prevReachSumK": 191.079,
       "reachDeltaPct": -12.1751,
       "avgDailyK": 23.974,
+      "weekdayAvgK": 21.836,
+      "weekendAvgK": 29.318,
+      "weekendBoostPct": 34.26,
       "peakDay": {
         "date": "2026-03-07",
         "dow": "сб",
@@ -6331,6 +6476,9 @@
       "prevReachSumK": 167.815,
       "reachDeltaPct": 1.6322,
       "avgDailyK": 24.365,
+      "weekdayAvgK": 22.373,
+      "weekendAvgK": 29.343,
+      "weekendBoostPct": 31.15,
       "peakDay": {
         "date": "2026-03-09",
         "dow": "пн",
@@ -6455,6 +6603,9 @@
       "prevReachSumK": 170.554,
       "reachDeltaPct": 4.6542,
       "avgDailyK": 25.499,
+      "weekdayAvgK": 22.272,
+      "weekendAvgK": 33.565,
+      "weekendBoostPct": 50.7,
       "peakDay": {
         "date": "2026-03-21",
         "dow": "сб",
@@ -6579,6 +6730,9 @@
       "prevReachSumK": 178.492,
       "reachDeltaPct": -10.7377,
       "avgDailyK": 22.761,
+      "weekdayAvgK": 20.007,
+      "weekendAvgK": 29.645,
+      "weekendBoostPct": 48.17,
       "peakDay": {
         "date": "2026-03-28",
         "dow": "сб",
@@ -6703,6 +6857,9 @@
       "prevReachSumK": 159.326,
       "reachDeltaPct": -3.1301,
       "avgDailyK": 22.048,
+      "weekdayAvgK": 20.684,
+      "weekendAvgK": 25.46,
+      "weekendBoostPct": 23.09,
       "peakDay": {
         "date": "2026-04-04",
         "dow": "сб",
@@ -6827,6 +6984,9 @@
       "prevReachSumK": 154.339,
       "reachDeltaPct": -4.4363,
       "avgDailyK": 21.07,
+      "weekdayAvgK": 19.023,
+      "weekendAvgK": 26.189,
+      "weekendBoostPct": 37.67,
       "peakDay": {
         "date": "2026-04-12",
         "dow": "вс",
@@ -6951,6 +7111,9 @@
       "prevReachSumK": 147.492,
       "reachDeltaPct": -0.1003,
       "avgDailyK": 21.049,
+      "weekdayAvgK": 20.293,
+      "weekendAvgK": 22.94,
+      "weekendBoostPct": 13.04,
       "peakDay": {
         "date": "2026-04-19",
         "dow": "вс",
@@ -7075,6 +7238,9 @@
       "prevReachSumK": 147.344,
       "reachDeltaPct": -7.175,
       "avgDailyK": 19.539,
+      "weekdayAvgK": 18.679,
+      "weekendAvgK": 21.688,
+      "weekendBoostPct": 16.11,
       "peakDay": {
         "date": "2026-04-25",
         "dow": "сб",
@@ -7199,6 +7365,9 @@
       "prevReachSumK": 136.772,
       "reachDeltaPct": 12.564,
       "avgDailyK": 21.994,
+      "weekdayAvgK": 20.469,
+      "weekendAvgK": 25.806,
+      "weekendBoostPct": 26.07,
       "peakDay": {
         "date": "2026-05-03",
         "dow": "вс",
@@ -7323,6 +7492,9 @@
       "prevReachSumK": 153.956,
       "reachDeltaPct": 11.6865,
       "avgDailyK": 24.564,
+      "weekdayAvgK": 21.28,
+      "weekendAvgK": 32.773,
+      "weekendBoostPct": 54.01,
       "peakDay": {
         "date": "2026-05-09",
         "dow": "сб",
@@ -7447,6 +7619,9 @@
       "prevReachSumK": 171.948,
       "reachDeltaPct": -4.6549,
       "avgDailyK": 23.421,
+      "weekdayAvgK": 23.382,
+      "weekendAvgK": 23.516,
+      "weekendBoostPct": 0.57,
       "peakDay": {
         "date": "2026-05-11",
         "dow": "пн",
@@ -7571,6 +7746,9 @@
       "prevReachSumK": 163.944,
       "reachDeltaPct": -11.0288,
       "avgDailyK": 20.838,
+      "weekdayAvgK": 20.326,
+      "weekendAvgK": 22.117,
+      "weekendBoostPct": 8.81,
       "peakDay": {
         "date": "2026-05-23",
         "dow": "сб",
@@ -7695,6 +7873,9 @@
       "prevReachSumK": 145.863,
       "reachDeltaPct": -11.1214,
       "avgDailyK": 18.52,
+      "weekdayAvgK": 18.103,
+      "weekendAvgK": 19.563,
+      "weekendBoostPct": 8.06,
       "peakDay": {
         "date": "2026-05-31",
         "dow": "вс",
@@ -7819,6 +8000,9 @@
       "prevReachSumK": 129.641,
       "reachDeltaPct": 4.865,
       "avgDailyK": 19.421,
+      "weekdayAvgK": 18.522,
+      "weekendAvgK": 21.67,
+      "weekendBoostPct": 17.0,
       "peakDay": {
         "date": "2026-06-07",
         "dow": "вс",
@@ -7943,6 +8127,9 @@
       "prevReachSumK": 135.948,
       "reachDeltaPct": 20.2026,
       "avgDailyK": 23.345,
+      "weekdayAvgK": 22.19,
+      "weekendAvgK": 26.232,
+      "weekendBoostPct": 18.22,
       "peakDay": {
         "date": "2026-06-12",
         "dow": "пт",
@@ -8067,6 +8254,9 @@
       "prevReachSumK": 163.413,
       "reachDeltaPct": -14.4432,
       "avgDailyK": 19.973,
+      "weekdayAvgK": 18.792,
+      "weekendAvgK": 22.925,
+      "weekendBoostPct": 21.99,
       "peakDay": {
         "date": "2026-06-20",
         "dow": "сб",
@@ -8191,6 +8381,9 @@
       "prevReachSumK": 139.811,
       "reachDeltaPct": 1.0786,
       "avgDailyK": 20.188,
+      "weekdayAvgK": 20.393,
+      "weekendAvgK": 19.677,
+      "weekendBoostPct": -3.51,
       "peakDay": {
         "date": "2026-06-22",
         "dow": "пн",
@@ -8315,6 +8508,9 @@
       "prevReachSumK": 141.319,
       "reachDeltaPct": 2.2566,
       "avgDailyK": 20.644,
+      "weekdayAvgK": 21.144,
+      "weekendAvgK": 19.395,
+      "weekendBoostPct": -8.27,
       "peakDay": {
         "date": "2026-07-01",
         "dow": "ср",
@@ -8439,6 +8635,9 @@
       "prevReachSumK": 144.508,
       "reachDeltaPct": 9.733,
       "avgDailyK": 22.653,
+      "weekdayAvgK": 21.681,
+      "weekendAvgK": 25.084,
+      "weekendBoostPct": 15.7,
       "peakDay": {
         "date": "2026-07-12",
         "dow": "вс",
@@ -8563,6 +8762,9 @@
       "prevReachSumK": 158.573,
       "reachDeltaPct": 4.5373,
       "avgDailyK": 23.681,
+      "weekdayAvgK": 22.937,
+      "weekendAvgK": 25.541,
+      "weekendBoostPct": 11.35,
       "peakDay": {
         "date": "2026-07-19",
         "dow": "вс",
@@ -8687,6 +8889,9 @@
       "prevReachSumK": 165.768,
       "reachDeltaPct": -4.8616,
       "avgDailyK": 22.53,
+      "weekdayAvgK": 21.598,
+      "weekendAvgK": 24.859,
+      "weekendBoostPct": 15.1,
       "peakDay": {
         "date": "2026-07-26",
         "dow": "вс",
@@ -8811,6 +9016,9 @@
       "prevReachSumK": 157.709,
       "reachDeltaPct": -9.8574,
       "avgDailyK": 20.309,
+      "weekdayAvgK": 19.685,
+      "weekendAvgK": 21.869,
+      "weekendBoostPct": 11.09,
       "peakDay": {
         "date": "2026-08-02",
         "dow": "вс",
@@ -8935,6 +9143,9 @@
       "prevReachSumK": 142.163,
       "reachDeltaPct": 12.7804,
       "avgDailyK": 22.905,
+      "weekdayAvgK": 21.569,
+      "weekendAvgK": 26.243,
+      "weekendBoostPct": 21.67,
       "peakDay": {
         "date": "2026-08-09",
         "dow": "вс",
@@ -9059,6 +9270,9 @@
       "prevReachSumK": 160.332,
       "reachDeltaPct": -1.4607,
       "avgDailyK": 22.57,
+      "weekdayAvgK": 20.059,
+      "weekendAvgK": 28.849,
+      "weekendBoostPct": 43.82,
       "peakDay": {
         "date": "2026-08-16",
         "dow": "вс",
@@ -9183,6 +9397,9 @@
       "prevReachSumK": 157.99,
       "reachDeltaPct": 10.3026,
       "avgDailyK": 24.895,
+      "weekdayAvgK": 23.407,
+      "weekendAvgK": 28.615,
+      "weekendBoostPct": 22.25,
       "peakDay": {
         "date": "2026-08-23",
         "dow": "вс",
@@ -9307,6 +9524,9 @@
       "prevReachSumK": 174.267,
       "reachDeltaPct": 11.5501,
       "avgDailyK": 27.771,
+      "weekdayAvgK": 25.972,
+      "weekendAvgK": 32.267,
+      "weekendBoostPct": 24.24,
       "peakDay": {
         "date": "2026-08-29",
         "dow": "сб",
@@ -9431,6 +9651,9 @@
       "prevReachSumK": 194.395,
       "reachDeltaPct": 8.0455,
       "avgDailyK": 30.005,
+      "weekdayAvgK": 25.905,
+      "weekendAvgK": 40.254,
+      "weekendBoostPct": 55.39,
       "peakDay": {
         "date": "2026-09-05",
         "dow": "сб",
@@ -9555,6 +9778,9 @@
       "prevReachSumK": 210.035,
       "reachDeltaPct": -5.9652,
       "avgDailyK": 28.215,
+      "weekdayAvgK": 25.784,
+      "weekendAvgK": 34.292,
+      "weekendBoostPct": 33.0,
       "peakDay": {
         "date": "2026-09-13",
         "dow": "вс",
@@ -9679,6 +9905,9 @@
       "prevReachSumK": 197.506,
       "reachDeltaPct": 15.3393,
       "avgDailyK": 32.543,
+      "weekdayAvgK": 26.73,
+      "weekendAvgK": 47.076,
+      "weekendBoostPct": 76.12,
       "peakDay": {
         "date": "2026-09-20",
         "dow": "вс",
@@ -9803,6 +10032,9 @@
       "prevReachSumK": 227.802,
       "reachDeltaPct": -11.9718,
       "avgDailyK": 28.647,
+      "weekdayAvgK": 28.212,
+      "weekendAvgK": 29.735,
+      "weekendBoostPct": 5.4,
       "peakDay": {
         "date": "2026-09-26",
         "dow": "сб",
@@ -9927,6 +10159,9 @@
       "prevReachSumK": 200.53,
       "reachDeltaPct": -11.4128,
       "avgDailyK": 25.378,
+      "weekdayAvgK": 24.951,
+      "weekendAvgK": 26.446,
+      "weekendBoostPct": 5.99,
       "peakDay": {
         "date": "2026-10-04",
         "dow": "вс",
@@ -10051,6 +10286,9 @@
       "prevReachSumK": 177.644,
       "reachDeltaPct": 0.1267,
       "avgDailyK": 25.41,
+      "weekdayAvgK": 24.723,
+      "weekendAvgK": 27.128,
+      "weekendBoostPct": 9.73,
       "peakDay": {
         "date": "2026-10-11",
         "dow": "вс",
@@ -10175,6 +10413,9 @@
       "prevReachSumK": 177.869,
       "reachDeltaPct": 1.3566,
       "avgDailyK": 25.755,
+      "weekdayAvgK": 24.556,
+      "weekendAvgK": 28.751,
+      "weekendBoostPct": 17.08,
       "peakDay": {
         "date": "2026-10-18",
         "dow": "вс",
@@ -10299,6 +10540,9 @@
       "prevReachSumK": 180.282,
       "reachDeltaPct": 9.6061,
       "avgDailyK": 28.229,
+      "weekdayAvgK": 27.398,
+      "weekendAvgK": 30.306,
+      "weekendBoostPct": 10.61,
       "peakDay": {
         "date": "2026-10-24",
         "dow": "сб",
@@ -10423,6 +10667,9 @@
       "prevReachSumK": 197.6,
       "reachDeltaPct": -1.5121,
       "avgDailyK": 27.802,
+      "weekdayAvgK": 27.539,
+      "weekendAvgK": 28.459,
+      "weekendBoostPct": 3.34,
       "peakDay": {
         "date": "2026-11-01",
         "dow": "вс",
@@ -10547,6 +10794,9 @@
       "prevReachSumK": 194.612,
       "reachDeltaPct": 15.7555,
       "avgDailyK": 32.182,
+      "weekdayAvgK": 30.629,
+      "weekendAvgK": 36.066,
+      "weekendBoostPct": 17.75,
       "peakDay": {
         "date": "2026-11-04",
         "dow": "ср",
@@ -10671,6 +10921,9 @@
       "prevReachSumK": 225.274,
       "reachDeltaPct": -9.6385,
       "avgDailyK": 29.08,
+      "weekdayAvgK": 26.919,
+      "weekendAvgK": 34.483,
+      "weekendBoostPct": 28.1,
       "peakDay": {
         "date": "2026-11-15",
         "dow": "вс",
@@ -10795,6 +11048,9 @@
       "prevReachSumK": 203.561,
       "reachDeltaPct": -5.5423,
       "avgDailyK": 27.468,
+      "weekdayAvgK": 25.298,
+      "weekendAvgK": 32.894,
+      "weekendBoostPct": 30.03,
       "peakDay": {
         "date": "2026-11-22",
         "dow": "вс",
@@ -10919,6 +11175,9 @@
       "prevReachSumK": 192.279,
       "reachDeltaPct": 4.0082,
       "avgDailyK": 28.569,
+      "weekdayAvgK": 27.839,
+      "weekendAvgK": 30.395,
+      "weekendBoostPct": 9.18,
       "peakDay": {
         "date": "2026-11-24",
         "dow": "вт",
@@ -11037,24 +11296,27 @@
       "start": "2026-11-30",
       "end": "2026-12-06",
       "label": "30.11–06.12.2026",
-      "daysCount": 1,
-      "complete": false,
-      "reachSumK": 31.244,
-      "prevReachSumK": null,
-      "reachDeltaPct": null,
-      "avgDailyK": 31.244,
+      "daysCount": 7,
+      "complete": true,
+      "reachSumK": 185.055,
+      "prevReachSumK": 199.986,
+      "reachDeltaPct": -7.466,
+      "avgDailyK": 26.436,
+      "weekdayAvgK": 23.861,
+      "weekendAvgK": 32.876,
+      "weekendBoostPct": 37.78,
       "peakDay": {
-        "date": "2026-11-30",
-        "dow": "пн",
-        "totalK": 31.244
+        "date": "2026-12-06",
+        "dow": "вс",
+        "totalK": 37.009
       },
       "byCityK": {
-        "novy_urengoy": 9.35,
-        "salekhard": 6.93,
-        "other": 4.471,
-        "noyabrsk": 4.628,
-        "nadym": 4.099,
-        "muravlenko": 1.766
+        "novy_urengoy": 52.731,
+        "salekhard": 40.336,
+        "other": 29.591,
+        "noyabrsk": 29.538,
+        "nadym": 22.126,
+        "muravlenko": 10.733
       },
       "days": [
         {
@@ -11069,6 +11331,90 @@
             "noyabrsk": 4.628,
             "nadym": 4.099,
             "muravlenko": 1.766
+          }
+        },
+        {
+          "date": "2026-12-01",
+          "dow": "вт",
+          "isWeekend": false,
+          "totalK": 32.219,
+          "byCityK": {
+            "novy_urengoy": 7.882,
+            "salekhard": 7.453,
+            "other": 5.464,
+            "noyabrsk": 5.764,
+            "nadym": 3.521,
+            "muravlenko": 2.135
+          }
+        },
+        {
+          "date": "2026-12-02",
+          "dow": "ср",
+          "isWeekend": false,
+          "totalK": 21.132,
+          "byCityK": {
+            "novy_urengoy": 5.436,
+            "salekhard": 4.903,
+            "other": 3.619,
+            "noyabrsk": 3.598,
+            "nadym": 2.47,
+            "muravlenko": 1.106
+          }
+        },
+        {
+          "date": "2026-12-03",
+          "dow": "чт",
+          "isWeekend": false,
+          "totalK": 4.855,
+          "byCityK": {
+            "novy_urengoy": 1.033,
+            "salekhard": 1.046,
+            "other": 0.923,
+            "noyabrsk": 0.989,
+            "nadym": 0.631,
+            "muravlenko": 0.233
+          }
+        },
+        {
+          "date": "2026-12-04",
+          "dow": "пт",
+          "isWeekend": false,
+          "totalK": 29.854,
+          "byCityK": {
+            "novy_urengoy": 6.578,
+            "salekhard": 7.91,
+            "other": 5.038,
+            "noyabrsk": 4.376,
+            "nadym": 4.205,
+            "muravlenko": 1.747
+          }
+        },
+        {
+          "date": "2026-12-05",
+          "dow": "сб",
+          "isWeekend": true,
+          "totalK": 28.742,
+          "byCityK": {
+            "novy_urengoy": 7.774,
+            "salekhard": 5.426,
+            "other": 4.896,
+            "noyabrsk": 5.386,
+            "nadym": 3.416,
+            "muravlenko": 1.844
+          }
+        },
+        {
+          "date": "2026-12-06",
+          "dow": "вс",
+          "isWeekend": true,
+          "totalK": 37.009,
+          "byCityK": {
+            "novy_urengoy": 14.678,
+            "salekhard": 6.668,
+            "other": 5.18,
+            "noyabrsk": 4.797,
+            "nadym": 3.784,
+            "muravlenko": 1.902
           }
         }
       ]

@@ -52,6 +52,57 @@
     return YMApp.getSelectedMonth ? YMApp.getSelectedMonth() : '2026-11';
   }
 
+  const GEN_SHORT_MON = {
+    '01': 'янв.', '02': 'февр.', '03': 'мар.', '04': 'апр.', '05': 'мая', '06': 'июн.',
+    '07': 'июл.', '08': 'авг.', '09': 'сент.', '10': 'окт.', '11': 'нояб.', '12': 'дек.'
+  };
+  const NOM_SHORT_MON = {
+    '01': 'янв.', '02': 'февр.', '03': 'март', '04': 'апр.', '05': 'май', '06': 'июнь',
+    '07': 'июль', '08': 'авг.', '09': 'сент.', '10': 'окт.', '11': 'нояб.', '12': 'дек.'
+  };
+  const NOM_FULL_MON = {
+    '01': 'январь', '02': 'февраль', '03': 'март', '04': 'апрель', '05': 'май', '06': 'июнь',
+    '07': 'июль', '08': 'август', '09': 'сентябрь', '10': 'октябрь', '11': 'ноябрь', '12': 'декабрь'
+  };
+
+  function formatPartialMonthSuffix(mObj, mk) {
+    if (!mObj || mObj.complete !== false) return '';
+    const mm = (mk || mObj.monthKey || '').slice(5);
+    const gShort = GEN_SHORT_MON[mm] || mm;
+    return ' (1–' + mObj.daysCount + ' ' + gShort + ' ✱)';
+  }
+
+  function formatQuarterRangeShort(tv, q) {
+    const mks = (q && q.months) || [];
+    if (!mks.length) return 'неполн.';
+    const byM = (tv && tv.byMonth) || {};
+    const firstMm = mks[0].slice(5);
+    const lastMk = mks[mks.length - 1];
+    const lastMm = lastMk.slice(5);
+    const lastObj = byM[lastMk];
+    const startLbl = NOM_SHORT_MON[firstMm] || firstMm;
+    if (lastObj && lastObj.complete === false) {
+      const endLbl = lastObj.daysCount + ' ' + (GEN_SHORT_MON[lastMm] || lastMm);
+      return mks.length === 1 ? ('1–' + endLbl) : (startLbl + '–' + endLbl);
+    }
+    if (mks.length === 1) return startLbl;
+    return startLbl + '–' + (NOM_SHORT_MON[lastMm] || lastMm);
+  }
+
+  function formatQuarterRangeFull(tv, q) {
+    const mks = (q && q.months) || [];
+    if (!mks.length) return 'неполный период';
+    const byM = (tv && tv.byMonth) || {};
+    const lastMk = mks[mks.length - 1];
+    const lastObj = byM[lastMk];
+    if (lastObj && lastObj.complete === false) {
+      const fullParts = mks.slice(0, -1).map(mk => NOM_FULL_MON[mk.slice(5)] || mk);
+      const partStr = '1–' + lastObj.daysCount + ' ' + (GEN_SHORT_MON[lastMk.slice(5)] || lastMk);
+      return fullParts.length ? (fullParts.join(', ') + ' и ' + partStr) : partStr;
+    }
+    return mks.map(mk => NOM_FULL_MON[mk.slice(5)] || mk).join('–');
+  }
+
   function buildMonthOptions(tv) {
     const byM = (tv && tv.byMonth) || {};
     const ebM = (tv && tv.eventsByMonth) || {};
@@ -63,7 +114,7 @@
     return keys.map(k => {
       const [y, m] = k.split('-').map(Number);
       const lbl = (byM[k] && byM[k].label) || ((nom[m] || k) + ' ' + y);
-      const suffix = byM[k] ? '' : ' (только эфиры)';
+      const suffix = byM[k] ? formatPartialMonthSuffix(byM[k], k) : ' (только эфиры)';
       return { key: k, label: lbl + suffix };
     });
   }
@@ -206,19 +257,21 @@
     const bars = keys.map((mk, idx) => {
       const mObj = byM[mk];
       const mm = mk.split('-')[1] || '';
-      const shortLbl = SHORT_MON[mm] || mk;
+      const isPartial = !!(mObj && mObj.complete === false);
+      const shortLbl = (SHORT_MON[mm] || mk) + (isPartial ? '✱' : '');
       const x = padL + idx * (barW + gap);
       const cx = (x + barW / 2).toFixed(1);
       const isAct = mk === activeMk;
-      const xLbl = '<text x="' + cx + '" y="' + (H - 6) + '" text-anchor="middle" font-size="10" font-weight="' + (isAct ? '800' : '600') + '" fill="' + (isAct ? 'var(--ink)' : 'var(--muted)') + '">' + shortLbl + '</text>';
+      const xLbl = '<text x="' + cx + '" y="' + (H - 6) + '" text-anchor="middle" font-size="10" font-weight="' + (isAct ? '800' : '600') + '" fill="' + (isAct ? 'var(--ink)' : (isPartial ? 'var(--neg)' : 'var(--muted)')) + '">' + shortLbl + '</text>';
 
       if (mObj && isNum(mObj.reachSumK)) {
         const y = yAt(mObj.reachSumK);
         const h = Math.max(3, padT + plotH - y);
-        const col = isAct ? 'var(--accent)' : '#0f766e';
-        const tip = f.esc(mObj.label) + '<br>Сумма суточных охватов: <b>' + f.dec(mObj.reachSumK, 1) + ' тыс. чел.</b><br>Ср./день: ' + f.dec(mObj.avgDailyK, 1) + ' тыс. (' + mObj.daysCount + ' дн.)<br>Клик — выбрать месяц';
+        const col = isAct ? 'var(--accent)' : (isPartial ? 'var(--neg)' : '#0f766e');
+        const valTop = Math.round(mObj.reachSumK) + (isPartial ? '✱' : '');
+        const tip = f.esc(mObj.label + formatPartialMonthSuffix(mObj, mk)) + '<br>Сумма суточных охватов: <b>' + f.dec(mObj.reachSumK, 1) + ' тыс. чел.</b><br>Ср./день: ' + f.dec(mObj.avgDailyK, 1) + ' тыс. (' + mObj.daysCount + (isPartial ? (' из ' + (mObj.expectedDays || 31)) : '') + ' дн.)' + (isPartial ? '<br>Неполный месяц (без MoM-%)' : '') + '<br>Клик — выбрать месяц';
         return '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3.5" fill="' + col + '" data-tv-pick-month="' + mk + '" data-tip="' + f.esc(tip) + '" style="cursor:pointer"/>' +
-          '<text x="' + cx + '" y="' + (y - 5).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="' + col + '">' + Math.round(mObj.reachSumK) + '</text>' +
+          '<text x="' + cx + '" y="' + (y - 5).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="' + col + '">' + valTop + '</text>' +
           xLbl;
       }
 
@@ -273,10 +326,8 @@
       const h = Math.max(3, padT + plotH - y);
       const col = q.complete ? '#0f766e' : 'var(--neg)';
       const lblVal = f.dec(q.reachSumK, 1) + ' тыс.' + (q.complete ? '' : ' ✱');
-      const qMNamesFull = { '10': 'октябрь', '11': 'ноябрь', '12': 'декабрь' };
-      const qMNamesShort = { '10': 'окт.', '11': 'нояб.', '12': 'дек.' };
-      const qMFullStr = (q.months || []).map(mk => qMNamesFull[mk.slice(5)] || mk).join('–') || 'неполн.';
-      const qMShortStr = (q.months || []).map(mk => qMNamesShort[mk.slice(5)] || mk).join('–') || 'неполн.';
+      const qMFullStr = formatQuarterRangeFull(tv, q);
+      const qMShortStr = formatQuarterRangeShort(tv, q);
       const tip = f.esc(q.label) + '<br>Сумма суточных охватов KPI: <b>' + f.dec(q.reachSumK, 3) + ' тыс. чел.</b><br>' +
         'Дней: ' + q.daysCount + ' · ср./день: ' + f.dec(q.avgDailyK, 1) + ' тыс.' + (q.complete ? '' : '<br>Неполный квартал (' + qMFullStr + ')');
       return '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="5" fill="' + col + '" data-tip="' + f.esc(tip) + '" style="cursor:pointer"/>' +
@@ -358,7 +409,7 @@
       const val = (m.byCityK && m.byCityK[cityId]) || 0;
       const sh = m.reachSumK > 0 ? (val / m.reachSumK) * 100 : null;
       return '<div class="d-row">' +
-        '<span>' + f.esc(m.label) + '</span>' +
+        '<span>' + f.esc(m.label + formatPartialMonthSuffix(m, k)) + '</span>' +
         '<span class="tnum"><b>' + f.dec(val, 1) + ' тыс.</b> <small style="color:var(--muted)">(' + f.pct(sh, 1) + ')</small></span>' +
       '</div>';
     }).join('');
@@ -366,9 +417,9 @@
     const vbEvents = (tv.events || []).filter(e => e.byCityK && isNum(e.byCityK[cityId]));
     const vbSum = vbEvents.reduce((acc, e) => acc + (e.byCityK[cityId] || 0), 0);
 
+    const dpEnd = tv.dailyPeriod && tv.dailyPeriod.end;
     const lastMk = mKeys[mKeys.length - 1] || '2026-11';
-    const lastMShortMap = { '01': 'янв.', '02': 'февр.', '03': 'март', '04': 'апр.', '05': 'май', '06': 'июнь', '07': 'июль', '08': 'авг.', '09': 'сент.', '10': 'окт.', '11': 'нояб.', '12': 'дек.' };
-    const ytdRangeLbl = 'За янв.–' + (lastMShortMap[lastMk.slice(5)] || 'нояб.') + ' 2026';
+    const ytdRangeLbl = dpEnd ? ('За 01.01–' + fmtDateRu(dpEnd)) : ('За янв.–' + (NOM_SHORT_MON[lastMk.slice(5)] || 'нояб.') + ' 2026');
     const body =
       '<div class="d-grid">' +
         '<div class="d-stat"><div class="lbl">' + ytdRangeLbl + '</div><div class="val">' + f.dec(ytdTotal, 1) + ' тыс.</div><div class="na">доля ' + f.pct(ytdShare, 1) + '</div></div>' +
@@ -538,8 +589,7 @@
         ['Q1', 'Q2', 'Q3', 'Q4'].map(qk => {
           const q = tv.quarters && tv.quarters[qk];
           if (!q) return '';
-          const qShortMap = { '10': 'окт.', '11': 'нояб.', '12': 'дек.' };
-          const qShortStr = (q.months || []).map(mk => qShortMap[mk.slice(5)] || mk).join('–') || 'неполн.';
+          const qShortStr = formatQuarterRangeShort(tv, q);
           return '<div class="tv-q-chip" data-tip="' + f.esc(q.label + ': сумма суточных охватов ' + f.dec(q.reachSumK, 3) + ' тыс. за ' + q.daysCount + ' дн.') + '">' +
             '<div class="tv-q-chip-top"><span>' + f.esc(q.label) + '</span><span>' + (q.complete ? (q.daysCount + ' дн.') : (qShortStr + ' ✱')) + '</span></div>' +
             '<div class="tv-q-chip-val">' + f.dec(q.reachSumK, 1) + ' тыс.</div>' +
@@ -569,12 +619,17 @@
 
     const dpEndShort = dp.end ? fmtDateRu(dp.end).slice(0, 5) : '30.11';
     const latestMShortLbl = latestDailyObj ? (String(latestDailyObj.label || '').split(' ')[0].toLowerCase().slice(0, 4) + '.') : 'нояб.';
+    const isPartialMonthSel = !!(dayPeriodObj && !isWeek && dayPeriodObj.complete === false);
     const kpi1Val = dayPeriodObj ? (f.dec(dayPeriodObj.reachSumK, 1) + ' тыс.') : '<span class="na">н/д</span>';
     const kpi1Badge = dayPeriodObj
-      ? (isNum(dayPeriodObj.reachDeltaPct) ? '<span class="' + f.deltaCls(dayPeriodObj.reachDeltaPct, 1) + '">' + f.deltaPct(dayPeriodObj.reachDeltaPct, 1) + '</span>' : '<span class="tr-pill">' + dayPeriodObj.daysCount + ' дн.</span>')
+      ? (isNum(dayPeriodObj.reachDeltaPct)
+          ? '<span class="' + f.deltaCls(dayPeriodObj.reachDeltaPct, 1) + '">' + f.deltaPct(dayPeriodObj.reachDeltaPct, 1) + '</span>'
+          : (isPartialMonthSel
+              ? '<span class="flag">✱ ' + dayPeriodObj.daysCount + ' из ' + (dayPeriodObj.expectedDays || 31) + ' дн.</span>'
+              : '<span class="tr-pill">' + dayPeriodObj.daysCount + ' дн.</span>'))
       : '<span class="flag">✱ по ' + f.esc(dpEndShort) + '</span>';
     const kpi1Sub = dayPeriodObj
-      ? ('Сумма суточных охватов (' + dayPeriodObj.daysCount + ' дн.)')
+      ? ('Сумма суточных охватов (' + dayPeriodObj.daysCount + ' дн.' + (isPartialMonthSel ? ' · неполный мес.' : '') + ')')
       : (isWeek && latestCompleteWkObj
           ? ('Ожидается срез; ' + String(latestCompleteWkObj.label || '').replace(/\.20\d{2}$/, '') + ': ' + f.dec(latestCompleteWkObj.reachSumK, 1) + ' тыс.')
           : ('Ожидается срез; ' + latestMShortLbl + ' ' + (latestDailyObj ? f.dec(latestDailyObj.reachSumK, 1) + ' тыс.' : 'н/д')));
@@ -628,14 +683,13 @@
     let leftChartTitle = 'Посуточный охват · ' + periodTitle;
     let leftChartSub = 'тыс. чел. (4+, ≥20 сек.) · оранжевые точки — дни со спецтрансляциями';
     if (trendView === 'months') {
-      leftChartTitle = 'Помесячный охват ТВ (январь–' + (latestDailyObj ? String(latestDailyObj.label || '').toLowerCase() : 'ноябрь 2026') + ')';
-      leftChartSub = 'сумма суточных охватов (KPI, тыс. чел.) · клик по столбцу выбирает месяц';
+      leftChartTitle = 'Помесячный охват ТВ (' + (dp.start && dp.end ? (fmtDateRu(dp.start) + ' – ' + fmtDateRu(dp.end)) : ('январь–' + (latestDailyObj ? String(latestDailyObj.label || '').toLowerCase() : 'ноябрь 2026'))) + ')';
+      leftChartSub = 'сумма суточных охватов (KPI, тыс. чел.; ✱ — неполный месяц) · клик по столбцу выбирает месяц';
       leftChartHtml = buildMonthsBarSvg(tv, activeMk);
     } else if (trendView === 'quarters') {
       const q4Obj = tv.quarters && tv.quarters.Q4;
-      const q4MMap = { '10': 'октябрь', '11': 'ноябрь', '12': 'декабрь' };
       const q4Note = (q4Obj && !q4Obj.complete)
-        ? ('IV кв. включает ' + (q4Obj.months || []).map(mk => q4MMap[mk.slice(5)] || mk).join('–'))
+        ? ('IV кв. включает ' + formatQuarterRangeFull(tv, q4Obj) + ' (' + q4Obj.daysCount + ' дн.)')
         : 'все 4 квартала 2026';
       leftChartTitle = 'Квартальные итоги KPI (2026)';
       leftChartSub = 'шкала от 0 · ' + q4Note;
